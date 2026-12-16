@@ -72,33 +72,20 @@ php_value post_max_size 10M
 RewriteEngine on
 
 
-# Redirect from HTTP to HTTPS
-# RewriteCond %{SERVER_PORT} !^443$
-# RewriteRule .* https://%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
-
-
-# Redirect from OLD domain or aliases
-# RewriteCond %{HTTP_HOST} ^olddomain\.ru$ [NC]
-# RewriteRule ^(.*)$ http://newdomain.com/$1 [R=301,L]
-# RewriteCond %{HTTP_HOST} ^www.olddomain\.ru$ [NC]
-# RewriteRule ^(.*)$ http://www.newdomain.com/$1 [R=301,L]
-
-
-# If your site can be accessed both with and without the 'www.' prefix, you
-# can use one of the following settings to redirect users to your preferred
-# URL, either WITH or WITHOUT the 'www.' prefix. Choose ONLY one option:
+# Canonical URL: ONE 301 redirect to https:// WITHOUT www.
+# Any request with a wrong scheme and/or host (http, www, or both) goes to
+# the final URL in a single hop; requests already on https:// without www
+# are not redirected at all.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
 #
-# To redirect all users to access the site WITH the 'www.' prefix,
-# (http://example.com/... will be redirected to http://www.example.com/...)
-# uncomment the following:
-# RewriteCond %{HTTP_HOST} !^www\. [NC]
-# RewriteRule ^ http://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-#
-# To redirect all users to access the site WITHOUT the 'www.' prefix,
-# (http://www.example.com/... will be redirected to http://example.com/...)
-# uncomment the following:
-RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-RewriteRule ^ http://%1%{REQUEST_URI} [L,R=301]
+# Note: if TLS is terminated by a reverse proxy / CDN and Apache receives
+# plain HTTP, replace the '%{HTTPS} !=on' condition with
+#   RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+# otherwise the rule will loop. For local subdirectory installs adjust
+# RewriteBase below if needed.
 
 # Modify the RewriteBase if you are using UserCMS in a subdirectory or in a
 # VirtualDocumentRoot and the rewrite rules are not working properly.
