@@ -24,8 +24,7 @@ class controller_component_core_gallery extends component {
 		$this->page['title'] = 'Галерея';
 		$this->page['keywords'] = 'Галерея';
 		$this->page['description'] = 'Галерея';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view();
+		$this->page['html'] = $this->load_view();
 		return $this->page;
 	}
 	
@@ -147,8 +146,7 @@ class controller_component_core_gallery extends component {
 		$this->page['title'] = 'Добавить категорию';
 		$this->page['keywords'] = 'Добавить категорию';
 		$this->page['description'] = 'Добавить категорию';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('form');
+		$this->page['html'] = $this->load_view('form');
 		return $this->page;
 	}
 	
@@ -249,8 +247,7 @@ class controller_component_core_gallery extends component {
 		$this->page['title'] = 'Редактирование категории';
 		$this->page['keywords'] = 'Редактирование категории';
 		$this->page['description'] = 'Редактирование категории';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('form');
+		$this->page['html'] = $this->load_view('form');
 		return $this->page;
 	}
 	
@@ -307,8 +304,7 @@ class controller_component_core_gallery extends component {
 		$this->page['title'] = 'Категория "' . $category['name'] . '"';
 		$this->page['keywords'] = 'Категория "' . $category['name'] . '"';
 		$this->page['description'] = 'Категория "' . $category['name'] . '"';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('category');
+		$this->page['html'] = $this->load_view('category');
 		return $this->page;
 	}
 	

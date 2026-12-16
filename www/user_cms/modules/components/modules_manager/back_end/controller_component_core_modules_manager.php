@@ -21,8 +21,7 @@ class controller_component_core_modules_manager extends component {
 		$this->data['front_end_modules_list'] = $this->model->get_activated_modules(array('back_end'=>0));
 		$this->data['page_name'] = 'Активированные модули';
 		$this->page['title'] = 'Активированные модули';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view();
+		$this->page['html'] = $this->load_view();
 		return $this->page;
 	}
 	
@@ -40,8 +39,7 @@ class controller_component_core_modules_manager extends component {
 		$this->data['page_name'] = 'Установленные Модули';
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs($this->data['page_name'], '');
 		$this->page['title'] = 'Установленные Модули';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('installed');
+		$this->page['html'] = $this->load_view('installed');
 		return $this->page;
 	}
 	// установка модулей
@@ -89,8 +87,7 @@ class controller_component_core_modules_manager extends component {
 		$this->data['page_name'] = 'Установка модулей';
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs($this->data['page_name'], '');
 		$this->page['title'] = 'Установка модулей';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('install');
+		$this->page['html'] = $this->load_view('install');
 		return $this->page;
 	}
 	
@@ -109,8 +106,7 @@ class controller_component_core_modules_manager extends component {
 		
 		$this->page['title'] = $this->data['page_name'] = 'Ручная установка модуля';
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs($this->data['page_name'], '');
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('manual_install');
+		$this->page['html'] = $this->load_view('manual_install');
 		return $this->page;
 	}
 	
@@ -151,8 +147,7 @@ class controller_component_core_modules_manager extends component {
 		$this->data['page_name'] = 'Обновление модуля';
 		$this->page['title'] = 'Обновление модуля';
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs($this->data['page_name'], '');
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('update');
+		$this->page['html'] = $this->load_view('update');
 		return $this->page;
 	}
 	
@@ -222,8 +217,7 @@ class controller_component_core_modules_manager extends component {
 		
 		$this->data['page_name'] = 'Активация модуля &laquo;' . $module_info['name'] . '&raquo;';
 		$this->page['title'] = 'Активация модуля &laquo;' . $module_info['name'] . '&raquo;';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('activate');
+		$this->page['html'] = $this->load_view('activate');
 		return $this->page;
 	}
 	
@@ -332,8 +326,7 @@ class controller_component_core_modules_manager extends component {
 		$this->data['page_name'] = 'Редактирование модуля';
 		$this->page['title'] = 'Редактирование модуля';
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs($this->data['page_name'] . ' «' . $module_info['name'] . '»', '');
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('settings');
+		$this->page['html'] = $this->load_view('settings');
 		return $this->page;
 	}
 	

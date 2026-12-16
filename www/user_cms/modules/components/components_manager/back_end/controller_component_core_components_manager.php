@@ -45,8 +45,7 @@ class controller_component_core_components_manager extends component {
 		
 		$this->data['page_name'] = 'Менеджер компонентов';
 		$this->page['title'] = 'Менеджер компонентов';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view();
+		$this->page['html'] = $this->load_view();
 
 		return $this->page;
 	}
@@ -146,8 +145,7 @@ class controller_component_core_components_manager extends component {
 		$this->data['page_name'] = 'Активация компонента';
 		$this->page['title'] = 'Активация компонента';
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs($this->data['page_name'], '');
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('form');
+		$this->page['html'] = $this->load_view('form');
 		
 		return $this->page;
 	}
@@ -160,8 +158,7 @@ class controller_component_core_components_manager extends component {
 		$this->data['page_name'] = 'Активированные компоненты';
 		$this->page['title'] = 'Активированные компоненты';
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs($this->data['page_name'], '');
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('activated');
+		$this->page['html'] = $this->load_view('activated');
 		return $this->page;
 	}
 	
@@ -220,8 +217,7 @@ class controller_component_core_components_manager extends component {
 		$this->data['page_name'] = 'Редактирование компонента ' . $component_info['name'];
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs($this->data['page_name'], '');
 		$this->page['title'] = 'Редактирование компонента';
-		$this->page['html'] = $this->load_view('left_menu');
-		$this->page['html'] .= $this->load_view('form');
+		$this->page['html'] = $this->load_view('form');
 		
 		return $this->page;
 	}
