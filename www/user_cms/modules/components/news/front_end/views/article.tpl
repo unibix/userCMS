@@ -1,5 +1,5 @@
 <div id="content" class="content news item">
-    <p class="date">Опубликовано: <?=date('d.m.Y H:i', $article['date_publish'])?></p>
+    <p class="date">Опубликовано: <?=date('d.m.Y H:i', (int)$article['date_publish'])?></p>
     <h1><?=$page_header?></h1>
     <?=$breadcrumbs;?>
     <p class="image">

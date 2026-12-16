@@ -119,8 +119,10 @@ class user_cms_core {
    		foreach($list_addons as $addon) {
 			if ($this->validate_sections($addon['sections'])) {
 				$a = $this->load_addon($addon);
-				$this->head .= isset($a['head']) ? $a['head'] : '';
-				$html .= $a['html'];
+				if (is_array($a)) {
+					$this->head .= isset($a['head']) ? $a['head'] : '';
+					$html .= isset($a['html']) ? $a['html'] : '';
+				}
 			}
    		}
    		return $html;

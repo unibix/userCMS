@@ -1,10 +1,21 @@
 <?php 
 
+#[\AllowDynamicProperties]
 class module {
 	public $config;
 	public $url;
 	public $dbh;
 	public $data = array();
+
+	// Хелперы, подключаемые через load_helper().
+	public $helper_breadcrumbs;
+	public $helper_pagination;
+	public $helper_usercms;
+	public $helper_validate;
+	public $helper_image;
+	public $helper_mail;
+	public $helper_captcha;
+	public $helper_zip;
 	
 	private static $_components_config = array();
 	
@@ -81,7 +92,7 @@ class module {
 		return $text;
 	}
 	
-	public function get_component_config($component_name) {
+	public static function get_component_config($component_name) {
 		if (isset(self::$_components_config[$component_name])) {
 			return self::$_components_config[$component_name];
 		} else {
@@ -97,7 +108,7 @@ class module {
 		}
 	}
 	
-	private function _get_component_config($component_name) {
+	private static function _get_component_config($component_name) {
 		$ini_path = file_exists(ROOT_DIR . '/modules/components/' . $component_name . '/back_end/component.ini') ? ROOT_DIR . '/modules/components/' . $component_name . '/back_end/component.ini' : ROOT_DIR . '/user_cms/modules/components/' . $component_name . '/back_end/component.ini';
 		$config = array();
 		
@@ -129,7 +140,7 @@ class module {
 		}
 	}
 	
-	public function get_global_data($key) {
+	public static function get_global_data($key) {
 		if (isset(self::$_global_data[$key])) {
 			return self::$_global_data[$key];
 		} else {

@@ -22,9 +22,9 @@
 			<td class="page_name"><?php echo $component['name']; ?></td>
 			<td class="page_url"><a href="<?php echo SITE_URL . '/' . $component['url']; ?>" target="_blank"><?php echo $component['url']; ?></a></td>
 			<?php if ($component['date_edit']) { ?>
-      <td class="page_date_add"><?php echo date('d.m.Y H:i', $component['date_edit']); ?></td>
+      <td class="page_date_add"><?php echo date('d.m.Y H:i', (int)$component['date_edit']); ?></td>
       <?php } else { ?>
-      <td class="page_date_add"><?php echo date('d.m.Y H:i', $component['date_add']); ?></td>
+      <td class="page_date_add"><?php echo date('d.m.Y H:i', (int)$component['date_add']); ?></td>
       <?php } ?>
 			<td class="page_component"><?php echo $component['component']; ?></td>
 			<td class="actions">

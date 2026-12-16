@@ -7,6 +7,8 @@ class addon extends module
 {
 	public $view;
 	public $view_dir;
+	public $view_dir_core;
+	public $addon_name;
 	public $addon_dir;
 	public $addon_dir_core;
 	public $page;

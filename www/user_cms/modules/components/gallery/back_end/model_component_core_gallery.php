@@ -3,6 +3,9 @@
 
 class model_component_core_gallery extends model {
 
+	public $mycs = array();
+	public $cats = array();
+
 	public function req_cats($sub, $step){
 		//print_r($this->mycs);
 		$this->mycs[] = array('id'=>$sub, 'step'=>$step);

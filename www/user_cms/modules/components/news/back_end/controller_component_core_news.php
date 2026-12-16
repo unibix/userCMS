@@ -63,6 +63,8 @@ class controller_component_core_news extends component
     protected function show_editor($item)
     {
         $errors = array();
+        $upload_dir = ROOT_DIR.'/uploads/modules/'.$this->url['our_component_name'].'/';
+        $new_item_url = '';
         $back_url = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/admin/'.$this->url['our_component_name'];
         if (isset($_POST['back_url'])) $back_url = $_POST['back_url'];
         if (isset($_POST['save'])) {
@@ -104,14 +106,12 @@ class controller_component_core_news extends component
             if ($item['parent_id'] != 0) {
                 $parent = $this->model->get($item['parent_id']);
                 if ($parent['date_publish'] > $item['date_publish']) {
-                    $errors[] = 'Дата публикации раньше, чем у родительской категории ('.date('d.m.Y H:i', $parent['date_publish']).')';
+                    $errors[] = 'Дата публикации раньше, чем у родительской категории ('.date('d.m.Y H:i', (int)$parent['date_publish']).')';
                 }
             }
             if ($item['id'] != 0 && $item['is_category'] == 1) $this->model->adjust_childs_date_publish($item);
             
             if (empty($errors) && $item['is_category'] == 0) {
-                $upload_dir = ROOT_DIR.'/uploads/modules/'.$this->url['our_component_name'].'/';
-                
                 if (isset($_POST['remove_photo'])) {
                     $item = array_merge($item, $_POST['item']);
                     if (file_exists($upload_dir.$item['photo'])) unlink($upload_dir.$item['photo']);

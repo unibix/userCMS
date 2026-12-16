@@ -60,7 +60,7 @@
                 </label>
                 <label>
                     Дата публикации (до этой даты посетители сайта не будут видеть эту информацию)<br>
-                    <input type="text" name="item[date_publish]" value="<?=date('d.m.Y H:i', $item['date_publish'])?>">
+                    <input type="text" name="item[date_publish]" value="<?=date('d.m.Y H:i', (int)$item['date_publish'])?>">
                 </label>
                 <label>
                     Поместить в категорию<br>

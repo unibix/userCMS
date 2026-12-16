@@ -1,7 +1,7 @@
 <div class="news_announce">
 <?php foreach ($items as $item) { ?>
     <div class="article-preview">
-        <p class="date">Опубликовано: <?=date('d.m.Y H:i', $item['date_publish'])?></p>
+        <p class="date">Опубликовано: <?=date('d.m.Y H:i', (int)$item['date_publish'])?></p>
         <h2><?=$item['header']?></h2>
         <?php if ($params['show_photo']) { ?>
             <div class="image">

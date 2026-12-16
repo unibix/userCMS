@@ -7,6 +7,7 @@ class component extends module {
 
 	public $view;
 	public $view_dir;
+	public $view_dir_core;
 	public $view_dir_theme;
 	public $component_dir;
 	public $component_dir_core;
@@ -35,7 +36,7 @@ class component extends module {
 		//$this->component_dir = is_dir($this->component_dir) ? $this->component_dir : $this->component_dir_core;
 		$this->component_name           = $component['name'];
 		$this->model                    = $this->load_model();
-		$this->component_config         = $this->get_component_config($component['name']);
+		$this->component_config         = self::get_component_config($component['name']);
 		$this->component_info           = isset($component['info']) ? $component['info'] : $this->get_component_info($component['name']);
 		//первые две ссылки хлебных крошек
 		$this->load_helper('breadcrumbs');
@@ -109,6 +110,7 @@ class component extends module {
 	public function load_view($name = 'index') {
 		$full_name = $this->view_dir . '/' . $name . '.tpl';
 		$full_name_core = $this->view_dir_core . '/' . $name . '.tpl';
+		$full_name_theme = '';
 
 		if(file_exists($this->view_dir_theme)) {
 			$full_name_theme = $this->view_dir_theme . '/' . $name . '.tpl';
@@ -119,7 +121,7 @@ class component extends module {
 	        $view = $full_name;
 	    } elseif (file_exists($full_name_core)) {
 	        $view = $full_name_core;
-	    } elseif(file_exists($full_name_theme)) {
+	    } elseif($full_name_theme !== '' && file_exists($full_name_theme)) {
 			$view = $full_name_theme;
 	    } elseif (file_exists($this->view_dir . '/' . $this->view . '.tpl')) {
 	        $view = $this->view_dir . '/' . $this->view . '.tpl';
@@ -153,8 +155,8 @@ class component extends module {
 			return str_replace($new_from, $from, $str);
 			
 		} else {
-			$from = preg_split('~~u', $from, null, PREG_SPLIT_NO_EMPTY);
-			$to = preg_split('~~u', $to, null, PREG_SPLIT_NO_EMPTY);
+			$from = preg_split('~~u', $from, -1, PREG_SPLIT_NO_EMPTY);
+			$to = preg_split('~~u', $to, -1, PREG_SPLIT_NO_EMPTY);
 			return str_replace($from, $to, $str);
 		}
 	}

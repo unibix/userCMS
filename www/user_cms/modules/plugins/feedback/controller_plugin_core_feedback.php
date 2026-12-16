@@ -8,6 +8,7 @@
 class controller_plugin_core_feedback extends plugin
 {   
     private $errors = array();
+    public $plugin_id;
     public $test = 'sasasasasa';
     
     private $field_types = array(

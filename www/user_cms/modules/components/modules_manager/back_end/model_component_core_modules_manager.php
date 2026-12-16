@@ -172,7 +172,7 @@ class model_component_core_modules_manager extends model {
 		}
 	}
 	
-	public function change_activated_module_sort($item_id, $direction = 'before', $back_end = 0, $replace_item_id) {
+	public function change_activated_module_sort($item_id, $direction, $back_end, $replace_item_id) {
 		$items = $this->dbh->query("SELECT id, sort FROM activated_modules WHERE back_end = '" . (int)$back_end . "' AND (id = {$item_id} OR id = $replace_item_id) ORDER BY sort ASC");
 		$sql = "";
 		if(!empty($items)) {

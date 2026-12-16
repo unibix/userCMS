@@ -21,7 +21,7 @@
 		<tr class="row_<?php echo $main_page['id']; ?>">
 			<td class="page_name"><?php echo $main_page['name']; ?></td>
 			<td><a href="<?php echo SITE_URL; ?>" target="_blank"><?php echo $main_page['url']; ?></a></td>
-			<td class="td_140"><?php echo date('d.m.Y H:i', $main_page['date_edit']); ?></td>
+			<td class="td_140"><?php echo date('d.m.Y H:i', (int)$main_page['date_edit']); ?></td>
 			<td class="td_190 actions">
 				<a href="<?php echo SITE_URL;?>/admin/pages/edit/<?php echo $main_page['id'] ?>" >Изменить</a>
 			</td>
@@ -37,7 +37,7 @@
         <?php echo $page['name']; ?>
 			</td>
 			<td><a href="<?php echo SITE_URL . $page['full_url']; ?>" target="_blank">/<?php echo $page['url']; ?></a></td>
-			<td class="td_140"><?php echo date('d.m.Y H:i', $page['date_edit']); ?></td>
+			<td class="td_140"><?php echo date('d.m.Y H:i', (int)$page['date_edit']); ?></td>
 			<td class="td_190 actions">
 				<a href="<?php echo SITE_URL;?>/admin/pages/edit/<?php echo $page['id'] ?>" >Изменить</a>
 				<a class="confirmButton" href="<?php echo SITE_URL;?>/admin/pages/delete/<?php echo $page['id'] ?>" >Удалить</a>
@@ -66,9 +66,9 @@
 			<td class="page_name"><?php echo $component['name']; ?></td>
 			<td class="page_url"><a href="<?php echo SITE_URL . '/' . $component['url']; ?>" target="_blank"><?php echo $component['url']; ?></a></td>
 			<?php if ($component['date_edit']) { ?>
-      <td class="page_date_add"><?php echo date('d.m.Y H:i', $component['date_edit']); ?></td>
+      <td class="page_date_add"><?php echo date('d.m.Y H:i', (int)$component['date_edit']); ?></td>
       <?php } else { ?>
-      <td class="page_date_add"><?php echo date('d.m.Y H:i', $component['date_add']); ?></td>
+      <td class="page_date_add"><?php echo date('d.m.Y H:i', (int)$component['date_add']); ?></td>
       <?php } ?>
 			<td class="page_component"><?php echo $component['component']; ?></td>
 			<td class="actions">

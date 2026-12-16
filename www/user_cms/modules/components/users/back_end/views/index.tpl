@@ -20,8 +20,8 @@
 			<td><?php echo $user['login']; ?></td>
 			<td><?php echo $user['email']; ?></td>
 			<td><?php if($user['access_level'] >= 1 ) { ?> + <?php } else { ?> - <?php } ?></td>
-			<td><?php echo date('d.m.Y H:i', $user['date_add']); ?></td>
-			<td><?php echo date('d.m.Y H:i', $user['date_edit']); ?></td>
+			<td><?php echo date('d.m.Y H:i', (int)$user['date_add']); ?></td>
+			<td><?php echo date('d.m.Y H:i', (int)$user['date_edit']); ?></td>
 			<td>
 				<a href="<?php echo SITE_URL . '/admin/users/edit/' . $user['id']; ?>">Изменить</a> |
 				<a class="confirmButton" href="<?php echo SITE_URL . '/admin/users/delete/' . $user['id']; ?>">Удалить</a>

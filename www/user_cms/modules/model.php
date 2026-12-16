@@ -16,7 +16,8 @@ class model {
 	}
 	
 	protected function get_component_info($component_name) {
-		return module::get_component_info($component_name);
+		$result = $this->dbh->row("SELECT * FROM main WHERE component = '" . $this->dbh->escape($component_name) . "' ORDER BY id ASC LIMIT 1");
+		return $result ? $result : null;
 	}
 	
 	protected function get_global_data($key) {

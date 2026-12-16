@@ -15,15 +15,15 @@ CREATE TABLE "activated_modules" (
 );
 
 
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (9,	'PhotoSwipe',	'addon',	'after',	1,	3,	2,	'photoswipe',	'1,2,3,4,5',	NULL,	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (10,	'PhotoSwipe для frontend''a',	'addon',	'after',	'0',	3,	2,	'photoswipe',	'1,2,3,4,5',	NULL,	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (18,	'Редактор кода Codemirror',	'addon',	'after',	1,	2,	19,	'codemirror',	'',	'',	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (19,	'Главное меню админки',	'block',	'main_menu',	1,	4,	14,	'menu',	's:1:"2";',	NULL,	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (29,	'Главное меню сайта',	'block',	'top_menu',	'0',	5,	14,	'menu',	's:1:"4";',	'',	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (40,	'301 редирект',	'addon',	'before',	'0',	1,	25,	'redirect_301',	'/test|/kontakty',	'',	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (41,	'Текстовый редактор jodit',	'addon',	'after',	1,	6,	28,	'jodit',	'',	'',	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (46,	'Боковое меню',	'block',	'aside',	'0',	4,	14,	'menu',	's:1:"7";',	'',	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (48,	'Быстрый доступ к админке',	'block',	'after_component',	'0',	1,	35,	'admin_quick',	'',	'',	(julianday('now') - 2440587.5)*86400.0);
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (9,	'PhotoSwipe',	'addon',	'after',	1,	3,	2,	'photoswipe',	'1,2,3,4,5',	NULL,	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (10,	'PhotoSwipe для frontend''a',	'addon',	'after',	'0',	3,	2,	'photoswipe',	'1,2,3,4,5',	NULL,	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (18,	'Редактор кода Codemirror',	'addon',	'after',	1,	2,	19,	'codemirror',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (19,	'Главное меню админки',	'block',	'main_menu',	1,	4,	14,	'menu',	's:1:"2";',	NULL,	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (29,	'Главное меню сайта',	'block',	'top_menu',	'0',	5,	14,	'menu',	's:1:"4";',	'',	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (40,	'301 редирект',	'addon',	'before',	'0',	1,	25,	'redirect_301',	'/test|/kontakty',	'',	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (41,	'Текстовый редактор jodit',	'addon',	'after',	1,	6,	28,	'jodit',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (46,	'Боковое меню',	'block',	'aside',	'0',	4,	14,	'menu',	's:1:"7";',	'',	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (48,	'Быстрый доступ к админке',	'block',	'after_component',	'0',	1,	35,	'admin_quick',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
 
 CREATE TABLE "gallery_categories" (
   "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -59,23 +59,23 @@ CREATE TABLE "installed_modules" (
   "date_add" integer NULL
 , "description" text NULL);
 
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (2,  'PhotoSwipe', 'addon',    'photoswipe', '4.1.3', (julianday('now') - 2440587.5)*86400.0, 'Галерея изображений без зависимостей от jQuery');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (13, 'Блок HTML кода',   'block',    'custom_html',  '1.0',  (julianday('now') - 2440587.5)*86400.0, 'Модуль позволяет добавлять на станицу пользовательский html код');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (14, 'Block menu',   'block',    'menu', '0.1',  (julianday('now') - 2440587.5)*86400.0, NULL);
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (19, 'Codemirror',   'addon',    'codemirror',   '0.9',  (julianday('now') - 2440587.5)*86400.0, 'Codemirror is a versatile text editor implemented in JavaScript for the browser. It is specialized for editing code, and comes with a number of language modes and addons that implement more advanced editing functionaly.');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (24, 'Форма обратной связи', 'plugin',   'feedback', '2.0',  (julianday('now') - 2440587.5)*86400.0, 'Стандартная форма обратной связи');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (25, '301 редирект', 'addon',    'redirect_301', '1.0',  (julianday('now') - 2440587.5)*86400.0, '
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (2,  'PhotoSwipe', 'addon',    'photoswipe', '4.1.3', CAST(strftime('%s','now') AS INTEGER), 'Галерея изображений без зависимостей от jQuery');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (13, 'Блок HTML кода',   'block',    'custom_html',  '1.0',  CAST(strftime('%s','now') AS INTEGER), 'Модуль позволяет добавлять на станицу пользовательский html код');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (14, 'Block menu',   'block',    'menu', '0.1',  CAST(strftime('%s','now') AS INTEGER), NULL);
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (19, 'Codemirror',   'addon',    'codemirror',   '0.9',  CAST(strftime('%s','now') AS INTEGER), 'Codemirror is a versatile text editor implemented in JavaScript for the browser. It is specialized for editing code, and comes with a number of language modes and addons that implement more advanced editing functionaly.');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (24, 'Форма обратной связи', 'plugin',   'feedback', '2.0',  CAST(strftime('%s','now') AS INTEGER), 'Стандартная форма обратной связи');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (25, '301 редирект', 'addon',    'redirect_301', '1.0',  CAST(strftime('%s','now') AS INTEGER), '
 Пример: 
 /old_url.html|/ne_url.html
 /catalog|/katalog
 /contacts.html|/kontakty.html');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (28, 'Текстовый редактор jodit',  'addon',    'jodit', '3.1.95',  (julianday('now') - 2440587.5)*86400.0, '');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (30, 'Анонс новостей',   'block',    'news_announce',    '2.0',  (julianday('now') - 2440587.5)*86400.0, 'Анонс новостей');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (31, 'Слайдер CUBE', 'block',    'cube_slider',  '1.4',  (julianday('now') - 2440587.5)*86400.0, 'Слайдер в виде вращающегося куба.');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (32, 'Блок HTML кода',   'plugin',    'custom_html',  '1.0',  (julianday('now') - 2440587.5)*86400.0, 'Модуль позволяет добавлять на станицу пользовательский html код');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (33, 'Блок выполняемого кода',   'plugin',    'custom_script',  '1.0',  (julianday('now') - 2440587.5)*86400.0, 'Модуль позволяет добавлять на станицу пользовательский выполняемый код');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (34, 'Блок выполняемого кода',   'block',    'custom_script',  '1.0',  (julianday('now') - 2440587.5)*86400.0, 'Модуль позволяет добавлять на станицу пользовательский выполняемый код');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (35, 'Быстрый доступ к админке', 'block', 'admin_quick', '1.0.0', (julianday('now') - 2440587.5)*86400.0, 'Панель быстрого редактирования текущей страницы и перехода в админку для авторизованного администратора');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (28, 'Текстовый редактор jodit',  'addon',    'jodit', '3.1.95',  CAST(strftime('%s','now') AS INTEGER), '');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (30, 'Анонс новостей',   'block',    'news_announce',    '2.0',  CAST(strftime('%s','now') AS INTEGER), 'Анонс новостей');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (31, 'Слайдер CUBE', 'block',    'cube_slider',  '1.4',  CAST(strftime('%s','now') AS INTEGER), 'Слайдер в виде вращающегося куба.');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (32, 'Блок HTML кода',   'plugin',    'custom_html',  '1.0',  CAST(strftime('%s','now') AS INTEGER), 'Модуль позволяет добавлять на станицу пользовательский html код');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (33, 'Блок выполняемого кода',   'plugin',    'custom_script',  '1.0',  CAST(strftime('%s','now') AS INTEGER), 'Модуль позволяет добавлять на станицу пользовательский выполняемый код');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (34, 'Блок выполняемого кода',   'block',    'custom_script',  '1.0',  CAST(strftime('%s','now') AS INTEGER), 'Модуль позволяет добавлять на станицу пользовательский выполняемый код');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (35, 'Быстрый доступ к админке', 'block', 'admin_quick', '1.0.0', CAST(strftime('%s','now') AS INTEGER), 'Панель быстрого редактирования текущей страницы и перехода в админку для авторизованного администратора');
 
 
 CREATE TABLE "main" (
@@ -93,7 +93,7 @@ CREATE TABLE "main" (
   "date_edit" integer NULL
 );
 
-INSERT INTO "main" ("id", "parent_id", "name", "title", "keywords", "description", "component", "url", "view", "theme_view", "date_add", "date_edit") VALUES (1,    '0',    'Главная страница', 'Сайт', 'Ключевые слова',   'Описание главной страницы',    'pages',    '/',    'no_breadcrumbs',   'index', (julianday('now') - 2440587.5)*86400.0, (julianday('now') - 2440587.5)*86400.0);
+INSERT INTO "main" ("id", "parent_id", "name", "title", "keywords", "description", "component", "url", "view", "theme_view", "date_add", "date_edit") VALUES (1,    '0',    'Главная страница', 'Сайт', 'Ключевые слова',   'Описание главной страницы',    'pages',    '/',    'no_breadcrumbs',   'index', CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER));
 
 CREATE TABLE "menus" (
   "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -158,7 +158,7 @@ CREATE TABLE "users" (
   "active" integer NOT NULL
 );
 
-INSERT INTO "users" ("id", "login", "password", "email", "access_level", "date_add", "date_edit", "active") VALUES (1,  'admin',    '21232f297a57a5a743894a0e4a801fc3', 'admin@admin.ru',   2,  (julianday('now') - 2440587.5)*86400.0, (julianday('now') - 2440587.5)*86400.0, 1);
+INSERT INTO "users" ("id", "login", "password", "email", "access_level", "date_add", "date_edit", "active") VALUES (1,  'admin',    '21232f297a57a5a743894a0e4a801fc3', 'admin@admin.ru',   2,  CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER), 1);
 
 DELETE FROM "sqlite_sequence";
 

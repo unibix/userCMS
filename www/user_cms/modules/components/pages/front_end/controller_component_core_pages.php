@@ -32,12 +32,20 @@ class controller_component_core_pages extends component {
 		$url = SITE_URL;
 		if($this->url['actions'][0] == 'index') {
 			$page_info = $this->model->get_page($this->url['our_component_name']);
+			if (!$page_info) {
+				$this->page = $this->action_404('404_not_found');
+				return $this->page;
+			}
 			$url .= '/' . $page_info['url'];
 			
 			$this->helper_breadcrumbs->add($page_info['name'], $url);
 			
 		} else {
 			$first = $this->model->get_main_info($this->url['our_component_name']);
+			if (!$first) {
+				$this->page = $this->action_404('404_not_found');
+				return $this->page;
+			}
 			$parent_id = $first['id'];
 			$url .= '/' . $first['url'];
 			$this->helper_breadcrumbs->add($first['name'], $url);
@@ -60,7 +68,7 @@ class controller_component_core_pages extends component {
 			}
 		}
 		
-		if($not_found) {
+		if($not_found || empty($page_info)) {
 			$this->page = $this->action_404('404_not_found');
 			return $this->page;
 		} else {

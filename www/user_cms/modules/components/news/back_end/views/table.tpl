@@ -99,9 +99,9 @@ $base_url_public = str_replace('/admin','',$base_url);
                     <?php } ?>
 
                     <td><a href="<?=$base_url_public?>/<?=$item['url']?>" target="_blank" title="Посмотреть" ><?=$item['url']?></a></td>
-                    <td><?=date('d.m.Y H:i', $item['date_create'])?></td>
-                    <td><?=date('d.m.Y H:i', $item['date_edit'])?></td>
-                    <td><?=date('d.m.Y H:i', $item['date_publish'])?></td>
+                    <td><?=date('d.m.Y H:i', (int)$item['date_create'])?></td>
+                    <td><?=date('d.m.Y H:i', (int)$item['date_edit'])?></td>
+                    <td><?=date('d.m.Y H:i', (int)$item['date_publish'])?></td>
                     <td style="text-align:center">
                         <form action="<?=$_SERVER['REQUEST_URI']?>" method="POST">
                             <?php if ($item['is_category'] == 1) { ?>

@@ -1,6 +1,7 @@
 <?php 
 
 class controller_block_core_menu extends block {
+	public $menu;
 	
 	public function action_index($block) {
 		$menu_id = unserialize($block['params']);

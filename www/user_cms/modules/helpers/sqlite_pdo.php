@@ -18,6 +18,7 @@ class DB extends PDO
         }
     }
     
+    #[\ReturnTypeWillChange]
     public function prepare($sql, $driver_options=array())
     {
         try {
@@ -29,7 +30,12 @@ class DB extends PDO
         }
     }
     
-    public function query($sql, ?int $fetchMode = null, mixed ...$fetchModeArgs)
+    /**
+     * Legacy CMS API: returns all rows as an array, not a PDOStatement.
+     * Keep the array contract; suppress the PDO return-type compatibility notice.
+     */
+    #[\ReturnTypeWillChange]
+    public function query($sql, ?int $fetchMode = null, ...$fetchModeArgs)
     {
         try {		
             $stmt = parent::query($sql, $fetchMode, ...$fetchModeArgs);
@@ -59,6 +65,7 @@ class DB extends PDO
         }
     }
     
+    #[\ReturnTypeWillChange]
     public function exec($sql)
     {
         try {
@@ -111,6 +118,7 @@ class DBStatement extends PDOStatement
  $this->DBH = $DBH;
  }
     
+    #[\ReturnTypeWillChange]
     public function execute($data=array())
     {
         try {

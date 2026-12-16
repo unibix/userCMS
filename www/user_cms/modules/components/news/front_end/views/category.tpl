@@ -7,14 +7,14 @@
     <?php if (!empty($items)) { ?>
         <?php foreach ($items as $item) if ($item['is_category'] == 1) { ?>
             <div class="category-preview">
-                <p class="date">Опубликовано: <?=date('d.m.Y H:i', $item['date_publish'])?></p>
+                <p class="date">Опубликовано: <?=date('d.m.Y H:i', (int)$item['date_publish'])?></p>
                 <h2><?=$item['header']?></h2>
                 <?=$item['overview']?> <a href="<?=$base_url?>/<?=$item['url']?>">Открыть категорию</a>
             </div>
         <?php } ?>
         <?php foreach ($items as $item) if ($item['is_category'] == 0) { ?>
             <div class="article-preview">
-                <p class="date">Опубликовано: <?=date('d.m.Y H:i', $item['date_publish'])?></p>
+                <p class="date">Опубликовано: <?=date('d.m.Y H:i', (int)$item['date_publish'])?></p>
                 <h2><?=$item['header']?></h2>
                 <div class="image">
                 <?php if (!empty($item['photo'])) { ?>

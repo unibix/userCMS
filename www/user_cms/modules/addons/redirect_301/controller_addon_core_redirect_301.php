@@ -9,8 +9,10 @@ class controller_addon_core_redirect_301 extends addon {
 			if (isset($urls[1]) && $this->url['request_uri'] == trim($urls[0])) {
 				header('HTTP/1.1 301 Moved Permanently');
 				header('Location: ' . SITE_URL . trim($urls[1])); 
+				exit;
 			}
 		}
+		return $this->page;
 	}
 	
 	public function action_activate() {

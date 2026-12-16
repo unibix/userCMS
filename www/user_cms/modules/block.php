@@ -7,6 +7,7 @@ class block extends module
 {
 	public $view;
 	public $view_dir;
+	public $view_dir_core;
 	public $block_dir;
 	public $block_dir_core;
 	public $block_name;

@@ -7,6 +7,10 @@ class plugin extends module
 {
 	public $view;
 	public $view_dir;
+	public $view_dir_core;
+	public $plugin_name;
+	public $plugin_id;
+	public $run_params = '';
 	public $plugin_dir;
 	public $plugin_dir_core;
 	public $page;
