@@ -214,10 +214,139 @@
 		});
 	}
 
+	/* ---------- Update status (sidebar) ---------- */
+
+	function initUpdateStatus() {
+		var box = document.getElementById('sidebar-update');
+		if (!box) return;
+		var textEl = box.querySelector('[data-update-text]');
+		var button = box.querySelector('[data-update-button]');
+		if (!textEl || !button) return;
+
+		var statusUrl = box.getAttribute('data-status-url') || '';
+		var csrf = box.getAttribute('data-csrf') || '';
+		var currentVersion = box.getAttribute('data-current-version') || '';
+		var interval = parseInt(box.getAttribute('data-interval'), 10);
+		if (!(interval > 0)) interval = 86400;
+		var delay = parseInt(box.getAttribute('data-delay'), 10);
+		if (!(delay >= 0)) delay = 10000;
+		var CACHE_KEY = 'usercms_update_status_v1';
+		var retries = 0;
+
+		function readCache() {
+			try {
+				var raw = window.localStorage.getItem(CACHE_KEY);
+				if (!raw) return null;
+				var data = JSON.parse(raw);
+				if (!data || typeof data.ts !== 'number' || !data.payload) return null;
+				return data;
+			} catch (e) {
+				return null;
+			}
+		}
+
+		function saveCache(payload) {
+			try {
+				window.localStorage.setItem(CACHE_KEY, JSON.stringify({
+					ts: Date.now(),
+					page_version: currentVersion,
+					payload: payload
+				}));
+			} catch (e) {}
+		}
+
+		function render(payload) {
+			box.hidden = false;
+			box.classList.remove('is-available', 'is-error', 'is-checking');
+			var checked = payload.checked_at ? 'Проверено: ' + payload.checked_at : '';
+			box.title = checked;
+			if (payload.checking) {
+				box.classList.add('is-checking');
+				textEl.textContent = 'Проверка обновлений…';
+				button.hidden = true;
+				return;
+			}
+			if (payload.available && payload.latest_version) {
+				box.classList.add('is-available');
+				textEl.textContent = 'Есть новая версия ' + payload.latest_version;
+				button.hidden = false;
+				if (payload.url) button.setAttribute('href', payload.url);
+				box.title = checked || 'Доступно обновление';
+			} else if (payload.error) {
+				box.classList.add('is-error');
+				textEl.textContent = 'Не удалось проверить обновления';
+				button.hidden = true;
+				box.title = payload.error;
+			} else {
+				textEl.textContent = 'У вас последняя версия';
+				button.hidden = true;
+			}
+		}
+
+		function requestStatus() {
+			render({ checking: true });
+			fetch(statusUrl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+					'Accept': 'application/json',
+					'X-Requested-With': 'XMLHttpRequest'
+				},
+				body: 'csrf_token=' + encodeURIComponent(csrf)
+			}).then(function (response) {
+				return response.json().catch(function () {
+					return { ok: false, error: 'HTTP ' + response.status };
+				});
+			}).then(function (data) {
+				if (!data || !data.ok) {
+					throw new Error((data && data.error) || 'Не удалось проверить обновления');
+				}
+				if (data.checking) {
+					render(data);
+					if (retries < 3) {
+						retries++;
+						window.setTimeout(requestStatus, 15000);
+					}
+					return;
+				}
+				saveCache(data);
+				render(data);
+			}).catch(function (err) {
+				var message = err && err.message ? err.message : 'Ошибка запроса';
+				var payload = { ok: false, error: message, checking: false };
+				saveCache(payload);
+				render(payload);
+			});
+		}
+
+		function start() {
+			var cache = readCache();
+			if (cache && cache.page_version === currentVersion
+				&& (Date.now() - cache.ts) < interval * 1000
+				&& cache.payload && !cache.payload.checking) {
+				render(cache.payload);
+				return;
+			}
+			requestStatus();
+		}
+
+		var schedule = function () {
+			window.setTimeout(start, delay);
+		};
+
+		if (document.readyState === 'complete') {
+			schedule();
+		} else {
+			window.addEventListener('load', schedule);
+		}
+	}
+
 	ready(function () {
 		initTabs();
 		initSidebar();
 		initSubmenus();
 		initConfirm();
+		initUpdateStatus();
 	});
 })();

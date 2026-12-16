@@ -235,6 +235,44 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 	color: #9ca3af;
 }
 
+/* Update status block in the sidebar */
+.sidebar-update {
+	margin: 0 10px 14px;
+	padding: 10px 12px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface-soft);
+	font-size: 12px;
+	line-height: 1.45;
+	color: var(--text-muted);
+}
+.sidebar-update[hidden] { display: none; }
+.sidebar-update.is-available {
+	background: var(--info-bg);
+	border-color: var(--info-border);
+	color: var(--info-text);
+}
+.sidebar-update.is-error {
+	background: var(--warning-bg);
+	border-color: var(--warning-border);
+	color: var(--warning-text);
+}
+.sidebar-update-text { display: block; font-weight: 600; }
+.sidebar-update-btn {
+	display: inline-block;
+	margin-top: 8px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: var(--accent);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.3;
+	transition: background-color .15s ease;
+}
+.sidebar-update-btn:hover { background: var(--accent-hover); color: #fff; }
+.sidebar-update-btn[hidden] { display: none; }
+
 .sidebar-overlay { display: none; }
 
 .right-side {

@@ -11,6 +11,10 @@
     $admin_initial = htmlspecialchars($admin_initial, ENT_QUOTES, 'UTF-8');
     $admin_login = htmlspecialchars($admin_login, ENT_QUOTES, 'UTF-8');
     $site_name = htmlspecialchars(defined('SITE_NAME') ? SITE_NAME : '', ENT_QUOTES, 'UTF-8');
+    if (empty($_SESSION['update_csrf']) || !is_string($_SESSION['update_csrf'])) {
+        $_SESSION['update_csrf'] = bin2hex(random_bytes(16));
+    }
+    $update_csrf = htmlspecialchars((string)$_SESSION['update_csrf'], ENT_QUOTES, 'UTF-8');
 ?>
 <div id="wrapper" class="admin-shell">
     <aside class="left-side" id="admin-sidebar">
@@ -27,6 +31,10 @@
                 <span class="avatar" aria-hidden="true"><?php echo $admin_initial; ?></span>
                 <span class="user-name"><?php echo $admin_login !== '' ? $admin_login : 'admin'; ?></span>
             </div>
+        </div>
+        <div class="sidebar-update" id="sidebar-update" data-status-url="<?php echo SITE_URL; ?>/admin/update/status" data-csrf="<?php echo $update_csrf; ?>" data-current-version="<?php echo htmlspecialchars(USER_CMS_VERSION, ENT_QUOTES, 'UTF-8'); ?>" data-interval="86400" data-delay="10000" hidden>
+            <span class="sidebar-update-text" data-update-text></span>
+            <a class="sidebar-update-btn" data-update-button href="<?php echo SITE_URL; ?>/admin/update" hidden>Перейти к обновлению</a>
         </div>
         <nav id="aside" class="sidebar-nav" aria-label="Главное меню">
             [position=main_menu]

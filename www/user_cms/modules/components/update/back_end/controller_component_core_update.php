@@ -73,6 +73,44 @@ class controller_component_core_update extends component {
 		$this->redirect(SITE_URL . '/admin/' . $this->component_name);
 	}
 
+	/**
+	 * AJAX: статус обновлений для блока в боковой панели админки.
+	 * Возвращает JSON; к GitHub обращается не чаще одного раза в сутки.
+	 */
+	public function action_status() {
+		header('Content-Type: application/json; charset=utf-8');
+		header('Cache-Control: no-store, no-cache, must-revalidate');
+		$method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper((string)$_SERVER['REQUEST_METHOD']) : '';
+		if ($method !== 'POST') {
+			http_response_code(405);
+			echo json_encode(array('ok' => false, 'error' => 'Используйте POST-запрос.'), JSON_UNESCAPED_UNICODE);
+			exit;
+		}
+		$token = isset($_POST['csrf_token']) ? (string)$_POST['csrf_token'] : '';
+		if ($token === '' || !hash_equals($this->getCsrf(), $token)) {
+			http_response_code(403);
+			echo json_encode(array('ok' => false, 'error' => 'Неверный CSRF-токен. Обновите страницу.'), JSON_UNESCAPED_UNICODE);
+			exit;
+		}
+		$url = SITE_URL . '/admin/' . $this->component_name;
+		// Запрос к GitHub может занять несколько секунд — не держим блокировку сессии.
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_write_close();
+		}
+		@set_time_limit(120);
+		try {
+			$status = $this->model->getSidebarStatus();
+		} catch (Exception $e) {
+			http_response_code(500);
+			echo json_encode(array('ok' => false, 'error' => $e->getMessage()), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+			exit;
+		}
+		$status['ok'] = true;
+		$status['url'] = $url;
+		echo json_encode($status, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		exit;
+	}
+
 	private function getCsrf() {
 		if (empty($_SESSION['update_csrf']) || !is_string($_SESSION['update_csrf'])) {
 			$_SESSION['update_csrf'] = bin2hex(random_bytes(16));

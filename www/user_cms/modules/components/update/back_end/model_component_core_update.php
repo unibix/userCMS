@@ -286,6 +286,114 @@ class model_component_core_update extends model {
 	}
 
 	// ------------------------------------------------------------------
+	// Статус для боковой панели админки
+	// ------------------------------------------------------------------
+
+	/**
+	 * Статус обновлений для блока в боковой панели админки.
+	 *
+	 * Обращается к GitHub не чаще одного раза в $interval секунд (по умолчанию — раз в сутки);
+	 * в остальное время отдаёт сохранённый результат последней проверки.
+	 * Исключения не выбрасывает — возвращает массив для JSON-ответа.
+	 */
+	public function getSidebarStatus($interval = 86400) {
+		$interval = (int)$interval;
+		$current = $this->getCurrentVersion();
+		try {
+			$this->ensureStorage();
+		} catch (Exception $e) {
+			$msg = 'Не удалось подготовить каталог обновлений: ' . $e->getMessage();
+			$this->log($msg);
+			return array(
+				'current' => $current,
+				'available' => false,
+				'latest_version' => null,
+				'checked_at' => null,
+				'error' => $msg,
+				'checking' => false,
+			);
+		}
+		if ($this->isCheckFresh($interval)) {
+			return $this->buildSidebarStatus($this->loadState());
+		}
+		if (!$this->acquireLock()) {
+			// Проверка или установка уже идут в другом запросе — отдаём то, что есть.
+			$state = $this->loadState();
+			$payload = $this->buildSidebarStatus($state);
+			$hasResult = isset($state['last_result']) && is_array($state['last_result']);
+			$payload['checking'] = !$hasResult;
+			return $payload;
+		}
+		try {
+			// Под блокировкой перечитываем состояние: другой запрос мог уже выполнить проверку.
+			$this->state = null;
+			$state = $this->loadState();
+			if (!$this->isCheckFresh($interval, $state)) {
+				$this->performCheck();
+				$this->state = null;
+				$state = $this->loadState();
+			}
+		} catch (Exception $e) {
+			$msg = 'Не удалось проверить обновления: ' . $e->getMessage();
+			$this->log($msg);
+			try {
+				$this->finishCheck($this->buildErrorResult($current, $msg), $msg);
+			} catch (Exception $e2) {
+				// сохранение результата не должно ломать ответ
+			}
+			$this->state = null;
+			$state = $this->loadState();
+		} finally {
+			$this->releaseLock();
+		}
+		$payload = $this->buildSidebarStatus($state);
+		$payload['checking'] = false;
+		return $payload;
+	}
+
+	private function isCheckFresh($interval, $state = null) {
+		if ($state === null) {
+			$state = $this->loadState();
+		}
+		if (empty($state['last_check']) || empty($state['last_result'])) {
+			return false;
+		}
+		$ts = strtotime((string)$state['last_check']);
+		if ($ts === false) {
+			return false;
+		}
+		$age = time() - $ts;
+		return $age >= 0 && $age < max(0, (int)$interval);
+	}
+
+	private function buildSidebarStatus($state) {
+		$current = $this->getCurrentVersion();
+		$result = isset($state['last_result']) && is_array($state['last_result']) ? $state['last_result'] : null;
+		$error = null;
+		$latest = null;
+		if ($result) {
+			if (!empty($result['error'])) {
+				$error = (string)$result['error'];
+			}
+			if (!empty($result['latest_version'])) {
+				$latest = (string)$result['latest_version'];
+			}
+		}
+		$available = false;
+		if ($error === null && $latest !== null && $this->isValidVersion($latest) && $this->isValidVersion($current) && version_compare($latest, $current, '>')) {
+			$available = true;
+		}
+		return array(
+			'current' => $current,
+			'available' => $available,
+			'latest_version' => $latest,
+			'checked_at' => isset($state['last_check']) ? $state['last_check'] : null,
+			'error' => $error,
+			'checking' => false,
+		);
+	}
+
+	// ------------------------------------------------------------------
 	// Проверка обновлений
 	// ------------------------------------------------------------------
 
@@ -318,6 +426,20 @@ class model_component_core_update extends model {
 			$this->log($msg);
 			return $this->buildErrorResult($current, $msg);
 		}
+		if ($this->lockHandle === null && !$this->acquireLock()) {
+			return $this->buildErrorResult($current, 'Проверка обновлений уже выполняется другим процессом. Попробуйте позже.');
+		}
+		try {
+			// После получения блокировки перечитываем состояние.
+			$this->state = null;
+			return $this->performCheck();
+		} finally {
+			$this->releaseLock();
+		}
+	}
+
+	private function performCheck() {
+		$current = $this->getCurrentVersion();
 		$state = $this->loadState();
 		$result = array(
 			'checked_at' => date('c'),
