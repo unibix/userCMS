@@ -1,29 +1,36 @@
-<?php 
+<?php
 
 class controller_component_core_sitemap_xml extends component {
-	
 
 	public function action_index() {
-	
-		$sitemap = simplexml_load_string('<?xml version="1.0" encoding="UTF-8" ?>
-<urlset
-      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+		$this->load_model('component', 'sitemap_xml');
 
-</urlset>
-');
+		$result = $this->model_component_sitemap_xml->generate();
 
-	$this->load_model('component', 'sitemap');
+		if (empty($result['sitemap']['error']) && $result['sitemap']['written']) {
+			$this->data['success'] = 'sitemap.xml сгенерирован (' . (int)$result['sitemap']['count'] . ' URL)';
+		} else {
+			$this->data['error'] = 'sitemap.xml: ' . ($result['sitemap']['error'] ?: 'не записан');
+		}
 
-	$results = $this->model_component_sitemap->get_pages();
-	foreach ($results as $result) {
-	    $elem = $sitemap->addChild('url');
-	    $elem->loc = $result['url'] ;
-	}
+		if ($result['feeds']['file'] !== '') {
+			if ($result['feeds']['written']) {
+				$this->data['success'] .= '; ' . $result['feeds']['file'] . ' (' . (int)$result['feeds']['count'] . ' фидов)';
+			} else {
+				$this->data['error'] .= '; ' . $result['feeds']['file'] . ': ' . ($result['feeds']['error'] ?: 'не записан');
+			}
+		}
 
-		echo $sitemap->asXML();
-		exit();
+		$this->data['robots_updated'] = $result['robots']['updated'];
+		if (!$result['robots']['updated'] && $result['robots']['error']) {
+			$this->data['error'] .= '; robots.txt: ' . $result['robots']['error'];
+		}
+
+		$this->data['page_name'] = 'Генератор sitemap.xml';
+		$this->page['title'] = 'sitemap.xml';
+		$this->page['keywords'] = 'sitemap';
+		$this->page['description'] = 'Генерация sitemap.xml в корень сайта';
+		$this->page['html'] = $this->load_view();
+		return $this->page;
 	}
 }
