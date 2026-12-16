@@ -32,7 +32,16 @@ class controller_block_core_menu extends block {
 	}
 	
 	protected function is_active($url) {
-		$request_uri = str_replace(SITE_URL, '','http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']); // формируем request_uri с учетом того, что сайт может находиться не в корневой директории
+		// протокол определяем с учётом reverse-proxy (X-Forwarded-Proto), а не жёстко 'http://'
+		$scheme = 'http';
+		if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strcasecmp($_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') === 0) {
+			$scheme = 'https';
+		} elseif (!empty($_SERVER['HTTPS']) && strcasecmp($_SERVER['HTTPS'], 'off') !== 0) {
+			$scheme = 'https';
+		} elseif (!empty($_SERVER['REQUEST_SCHEME']) && strcasecmp($_SERVER['REQUEST_SCHEME'], 'https') === 0) {
+			$scheme = 'https';
+		}
+		$request_uri = str_replace(SITE_URL, '', $scheme . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']); // формируем request_uri с учетом того, что сайт может находиться не в корневой директории
 		if ($request_uri == $url || SITE_URL . $request_uri == $url 
 		  || ($url !== SITE_URL . '/' && (strpos(SITE_URL . $request_uri, $url) === 0 || strpos($request_uri, $url) === 0))) {
 			return true;
@@ -54,11 +63,8 @@ class controller_block_core_menu extends block {
 	}
 	
 	protected function generate_menu($items, $class = '') {
-		if ($class) {
-			$this->menu .= '<ul class="' . $class . '">';
-		} else {
-			$this->menu .= '<ul>';
-		}
+		$list_class = trim('menu ' . $class);
+		$this->menu .= '<ul class="' . htmlspecialchars($list_class, ENT_QUOTES, 'UTF-8') . '">';
 		foreach($items as $item) {
 			if (strpos($item['url'], '/') === 0) {
 				$item['url'] = SITE_URL . $item['url'];
@@ -73,17 +79,16 @@ class controller_block_core_menu extends block {
 				}
 			}
 			// добавляем класс если текущая страница (точнее два класса active и current)
-			$active = ($this->is_active($item['url'])) ? ' active current ' : '';
+			$active = ($this->is_active($item['url'])) ? 'active current' : '';
 			// добавляем класс если есть дочерние элементы 
-			$li_children = ($item['children']) ? 'nav-item dropdown' : 'nav-item'; // классы для LI
-			$a_children = ($item['children']) ? 'nav-link dropdown-toggle' : 'nav-link';
-			$a_attrs = ($item['children']) ? ' role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" ' : '';
-			
+			$li_children = ($item['children']) ? 'has-children' : '';
+			$li_class = trim($active . ' ' . $item['class'] . ' ' . $li_children);
+			$a_attrs = ($item['children']) ? ' aria-haspopup="true" aria-expanded="false"' : '';
 
-			$this->menu .= '<li class="'.$active.' '.$item['class'].' '.$li_children.'"><a href="' . $item['url'] . '" '.$a_attrs.' class="'.$a_children.'">' . $item['name'] . '</a>';
+			$this->menu .= '<li class="' . htmlspecialchars($li_class, ENT_QUOTES, 'UTF-8') . '"><a class="menu-link" href="' . htmlspecialchars($item['url'], ENT_QUOTES, 'UTF-8') . '"' . $a_attrs . '>' . $item['name'] . '</a>';
 
 			if ($item['children']) {
-				$this->generate_menu($item['children'],'dropdown-menu');
+				$this->generate_menu($item['children'], 'submenu');
 			}
 			
 			$this->menu .= '</li>';

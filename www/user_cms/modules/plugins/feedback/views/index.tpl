@@ -9,7 +9,17 @@
 
                 <label for="<?=$field['name']?>"><?=$field['label']?><?=($field['required']) ? ' *' : ''?></label>
                 <?php if ($field['error']) { ?><span class="text-danger"><?=$field['error']?></span><?php } ?>
-                <input id="<?=$field['name']?>" type="text" class="form-control" name="<?=$field['name']?>" value="<?=$field['value']?>" <?=($field['required']) ? 'required' : ''?>>
+                <?php
+                $input_type = 'text';
+                $input_pattern = '';
+                if ($field['validation'] === 'email') {
+                    $input_type = 'email';
+                } elseif ($field['validation'] === 'phone') {
+                    $input_type = 'tel';
+                    $input_pattern = ' pattern="[0-9+()\-.\s]{5,25}"';
+                }
+                ?>
+                <input id="<?=$field['name']?>" type="<?=$input_type?>" class="form-control" name="<?=$field['name']?>" value="<?=$field['value']?>"<?=$input_pattern?><?=($field['required']) ? ' required' : ''?><?=($field['error_message'] ? ' title="' . htmlspecialchars($field['error_message'], ENT_QUOTES, 'UTF-8') . '"' : '')?>>
             
             <?php } elseif ($field['type'] == 'file') { ?>
 
@@ -65,7 +75,7 @@
                 <div style="margin:10px 0">
                     <img id="img-captcha" src="<?=SITE_URL;?><?=$helper_path;?>captcha.php?suffix=<?=$plugin_id;?>" width="<?=isset($field['option_list']['captcha_width'])&&$field['option_list']['captcha_width']?$field['option_list']['captcha_width']:'150';?>px" height="<?=isset($field['option_list']['captcha_height'])&&$field['option_list']['captcha_height']?$field['option_list']['captcha_height']:'35';?>px">
                     <label for="captcha">Введите символы с картинки: </label>
-                    <input type="text" class="form-control" id="captcha" name="captcha" >
+                    <input type="text" class="form-control" id="captcha" name="captcha" <?=($field['required']) ? 'required' : ''?>>
                     <?php if ($field['error']) { ?><span class="text-danger"><?=$field['error']?></span><?php } ?> 
                 </div>
                 

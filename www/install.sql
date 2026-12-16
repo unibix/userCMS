@@ -15,11 +15,8 @@ CREATE TABLE "activated_modules" (
 );
 
 
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (1,	'jQuery (ядро)',	'addon',	'before',	'0',	2,	1,	'jquery',	NULL,	NULL,	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (2,	'jQuery (ядро for BackEnd)',	'addon',	'before',	1,	1,	1,	'jquery',	NULL,	NULL,	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (7,	'Вкладки',	'addon',	'after',	1,	5,	11,	'tabs',	NULL,	NULL,	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (9,	'Fancy Box',	'addon',	'after',	1,	3,	2,	'fancybox',	'1,2,3,4,5',	NULL,	(julianday('now') - 2440587.5)*86400.0);
-INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (10,	'Fancy Box для frontend''a',	'addon',	'after',	'0',	3,	2,	'fancybox',	'1,2,3,4,5',	NULL,	(julianday('now') - 2440587.5)*86400.0);
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (9,	'PhotoSwipe',	'addon',	'after',	1,	3,	2,	'photoswipe',	'1,2,3,4,5',	NULL,	(julianday('now') - 2440587.5)*86400.0);
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (10,	'PhotoSwipe для frontend''a',	'addon',	'after',	'0',	3,	2,	'photoswipe',	'1,2,3,4,5',	NULL,	(julianday('now') - 2440587.5)*86400.0);
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (18,	'Редактор кода Codemirror',	'addon',	'after',	1,	2,	19,	'codemirror',	'',	'',	(julianday('now') - 2440587.5)*86400.0);
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (19,	'Главное меню админки',	'block',	'main_menu',	1,	4,	14,	'menu',	's:1:"2";',	NULL,	(julianday('now') - 2440587.5)*86400.0);
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (29,	'Главное меню сайта',	'block',	'top_menu',	'0',	5,	14,	'menu',	's:1:"4";',	'',	(julianday('now') - 2440587.5)*86400.0);
@@ -61,9 +58,7 @@ CREATE TABLE "installed_modules" (
   "date_add" integer NULL
 , "description" text NULL);
 
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (1,  'jQuery',   'addon',    'jquery',   '1.2.6',    (julianday('now') - 2440587.5)*86400.0, NULL);
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (2,  'FancyBox', 'addon',    'fancybox', '2.07', (julianday('now') - 2440587.5)*86400.0, NULL);
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (11, 'Tabs', 'addon',    'tabs', '1.0',  (julianday('now') - 2440587.5)*86400.0, NULL);
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (2,  'PhotoSwipe', 'addon',    'photoswipe', '4.1.3', (julianday('now') - 2440587.5)*86400.0, 'Галерея изображений без зависимостей от jQuery');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (13, 'Блок HTML кода',   'block',    'custom_html',  '1.0',  (julianday('now') - 2440587.5)*86400.0, 'Модуль позволяет добавлять на станицу пользовательский html код');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (14, 'Block menu',   'block',    'menu', '0.1',  (julianday('now') - 2440587.5)*86400.0, NULL);
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (19, 'Codemirror',   'addon',    'codemirror',   '0.9',  (julianday('now') - 2440587.5)*86400.0, 'Codemirror is a versatile text editor implemented in JavaScript for the browser. It is specialized for editing code, and comes with a number of language modes and addons that implement more advanced editing functionaly.');

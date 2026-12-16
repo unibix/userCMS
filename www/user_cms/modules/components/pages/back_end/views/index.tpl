@@ -90,49 +90,95 @@
   </table>
   <?php } ?>
 </div>
-<script >
-$(document).ready(function() {
-	$('table.main').on('click', '.parent-page', function(){
-		if($('table.main tr td div:animated').length == 0){
-			var parent_id = $(this).data('parent_id');
-			var children = $('.children_'+parent_id);
-			$(this).parents('.row_'+parent_id).toggleClass('parent_row'); // добавляем тень к родительской строке
-			if($(children).length > 0){
-				if($(children).css('display')=='none'){
-					$(children).show();
-					$('#children_'+parent_id).slideDown(700);
-				} else {
-					$('#children_'+parent_id).slideUp(700, function(){
-						$(children).hide();
-					});
-				}
-				
-				
-			} else { // добавляем строки
-        var level = 0;
-        $(this).parents('table').each(function() {
-            level++;
-            if ($(this).attr('id') == 'pages_list') {
-              return;
-            }
-        });
-        
-				$.ajax({
-					url: '<?php echo SITE_URL ?>/admin/pages/ajax_get_children',
-					type: 'post',
-					data: 'parent_id=' + parent_id,
-					cache: false,
-					success: function(data) {
-						$(data).insertAfter('.row_' + parent_id); // если сразу добавлять data в таблицу, jquery выдаст ошибку.
-						// добавляем отступ слева
-            level++;
-            var p = level*12 + 10;
-            $('#children_' + parent_id + ' .page_name').css('padding-left', p + 'px');
-            $('#children_'+parent_id).slideDown(700);
-					}
-				});
-			}
+<script>
+(function () {
+	function getTableDepth(element) {
+		var depth = 0;
+		var table = element.closest('table');
+		while (table) {
+			depth++;
+			if (table.id === 'pages_list') break;
+			table = table.parentElement ? table.parentElement.closest('table') : null;
 		}
+		return depth;
+	}
+
+	function setContainerVisible(row, parentId, visible) {
+		var childrenRow = row.nextElementSibling;
+		if (!childrenRow || !childrenRow.classList.contains('children_' + parentId)) return;
+		var container = childrenRow.querySelector('#children_' + parentId);
+		if (!container) return;
+		container.style.display = visible ? 'block' : 'none';
+		childrenRow.style.display = visible ? '' : 'none';
+	}
+
+	document.addEventListener('click', function (event) {
+		var trigger = event.target.closest('.parent-page');
+		if (!trigger) return;
+
+		var parentId = trigger.getAttribute('data-parent_id');
+		if (!parentId) return;
+
+		var row = trigger.closest('tr');
+		if (!row || !row.classList.contains('row_' + parentId)) return;
+
+		if (trigger.dataset.loading === '1') return;
+
+		var existingRow = row.nextElementSibling;
+		var hasChildrenRow = existingRow && existingRow.classList.contains('children_' + parentId);
+
+		if (hasChildrenRow) {
+			var container = existingRow.querySelector('#children_' + parentId);
+			var isVisible = container && container.style.display !== 'none';
+			row.classList.toggle('parent_row', !isVisible);
+			setContainerVisible(row, parentId, !isVisible);
+			return;
+		}
+
+		var depth = getTableDepth(trigger);
+		trigger.dataset.loading = '1';
+		if (window.startLoading) window.startLoading();
+
+		fetch('<?php echo SITE_URL; ?>/admin/pages/ajax_get_children', {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: {
+				'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+				'X-Requested-With': 'XMLHttpRequest'
+			},
+			body: 'parent_id=' + encodeURIComponent(parentId)
+		})
+			.then(function (response) {
+				if (!response.ok) throw new Error('HTTP ' + response.status);
+				return response.text();
+			})
+			.then(function (html) {
+				row.insertAdjacentHTML('afterend', html);
+				var newRow = row.nextElementSibling;
+				if (!newRow || !newRow.classList.contains('children_' + parentId)) {
+					row.classList.remove('parent_row');
+					return;
+				}
+				var newContainer = newRow.querySelector('#children_' + parentId);
+				if (!newContainer) {
+					row.classList.remove('parent_row');
+					return;
+				}
+				var padding = (depth + 1) * 12 + 10;
+				newContainer.querySelectorAll('.page_name').forEach(function (cell) {
+					cell.style.paddingLeft = padding + 'px';
+				});
+				row.classList.add('parent_row');
+				newRow.style.display = '';
+				newContainer.style.display = 'block';
+			})
+			.catch(function () {
+				row.classList.remove('parent_row');
+			})
+			.finally(function () {
+				delete trigger.dataset.loading;
+				if (window.endLoading) window.endLoading();
+			});
 	});
-});
+})();
 </script>

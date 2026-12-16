@@ -1,61 +1,48 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <title>Админ панель</title>
+    <title>Установка UserCMS</title>
     <meta charset="utf-8" />
-    <link href="user_cms/themes/default_admin/bootstrap/bootstrap.min.css" rel="stylesheet" type="text/css" media="screen" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link href="user_cms/themes/default_admin/css/style.css" rel="stylesheet" type="text/css" media="screen" />
 </head>
-<body>
-
-<div class="container">
-    <div class="row">
-        <div id="wrapper" class="col-md-6 my-4 offset-md-3 col-10 offset-1 p-4">
-            <div class="col">
-                <h1 class="text-center mb-4">Установка UserCMS 2</h1>
+<body class="install-body">
+<main class="install-shell">
+    <div id="wrapper" class="install-card">
+        <h1>Установка UserCMS 2</h1>
+        <form method="post" action="">
+            <div class="form-group">
+                <label for="site_name">Название сайта:</label>
+                <input class="form-control" id="site_name" type="text" name="site_name" value="<?php echo htmlspecialchars($config['site_name'], ENT_QUOTES, 'UTF-8'); ?>" placeholder="Например: usermaster" required />
             </div>
-            <form class="row " method="post" action="">
-                <div class="form-group col-12">
-                    <label for="login">Название сайта:</label>
-                    <input class="form-control" type="text" name="site_name" value="<?php echo $config['site_name'] ; ?>" placeholder="Например: usermaster" />
-                </div>
-                <!-- <div class="form-group col-12">
-                    <label>Протокол сайта:</label>
-                    <label>http <input checked type="radio" name="protocol" value="http"></label>
-                    <label>https <input type="radio" name="protocol" value="https"></label>
-                </div> -->
-                <div class="form-group col-12">
-                    <label for="password">URL сайта:</label>
-                    <input class="form-control" type="text" name="site_url" value="<?php echo $config['site_url'] ; ?>" placeholder="Например: http://www.usercms.ru" />
-                </div>
-                <div class="form-group col-12">
-                    <label for="login">Логин администратора:</label>
-                    <input class="form-control" type="text" name="login" value="<?php echo $config['login'] ; ?>"  />    
-                </div>
-                <div class="form-group col-12">
-                    <label for="password">Пароль администратора:</label>
-                    <input class="form-control" type="password" name="password" value="<?php echo $config['password'] ; ?>"  /> 
-                </div>
-                <div class="form-group col-12">
-                    <label for="demo">Установить демоданные</label>
-                    <input id="demo" type="checkbox" name="demo_data" value="1">
-                </div>
-                <div class="form-group col-12">
-                    <input class="btn btn-success" type="submit" name="form_install" value="Установить" />
-                </div>
-            </form>
-        </div>
+            <div class="form-group">
+                <label for="site_url">URL сайта:</label>
+                <input class="form-control" id="site_url" type="text" name="site_url" value="<?php echo htmlspecialchars($config['site_url'], ENT_QUOTES, 'UTF-8'); ?>" placeholder="Например: http://www.usercms.ru" required />
+            </div>
+            <div class="form-group">
+                <label for="login">Логин администратора:</label>
+                <input class="form-control" id="login" type="text" name="login" value="<?php echo htmlspecialchars($config['login'], ENT_QUOTES, 'UTF-8'); ?>" required />
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль администратора:</label>
+                <input class="form-control" id="password" type="password" name="password" value="<?php echo htmlspecialchars($config['password'], ENT_QUOTES, 'UTF-8'); ?>" required />
+            </div>
+            <div class="form-group form-check">
+                <input id="demo" type="checkbox" name="demo_data" value="1">
+                <label for="demo">Установить демоданные</label>
+            </div>
+            <div class="form-group">
+                <input class="btn btn-primary" type="submit" name="form_install" value="Установить" />
+            </div>
+        </form>
     </div>
-</div>
-<div id="footer">
-    <p>
-        <a href="http://usercms.ru/forum" target="_blank">Оф. форум</a> /
-        <a href="http://usercms.ru/documentation" target="_blank">Оф. документация</a> /
-    </p>
-</div><!-- end #footer -->
-
-<script>
-
-</script>
+    <footer id="footer">
+        <p>
+            <a href="https://github.com/unibix/userCMS" target="_blank" rel="noopener">GitHub</a>
+            <span>·</span>
+            <a href="https://usercms.ru/documentation" target="_blank" rel="noopener">Документация</a>
+        </p>
+    </footer>
+</main>
 </body>
 </html>

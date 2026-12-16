@@ -1,10 +1,3 @@
-<script type="text/javascript">
-	var redactor_object;
-	$(function()
-	{
-		redactor_object = $('#imperator').redactor();
-	});
-	</script>
 <div id="content">
 	<h1 id="page_name">Добавление новой страницы</h1>
 	<?=$breadcrumbs;?>
@@ -59,18 +52,3 @@
 		</div>
 	</form>
 </div>
-<script type="text/javascript">
-$(document).ready(function() {
-	$('.tabs ul li a').click(function(){
-		if(!$(this).hasClass('active')){
-			$('.tabs ul li a').removeClass('active');
-			$('#tabs_content > div').fadeOut(100, function(){$('#'+container).fadeIn(100);});
-			var container = $(this).attr('class');
-
-			$(this).addClass('active');
-		}
-	});
-
-});
-
-</script>

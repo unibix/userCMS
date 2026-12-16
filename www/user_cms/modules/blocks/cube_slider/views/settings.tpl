@@ -86,25 +86,18 @@
 	}
 
 	function moveSlideUp(btn) {
-		var slide = btn.parentNode;
-		var index = $('.slide').get().indexOf(slide);
-
-		if (index > 0) {
-			$(slide).detach();
-			$($('.slide').get(index-1)).before(slide);
+		var slide = btn.closest('.slide');
+		if (!slide || !slide.previousElementSibling) {
+			return;
 		}
+		slide.parentNode.insertBefore(slide, slide.previousElementSibling);
 	}
 
 	function moveSlideDown(btn) {
-		var slide = btn.parentNode;
-		var index = $('.slide').get().indexOf(slide);
-		var cnt = $('.slide').get().length;
-
-		console.log(index+'; '+cnt);
-
-		if (index < cnt-1) {
-			$(slide).detach();
-			$($('.slide').get(index)).after(slide);
+		var slide = btn.closest('.slide');
+		if (!slide || !slide.nextElementSibling) {
+			return;
 		}
+		slide.parentNode.insertBefore(slide.nextElementSibling, slide);
 	}
 </script>

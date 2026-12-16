@@ -105,27 +105,61 @@
 </div>
 
 <script type="text/javascript">
-$(document).ready(function() {
-  $('#module_section_types input[type="radio"]').change(function() {
-    if ($(this).val() == 'all') {
-      $('#module_sections').hide();
+(function () {
+  var form = document.querySelector('#tabs_content');
+  if (!form) return;
+
+  var sectionTypes = document.getElementById('module_section_types');
+  var sections = document.getElementById('module_sections');
+  var note = form.querySelector('#tab_pages .backend-note');
+
+  function isBackEnd() {
+    var checked = form.querySelector('input[name="back_end"]:checked');
+    return checked && checked.value === '1';
+  }
+
+  function getGeneratedInput() {
+    return sectionTypes.querySelector('input[type="hidden"][name="section_type"][data-modules-manager="1"]');
+  }
+
+  function syncSections() {
+    var type = sectionTypes.querySelector('input[type="radio"][name="section_type"]:checked');
+    if (isBackEnd() || (type && type.value === 'all')) {
+      sections.style.display = 'none';
     } else {
-      $('#module_sections').show();
+      sections.style.display = '';
     }
-  });
-  
-  $('#tab_main').on('change', 'input[name="back_end"]', function () {
-    if ($(this).val() == 1) {
-      $('#module_section_types').append('<input type="hidden" name="section_type" value="all">');
-      $('#tab_pages div.backend-note').show();
-      $('#module_section_types').hide();
-      $('#module_sections').hide();
+  }
+
+  function syncBackEnd() {
+    var generated = getGeneratedInput();
+    if (isBackEnd()) {
+      if (!generated) {
+        generated = document.createElement('input');
+        generated.type = 'hidden';
+        generated.name = 'section_type';
+        generated.value = 'all';
+        generated.setAttribute('data-modules-manager', '1');
+        sectionTypes.appendChild(generated);
+      }
+      if (note) note.style.display = '';
+      sectionTypes.style.display = 'none';
+      sections.style.display = 'none';
     } else {
-      $('#module_section_types input[type="hidden"][name="section_type"]').remove();
-      $('#tab_pages div.backend-note').hide();
-      $('#module_section_types').show();
-      $('#module_sections').show();
+      if (generated) generated.remove();
+      if (note) note.style.display = 'none';
+      sectionTypes.style.display = '';
+      syncSections();
     }
+  }
+
+  form.querySelectorAll('input[name="back_end"]').forEach(function (radio) {
+    radio.addEventListener('change', syncBackEnd);
   });
-});
+  sectionTypes.querySelectorAll('input[type="radio"][name="section_type"]').forEach(function (radio) {
+    radio.addEventListener('change', syncSections);
+  });
+
+  syncBackEnd();
+})();
 </script>

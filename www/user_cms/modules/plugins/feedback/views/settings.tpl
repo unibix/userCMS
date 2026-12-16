@@ -112,105 +112,172 @@
     </select>
   </div>
   <script type="text/javascript">
-    var field;
-    var field_num = <?php echo count($fields); ?>;
-    var field_length = <?php echo count($fields); ?>;
-    var fields_list = $('#form_selected_fields');
-    
-    $('#feedback_settings select[name="field_types"] option').on('click', function() {
-      field_length = $(fields_list).children().length + 1;
-      
-      field = '<h3><span title="Поднять выше" class="arrows" onclick="moveUp(this.parentNode.parentNode)">&uarr;</span> <span title="Опустить ниже" class="arrows" onclick="moveDown(this.parentNode.parentNode)">&darr;</span><span class="remove" title="Удалить">x</span><span class="text">Поле №' + field_length + '</span> - ' + $(this).text() + '</h3>';
-      field += '<div class="field-content">';
-      field += '<input type="hidden" name="fields[' + field_num + '][type]" value="' + this.value + '">';
-      field += '<span>Заголовок:</span> <input type="text" name="fields[' + field_num + '][label]" value="">';
-      
-      switch(this.value) {
+  (function () {
+    var fieldNum = <?php echo (int)count($fields); ?>;
+    var fieldsList = document.getElementById('form_selected_fields');
+    var typeSelect = document.querySelector('#feedback_settings select[name="field_types"]');
+    if (!fieldsList || !typeSelect) return;
+
+    var selectedTypes = new Set();
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, function (character) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character];
+      });
+    }
+
+    function getTypeName(type) {
+      var option = typeSelect.querySelector('option[value="' + type + '"]');
+      return option ? option.textContent.trim() : type;
+    }
+
+    function validationOptions(index) {
+      var html = '';
+      <?php foreach ($validation_methods as $validation_method => $name) { ?>
+      html += '<option value="<?php echo $validation_method; ?>"><?php echo $name; ?></option>';
+      <?php } ?>
+      return html;
+    }
+
+    function buildField(type) {
+      var index = fieldNum++;
+      var number = fieldsList.children.length + 1;
+      var html = '<h3>' +
+        '<span title="Поднять выше" class="arrows" onclick="moveUp(this.parentNode.parentNode)">&uarr;</span> ' +
+        '<span title="Опустить ниже" class="arrows" onclick="moveDown(this.parentNode.parentNode)">&darr;</span>' +
+        '<span class="remove" title="Удалить">x</span>' +
+        '<span class="text">Поле №' + number + '</span> - ' + escapeHtml(getTypeName(type)) +
+        '</h3>';
+      html += '<div class="field-content">';
+      html += '<input type="hidden" name="fields[' + index + '][type]" value="' + escapeHtml(type) + '">';
+      html += '<span>Заголовок:</span> <input type="text" name="fields[' + index + '][label]" value="">';
+
+      switch (type) {
         case 'text':
         case 'textarea':
           break;
-          
+
         case 'select':
-          field += '<span>Укажите пункты списка (каждый с новой строки): </span><textarea name="fields[' + field_num + '][option_list]"></textarea>';
+          html += '<span>Укажите пункты списка (каждый с новой строки): </span><textarea name="fields[' + index + '][option_list]"></textarea>';
           break;
-          
+
         case 'checkbox':
         case 'radio':
-          field += '<span>Атрибут тега name:</span> <input type="text" name="fields[' + field_num + '][name]" value="">';
-          field += '<span>Значение в письме - если выбрано:</span> <input type="text" name="fields[' + field_num + '][text_selected]" value="">';
-          field += '<span>Значение в письме - если не выбрано:</span> <input type="text" name="fields[' + field_num + '][text_not_selected]" value="">';
-          field += '<span>Начальное положение:</span>';
-            field += '<input type="radio" name="fields[' + field_num + '][default_checked]" checked value="1"> Выбран';
-            field += '<input type="radio" name="fields[' + field_num + '][default_checked]" value="0"> Не выбран <br>';
+          html += '<span>Атрибут тега name:</span> <input type="text" name="fields[' + index + '][name]" value="">';
+          html += '<span>Значение в письме - если выбрано:</span> <input type="text" name="fields[' + index + '][text_selected]" value="">';
+          html += '<span>Значение в письме - если не выбрано:</span> <input type="text" name="fields[' + index + '][text_not_selected]" value="">';
+          html += '<span>Начальное положение:</span>';
+          html += '<input type="radio" name="fields[' + index + '][default_checked]" checked value="1"> Выбран';
+          html += '<input type="radio" name="fields[' + index + '][default_checked]" value="0"> Не выбран <br>';
           break;
-          case 'recaptcha':
-          field += '<br><span>Ключ:</span> <input type="text" name="fields[' + field_num + '][key]" value="" required>';
-          field += '<span>Секретный ключ:</span> <input type="text" name="fields[' + field_num + '][secret_key]" value="" required>';
-          field += '<input type="hidden" name="fields[' + field_num + '][validation]" value="recaptcha">';
+
+        case 'recaptcha':
+          html += '<br><span>Ключ:</span> <input type="text" name="fields[' + index + '][key]" value="" required>';
+          html += '<span>Секретный ключ:</span> <input type="text" name="fields[' + index + '][secret_key]" value="" required>';
+          html += '<input type="hidden" name="fields[' + index + '][validation]" value="recaptcha">';
           break;
-          case 'captcha':
-          field += '<span>Ширина картинки (px)</span> <input type="text" name="fields[' + field_num + '][captcha_width]" value="" >';
-          field += '<span>Высота картинки (px)</span> <input type="text" name="fields[' + field_num + '][captcha_height]" value="">';
-          field += '<input type="hidden" name="fields[' + field_num + '][validation]" value="captcha">';
-      }
-      
-      if (this.value != 'submit' && this.value != 'select') {
-        field += '<input type="hidden" name="fields[' + field_num + '][required]" value="0">';
-        field += '<span>Обязательно для заполнения:</span><input type="checkbox" name="fields[' + field_num + '][required]" value="1">';
-        
-        field += '<div class="validation-block">';
-          if (this.value == 'text' || this.value == 'textarea') {
-            field += '<span>Метод валидации:</span>';
-            field +=  '<select name="fields[' + field_num + '][validation]">';
-            <?php foreach ($validation_methods as $validation_method => $name) { ?>
-            field +=    '<option value="<?php echo $validation_method; ?>"><?php echo $name; ?></option>';
-            <?php } ?>
-            field +=  '</select>';
-          }
-          field +=  '<span>Сообщение об ошибке:</span> <input type="text" name="fields[' + field_num + '][error_message]" value="">';
-        field +=  '</div>';
-      }
-      field += '</div>'; // END .field-content 
-      $(fields_list).append('<div>' + field + '</div>');
-      
-      field_num++;
-    });
-    
-    $('#form_selected_fields').on('click', 'h3 .remove', function() {
-      $(this).parent().parent().remove();
-      
-      $('#form_selected_fields h3').each(function(i, elem) {
-        $(this).find('span.text').html('Поле №' + (i+1));
-      });
-    });
-    
-    $('#form_selected_fields').on('click', 'h3 .text', function() {
-      var field_content = $(this).parent().next();
-      if ($(field_content).is(':visible')) {
-        $(field_content).hide();
-      } else {
-        $(field_content).show();
-      }
-    });
 
-    function moveUp(element) {
-        var index = $('#form_selected_fields>div').get().indexOf(element);
+        case 'captcha':
+          html += '<span>Ширина картинки (px)</span> <input type="text" name="fields[' + index + '][captcha_width]" value="">';
+          html += '<span>Высота картинки (px)</span> <input type="text" name="fields[' + index + '][captcha_height]" value="">';
+          html += '<input type="hidden" name="fields[' + index + '][validation]" value="captcha">';
+          break;
+      }
 
-        if (index > 0) {
-            $(element).detach();
-            $($('#form_selected_fields>div').get(index-1)).before(element);
+      if (type !== 'submit' && type !== 'select') {
+        html += '<input type="hidden" name="fields[' + index + '][required]" value="0">';
+        html += '<span>Обязательно для заполнения:</span><input type="checkbox" name="fields[' + index + '][required]" value="1">';
+        html += '<div class="validation-block">';
+        if (type === 'text' || type === 'textarea') {
+          html += '<span>Метод валидации:</span><select name="fields[' + index + '][validation]">' + validationOptions(index) + '</select>';
         }
+        html += '<span>Сообщение об ошибке:</span> <input type="text" name="fields[' + index + '][error_message]" value="">';
+        html += '</div>';
+      }
+      html += '</div>';
+
+      var wrapper = document.createElement('div');
+      wrapper.innerHTML = html;
+      fieldsList.appendChild(wrapper);
     }
 
-    function moveDown(element) {
-        var index = $('#form_selected_fields>div').get().indexOf(element);
-        var cnt = $('#form_selected_fields>div').get().length;
+    function renumberFields() {
+      Array.prototype.forEach.call(fieldsList.children, function (wrapper, index) {
+        var text = wrapper.querySelector('h3 .text');
+        if (text) text.textContent = 'Поле №' + (index + 1);
+      });
+    }
 
-        if (index < cnt-1) {
-            $(element).detach();
-            $($('#form_selected_fields>div').get(index)).after(element);
+    typeSelect.addEventListener('change', function () {
+      var current = new Set(Array.prototype.map.call(typeSelect.selectedOptions, function (option) {
+        return option.value;
+      }));
+      current.forEach(function (type) {
+        if (!selectedTypes.has(type)) buildField(type);
+      });
+      selectedTypes = current;
+    });
+
+    fieldsList.addEventListener('click', function (event) {
+      var remove = event.target.closest('h3 .remove');
+      if (remove) {
+        var wrapper = remove.closest('div');
+        if (wrapper) {
+          wrapper.remove();
+          renumberFields();
         }
-    }    
+        return;
+      }
+
+      var text = event.target.closest('h3 .text');
+      if (text) {
+        var content = text.closest('div').querySelector('.field-content');
+        if (content) content.style.display = content.style.display === 'none' ? '' : 'none';
+      }
+    });
+
+    window.moveUp = function (element) {
+      var index = Array.prototype.indexOf.call(fieldsList.children, element);
+      if (index > 0) {
+        fieldsList.insertBefore(element, fieldsList.children[index - 1]);
+        renumberFields();
+      }
+    };
+
+    window.moveDown = function (element) {
+      var index = Array.prototype.indexOf.call(fieldsList.children, element);
+      if (index > -1 && index < fieldsList.children.length - 1) {
+        var next = fieldsList.children[index + 1];
+        fieldsList.insertBefore(element, next.nextElementSibling);
+        renumberFields();
+      }
+    };
+
+    window.addDefaultEmails = function () {
+      var input = document.getElementById('mail-to');
+      if (!input) return;
+
+      var siteEmails = Array.prototype.map.call(document.querySelectorAll('.check-email'), function (checkbox) {
+        return checkbox.value.trim();
+      });
+      var manual = input.value.split(',').map(function (email) {
+        return email.trim();
+      }).filter(function (email) {
+        return email && siteEmails.indexOf(email) === -1;
+      });
+      var checked = Array.prototype.filter.call(document.querySelectorAll('.check-email'), function (checkbox) {
+        return checkbox.checked;
+      }).map(function (checkbox) {
+        return checkbox.value.trim();
+      });
+
+      var result = [];
+      checked.concat(manual).forEach(function (email) {
+        if (email && result.indexOf(email) === -1) result.push(email);
+      });
+      input.value = result.join(',');
+    };
+  })();
   </script>
   <?php
   if(isset($plugin_id)) { ?>
@@ -225,31 +292,4 @@
   #form_selected_fields .remove {float: right;}
   #form_selected_fields .arrows {color: #107710; cursor: pointer;}
 </style>
-<script>
-  //добавление site-email и site-email2 по чекбоксам
-   function addDefaultEmails(){
-     var emails = [];//тут будут адреса сайта по умолчанию(помеченые галочкой)
-     var insertedEmails = typeof $('#mail-to').val() != 'undefined'?$('#mail-to').val().split(','):false;//адреса которые добавлены в поле вручную
-    // console.log(insertedEmails);
-    if(insertedEmails.indexOf(' ') !== -1) {
-      insertedEmails.splice(insertedEmails.indexOf(' '), 1);//удаляем пустой
-    }
 
-    if(insertedEmails.indexOf('') !== -1) {
-      insertedEmails.splice(insertedEmails.indexOf(''), 1);//удаляем пустой
-    }
-
-     $('.check-email').each(function(){
-        if($(this).is(':checked')){
-          if(emails.indexOf($(this).val()) == -1)emails.push($(this).val());//если выбран и нет в списке добавляем
-          if(insertedEmails.indexOf($(this).val()) != -1)insertedEmails.splice(insertedEmails.indexOf($(this).val()), 1);//если уже введен удаляем
-        }else{
-          //удаляем при снятии галочки
-          if(emails.indexOf($(this).val()) != -1)emails.splice(emails.indexOf($(this).val()), 1);
-          if(insertedEmails.indexOf($(this).val()) != -1)insertedEmails.splice(insertedEmails.indexOf($(this).val()), 1);
-        }
-     });
-     emailsResult = emails.concat(insertedEmails);//получаем то что было введено вручную и то что отмечено галочкой
-     $('#mail-to').val((emailsResult.length>1?emailsResult.join(','):(emailsResult.length==1?emailsResult[0]:'')));
-   }
-</script>

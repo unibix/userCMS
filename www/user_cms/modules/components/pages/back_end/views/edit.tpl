@@ -84,15 +84,16 @@
 		</div>
 	</form>
   <script type="text/javascript">
-    $('input[name="page_title"]').keyup(function() {
-        var l = $(this).val().length;
-        var text = 'Количество символов: ' + l + ' (рекомендуется до 70).';
-        $('label[for="page_title"] span').html(text);
-        if (l>70) {
-          $('label[for="page_title"] span').addClass('warning-text');
-        } else {
-          $('label[for="page_title"] span').removeClass('warning-text');
-        }
-    });
+    (function () {
+      var input = document.querySelector('input[name="page_title"]');
+      var counter = document.querySelector('label[for="page_title"] span');
+      if (!input || !counter) return;
+      function updateCounter() {
+        var length = input.value.length;
+        counter.textContent = 'Количество символов: ' + length + ' (рекомендуется до 70).';
+        counter.classList.toggle('warning-text', length > 70);
+      }
+      input.addEventListener('input', updateCounter);
+    })();
   </script>
 </div>

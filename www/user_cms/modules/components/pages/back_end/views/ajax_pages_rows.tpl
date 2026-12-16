@@ -6,7 +6,7 @@
 			<tr class="row_<?php echo $page['id']; ?> child">
 				<td class="page_name">
 					<?php if($page['children_count']) { ?>
-					<span class="parent-page" parent_id="<?php echo $page['id']; ?>">
+					<span class="parent-page" data-parent_id="<?php echo $page['id']; ?>">
 					</span>
 					<?php } ?>
           <?php echo $page['name']; ?>

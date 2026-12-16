@@ -25,7 +25,16 @@ class user_cms_core {
        	$this -> html = '';
 		$this -> config = parse_ini_file(ROOT_DIR . '/config.ini');
 		if (!isset($this->config['site_url'])) {
-			$this->config['site_url'] = 'http://' . $_SERVER['HTTP_HOST'];
+			// определяем схему с учётом reverse-proxy, а не жёстко http:// (иначе за балансировщиком site_url уходит в http и ядро даёт «Error #1»)
+			$scheme = 'http';
+			if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strcasecmp($_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') === 0) {
+				$scheme = 'https';
+			} elseif (!empty($_SERVER['HTTPS']) && strcasecmp($_SERVER['HTTPS'], 'off') !== 0) {
+				$scheme = 'https';
+			} elseif (!empty($_SERVER['REQUEST_SCHEME']) && strcasecmp($_SERVER['REQUEST_SCHEME'], 'https') === 0) {
+				$scheme = 'https';
+			}
+			$this->config['site_url'] = $scheme . '://' . $_SERVER['HTTP_HOST'];
 		}
 
 		date_default_timezone_set($this->config['timezone']);
@@ -199,8 +208,15 @@ class user_cms_core {
    	function load_component() {
 		if(END_NAME == 'back_end' && ((!isset($_SESSION['auth']) || $_SESSION['auth']===0) || (isset($_SESSION['access']) && $_SESSION['access'] < 1))){
 			if($this->url['our_component_name'] != 'users' ||  ($this->url['our_component_name']=='users' && $this->url['actions'][0] != 'login')) {
-				$protocol = (!isset($_SERVER['HTTPS']) || empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] == 'off') ? 'http://' : 'https://';
-                $subject = $protocol . $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'];
+                $scheme = 'http';
+                if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strcasecmp($_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') === 0) {
+                    $scheme = 'https';
+                } elseif (!empty($_SERVER['HTTPS']) && strcasecmp($_SERVER['HTTPS'], 'off') !== 0) {
+                    $scheme = 'https';
+                } elseif (!empty($_SERVER['REQUEST_SCHEME']) && strcasecmp($_SERVER['REQUEST_SCHEME'], 'https') === 0) {
+                    $scheme = 'https';
+                }
+                $subject = $scheme . '://' . $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'];
 				$_SESSION['backend_route'] = str_replace(SITE_URL, '', $subject); // будет использоваться в компоненте users для редиректа пользователя после авторизации.
 				
 				header('HTTP/1.1 301 Moved Permanently');
@@ -412,11 +428,39 @@ class user_cms_core {
 		$url['actions'] = array();
 		$url['params'] = array();
 		
-        $protocol = (!isset($_SERVER['HTTPS']) || empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] == 'off') ? 'http://' : 'https://';
-            $pre =  $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] ;
-            $pre = str_replace($this->config['site_url'],'',$pre);
-            if(strpos($pre, $protocol) === 0) {
-            exit('Error #1: Site URL in config.ini is wrong. Current value: '.$this->config['site_url']);
+        // Определяем схему запроса с учётом reverse-proxy: за балансировщиком HTTPS приходит как http,
+        // реальный протокол отдаёт X-Forwarded-Proto (nginx/apache за прокси). По умолчанию http.
+        $protocol = 'http://';
+        if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strcasecmp($_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') === 0) {
+            $protocol = 'https://';
+        } elseif (!empty($_SERVER['HTTPS']) && strcasecmp($_SERVER['HTTPS'], 'off') !== 0) {
+            $protocol = 'https://';
+        } elseif (!empty($_SERVER['REQUEST_SCHEME']) && strcasecmp($_SERVER['REQUEST_SCHEME'], 'https') === 0) {
+            $protocol = 'https://';
+        }
+
+        $pre = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+
+        // Убираем site_url из текущего URL без учёта схемы (http/https за прокси могут отличаться
+        // от записанного в config.ini — это НЕ ошибка, урл "совпадает"; раньше здесь был exit('Error #1 ...')).
+        if (!empty($this->config['site_url'])) {
+            $siteHostPath = rtrim(preg_replace('#^https?://#i', '', $this->config['site_url']), '/');
+            $currentHostPath = rtrim(preg_replace('#^https?://#i', '', $pre), '/');
+            if ($siteHostPath !== '' && stripos($currentHostPath, $siteHostPath) === 0) {
+                $stripped = substr($currentHostPath, strlen($siteHostPath));
+                $pre = ($stripped === false ? '' : $stripped);
+            } else {
+                // config действительно не совпал (другой хост/путь после миграции) — не убиваем сайт,
+                // работаем от REQUEST_URI
+                $pre = $_SERVER['REQUEST_URI'];
+            }
+        }
+        // если в начале всё же осталась схема (site_url с другим протоколом) — срезаем её, не фаталим
+        if (preg_match('#^https?://[^/]+#i', $pre)) {
+            $pre = preg_replace('#^https?://[^/]+#i', '', $pre);
+        }
+        if ($pre === '' || $pre === false) {
+            $pre = '/';
         }
 		
 		// обрезаем слэши в конце урла

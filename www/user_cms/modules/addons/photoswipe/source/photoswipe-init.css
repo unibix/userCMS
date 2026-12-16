@@ -1,0 +1,19 @@
+.pswp-loader {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	z-index: 999999;
+	width: 44px;
+	height: 44px;
+	margin: -22px 0 0 -22px;
+	border: 3px solid rgba(255, 255, 255, 0.35);
+	border-top-color: #ffffff;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.35);
+	box-sizing: border-box;
+	animation: pswp-loader-spin 0.8s linear infinite;
+}
+
+@keyframes pswp-loader-spin {
+	to { transform: rotate(360deg); }
+}

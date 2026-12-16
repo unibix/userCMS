@@ -40,22 +40,64 @@
   <?php } ?>
 </div>
 
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
 <script>
-$( function() {
-	$( "#sortable" ).sortable();
-	$( "#sortable" ).disableSelection();
-} );
- $( function() {
-	   $("#sortable .item").on("mouseleave", function() {
-		    // заносим в скрытые поля порядковые номера изображений
+(function () {
+	var sortable = document.getElementById('sortable');
+	if (!sortable) return;
 
-		    $('.sort').each(function(i,elem) {
-		    	$(elem).val($("#sortable .item").index($(elem).parent()));
-			});
+	var dragged = null;
+
+	function updateSort() {
+		sortable.querySelectorAll('.item').forEach(function (item, index) {
+			var input = item.querySelector('.sort');
+			if (input) input.value = index;
 		});
-	    
-  } );
+	}
+
+	function getDragAfterElement(y) {
+		var items = Array.prototype.slice.call(sortable.querySelectorAll('.item:not(.dragging)'));
+		return items.reduce(function (closest, child) {
+			var box = child.getBoundingClientRect();
+			var offset = y - box.top - box.height / 2;
+			if (offset < 0 && offset > closest.offset) {
+				return { offset: offset, element: child };
+			}
+			return closest;
+		}, { offset: Number.NEGATIVE_INFINITY, element: null }).element;
+	}
+
+	sortable.querySelectorAll('.item').forEach(function (item) {
+		item.draggable = true;
+	});
+
+	sortable.addEventListener('dragstart', function (event) {
+		var item = event.target.closest('.item');
+		if (!item) return;
+		dragged = item;
+		item.classList.add('dragging');
+		if (event.dataTransfer) {
+			event.dataTransfer.effectAllowed = 'move';
+			event.dataTransfer.setData('text/plain', '');
+		}
+	});
+
+	sortable.addEventListener('dragover', function (event) {
+		if (!dragged) return;
+		event.preventDefault();
+		var after = getDragAfterElement(event.clientY);
+		if (after === null) {
+			sortable.appendChild(dragged);
+		} else if (after !== dragged) {
+			sortable.insertBefore(dragged, after);
+		}
+	});
+
+	sortable.addEventListener('dragend', function () {
+		if (dragged) dragged.classList.remove('dragging');
+		dragged = null;
+		updateSort();
+	});
+})();
 </script>
 <style>
 	#sortable {display: flex; flex-wrap: wrap;}

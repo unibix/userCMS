@@ -38,62 +38,84 @@
 	</table>
 <?php } ?>
 <script type="text/javascript">
-  jQuery.fn.outerHTML = function(s) {
-    return s
-        ? this.before(s).remove()
-        : jQuery("<p>").append(this.eq(0).clone()).html();
-  };
-  
-  $('table.main').on('click', '.sort span', function(event) {
-    var search_row = $(this).closest('tr');
-    
-    var item_id = $(search_row).data('item-id');
-    
-    if (!item_id) {
-      return;
+(function () {
+  function getAdjacentRow(row, direction) {
+    var sibling = row[direction === 'before' ? 'previousElementSibling' : 'nextElementSibling'];
+    while (sibling && sibling.classList.contains('child')) {
+      sibling = sibling[direction === 'before' ? 'previousElementSibling' : 'nextElementSibling'];
     }
-    
-    if ($(event.target).hasClass('before')) {
-      var replace_row = $(search_row).prevAll('tr:not([class=child]):first');
-      var direction = 'before';
-    } else {
-      var replace_row = $(search_row).nextAll('tr:not([class=child]):first');
-      var direction = 'after';
-    }
-    
-    $(search_row).addClass('moving'); 
-    
-    startLoading();
-    
-    $.ajax({
-      url: '<?php echo SITE_URL ?>/admin/menus_manager/change_item_sort/item_id=' + item_id + '/direction=' + direction,
-      success: function(result) {
-        if (result) {
-            // все ок, меняем строки местами
-            var r = $(replace_row).outerHTML();
-            var s = $(search_row).outerHTML();
-            
-            if ($(replace_row).next().hasClass('child')) {
-              r += $(replace_row).next().outerHTML();
-              $(replace_row).next().remove();
-            }
-            
-            if ($(search_row).next().hasClass('child')) {
-              s += $(search_row).next().outerHTML();
-              $(search_row).next().remove();
-            }
-            
-            $(search_row).replaceWith(r);
-            $(replace_row).replaceWith(s);
-            
+    return sibling;
+  }
+
+  function getRowBlock(row) {
+    var block = [row];
+    var next = row.nextElementSibling;
+    if (next && next.classList.contains('child')) block.push(next);
+    return block;
+  }
+
+  function swapRowBlocks(first, second) {
+    var firstBlock = getRowBlock(first);
+    var secondBlock = getRowBlock(second);
+    var parent = first.parentElement;
+    var firstPlaceholder = document.createComment('sort');
+    var secondPlaceholder = document.createComment('sort');
+
+    parent.insertBefore(firstPlaceholder, first);
+    parent.insertBefore(secondPlaceholder, second);
+
+    var firstFragment = document.createDocumentFragment();
+    firstBlock.forEach(function (node) { firstFragment.appendChild(node); });
+    var secondFragment = document.createDocumentFragment();
+    secondBlock.forEach(function (node) { secondFragment.appendChild(node); });
+
+    parent.insertBefore(firstFragment, secondPlaceholder);
+    parent.insertBefore(secondFragment, firstPlaceholder);
+    firstPlaceholder.remove();
+    secondPlaceholder.remove();
+  }
+
+  document.addEventListener('click', function (event) {
+    var arrow = event.target.closest('.sort span.before, .sort span.after');
+    if (!arrow) return;
+
+    var row = arrow.closest('tr');
+    if (!row || row.classList.contains('child')) return;
+
+    var itemId = row.getAttribute('data-item-id');
+    if (!itemId) return;
+
+    var direction = arrow.classList.contains('before') ? 'before' : 'after';
+    var replaceRow = getAdjacentRow(row, direction);
+    if (!replaceRow || replaceRow.classList.contains('child')) return;
+
+    row.classList.add('moving');
+    if (window.startLoading) window.startLoading();
+
+    var url = '<?php echo SITE_URL; ?>/admin/menus_manager/change_item_sort'
+      + '/item_id=' + encodeURIComponent(itemId)
+      + '/direction=' + encodeURIComponent(direction);
+
+    fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.text();
+      })
+      .then(function (result) {
+        if (parseInt(result.trim(), 10) === 1) {
+          swapRowBlocks(row, replaceRow);
         }
-        
-        setTimeout(function() {
-          $('table.main tr').removeClass('moving');
-          endLoading();
-        }, 300)
-      }
-    });
+      })
+      .catch(function () {})
+      .finally(function () {
+        setTimeout(function () {
+          document.querySelectorAll('table.main tr.moving').forEach(function (tr) {
+            tr.classList.remove('moving');
+          });
+          if (window.endLoading) window.endLoading();
+        }, 300);
+      });
   });
+})();
 </script>
 </div>

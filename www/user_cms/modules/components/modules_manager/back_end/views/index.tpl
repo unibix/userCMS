@@ -92,157 +92,167 @@
 		<?php } ?>
   </table>
   <script type="text/javascript">
-    need_arrows();
+(function () {
+  function getPositionKey(row) {
+    var element = row.querySelector('.module-position, .addon_position');
+    return element ? element.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
 
-    jQuery.fn.outerHTML = function(s) {
-      return s
-          ? this.before(s).remove()
-          : jQuery("<p>").append(this.eq(0).clone()).html();
-    };
-
-    $('.btn-copy').each(function() {
-      this.addEventListener('click', function() {
-          let copy_text = $(this).siblings('.sibl').text();
-          let temp = document.createElement('input');
-          temp.value = copy_text;
-          document.body.append(temp);
-          temp.select();
-          document.execCommand('copy'); 
-          document.body.removeChild(temp);
+  function updateArrows(table) {
+    ['.module-position', '.addon_position'].forEach(function (selector) {
+      var groups = new Map();
+      table.querySelectorAll(selector).forEach(function (element) {
+        var row = element.closest('tr');
+        if (!row) return;
+        var key = element.textContent.replace(/\s+/g, ' ').trim();
+        if (!groups.has(key)) groups.set(key, []);
+        var rows = groups.get(key);
+        if (rows.indexOf(row) === -1) rows.push(row);
       });
-    });
-    
-    $('table.main').on('click', '.sort span', function(event) {
-      var search_row = $(this).closest('tr');
-      
-      var item_id = $(search_row).data('item-id');
-      
-      var table = $(search_row).closest('table.main');
-      if ($(table).hasClass('back_end')) {
-        var back_end = 1;
-      } else {
-        var back_end = 0;
-      }
-      
-      if (!item_id) {
-        return;
-      }
-      
-      if ($(event.target).hasClass('before')) {
-        var replace_row = $(search_row).prevAll('tr:not([class=child]):first');
-        var direction = 'before';
-      } else {
-        var replace_row = $(search_row).nextAll('tr:not([class=child]):first');
-        var direction = 'after';
-      }
-      
-      let replace_item_id = $(replace_row).data('item-id');
 
-      $(search_row).addClass('moving'); 
-      
-      startLoading();
-      
-      $.ajax({
-        url: '<?php echo SITE_URL ?>/admin/modules_manager/change_activated_module_sort/module_id=' + item_id + '/direction=' + direction + '/back_end=' + back_end + '/module_replace_id=' + replace_item_id,
-        success: function(result) {
-          if (result == 1) {
-              // все ок, меняем строки местами
-              var r = $(replace_row).outerHTML();
-              var s = $(search_row).outerHTML();
-              
-              if ($(replace_row).next().hasClass('child')) {
-                r += $(replace_row).next().outerHTML();
-                $(replace_row).next().remove();
-              }
-              
-              if ($(search_row).next().hasClass('child')) {
-                s += $(search_row).next().outerHTML();
-                $(search_row).next().remove();
-              }
-              
-              $(search_row).replaceWith(r);
-              $(replace_row).replaceWith(s);
-              
+      groups.forEach(function (rows) {
+        rows.forEach(function (row, index) {
+          var before = row.querySelector('.sort .before');
+          var after = row.querySelector('.sort .after');
+          if (!before || !after) return;
+          before.style.display = '';
+          after.style.display = '';
+          if (rows.length <= 1) {
+            before.style.display = 'none';
+            after.style.display = 'none';
+          } else {
+            if (index === 0) before.style.display = 'none';
+            if (index === rows.length - 1) after.style.display = 'none';
           }
-
-          need_arrows();
-          
-          setTimeout(function() {
-            $('table.main tr').removeClass('moving');
-            endLoading();
-          }, 300)
-        }
+        });
       });
     });
-    
-    // Функция скрывает или показывает стрелки перемещения 
-    function show_hide_arrows(obj, elements) {
+  }
 
-       for(let i = 0; i < elements.length; i++) {
-         if(obj[elements[i].innerText]) {
-           obj[elements[i].innerText].push(elements[i]);
-         } else {
-           obj[elements[i].innerText] = [elements[i]];
-           obj.length++;
-         }
-       }
-       
-      for(let key in obj) {
-       if(obj[key].length <= 1) { 
-         for(let j = 0; j < obj[key].length; j++) {
-           // Если в позиции один элемент, то убираем стрелки перемещения
-          let before = $(obj[key][j]).parent().parent()[0].querySelector('.sort .before');
-          let after = $(obj[key][j]).parent().parent()[0].querySelector('.sort .after');
-           before.style.display = 'none';
-           after.style.display = 'none';
-         }
-       } else {
-           for(let j = 0; j < obj[key].length; j++) {
-             let before = $(obj[key][j]).parent().parent()[0].querySelector('.sort .before');
-             let after = $(obj[key][j]).parent().parent()[0].querySelector('.sort .after');
-             before.style.display = '';
-             after.style.display = '';
-             // Для первого элемента в одной и той же позиции скрываем стрелку выше
-             if(j == 0) {
-               before.style.display = 'none';
-             } else if(j == obj[key].length - 1) {
-              // Для последнего элемента в одной и той же позиции скрываем стрелку ниже
-               after.style.display = 'none';
-             } else {
-              before.style.display = '';
-              after.style.display = '';
-             }
-           }
-       }
-      }
+  function updateAllArrows() {
+    document.querySelectorAll('table.main').forEach(updateArrows);
+  }
+
+  function getAdjacentRow(row, direction) {
+    var sibling = row[direction === 'before' ? 'previousElementSibling' : 'nextElementSibling'];
+    while (sibling && sibling.classList.contains('child')) {
+      sibling = sibling[direction === 'before' ? 'previousElementSibling' : 'nextElementSibling'];
     }
+    return sibling;
+  }
 
-    // Функция "следит" нужны ли стрелки перемещения
-    function need_arrows() {
+  function getRowBlock(row) {
+    var block = [row];
+    var next = row.nextElementSibling;
+    if (next && next.classList.contains('child')) block.push(next);
+    return block;
+  }
 
-       // Считаем количество элементов в каждой позиции
-       // И если элементов > 1, то разрешаем сортировку
-       let position_blocks = $('.main')[0].querySelectorAll('.module-position');// frontend
-       let position_addons = $('.main')[0].querySelectorAll('.addon_position');// frontend
+  function swapRowBlocks(first, second) {
+    var firstBlock = getRowBlock(first);
+    var secondBlock = getRowBlock(second);
+    var parent = first.parentElement;
+    var firstPlaceholder = document.createComment('sort');
+    var secondPlaceholder = document.createComment('sort');
 
-       position_blocks_backend = $('.main')[1].querySelectorAll('.module-position');// backend
-       position_addons_backend = $('.main')[1].querySelectorAll('.addon_position');// backend
+    parent.insertBefore(firstPlaceholder, first);
+    parent.insertBefore(secondPlaceholder, second);
 
-       let elements_positions_addons = {length : 0};
-       let element_positions_blocks = {length : 0};
-       let elements_positions_addons_backend = {length : 0};
-       let element_positions_blocks_backend = {length : 0};
+    var firstFragment = document.createDocumentFragment();
+    firstBlock.forEach(function (node) { firstFragment.appendChild(node); });
+    var secondFragment = document.createDocumentFragment();
+    secondBlock.forEach(function (node) { secondFragment.appendChild(node); });
 
-       // frontend
-       show_hide_arrows(elements_positions_addons, position_addons);
-       show_hide_arrows(element_positions_blocks, position_blocks);
+    parent.insertBefore(firstFragment, secondPlaceholder);
+    parent.insertBefore(secondFragment, firstPlaceholder);
+    firstPlaceholder.remove();
+    secondPlaceholder.remove();
+  }
 
-       // backend
-       show_hide_arrows(elements_positions_addons_backend, position_addons_backend);
-       show_hide_arrows(element_positions_blocks_backend, position_blocks_backend);
-
+  function copyText(text) {
+    function fallback() {
+      var temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); } catch (error) {}
+      temp.remove();
     }
-  </script>
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  document.querySelectorAll('.btn-copy').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var sibling = button.parentElement.querySelector('.sibl');
+      if (sibling) copyText(sibling.textContent.trim());
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    var arrow = event.target.closest('.sort span.before, .sort span.after');
+    if (!arrow) return;
+
+    var row = arrow.closest('tr');
+    if (!row || row.classList.contains('child')) return;
+
+    var itemId = row.getAttribute('data-item-id');
+    if (!itemId) return;
+
+    var table = row.closest('table.main');
+    if (!table) return;
+
+    var direction = arrow.classList.contains('before') ? 'before' : 'after';
+    var replaceRow = getAdjacentRow(row, direction);
+    if (!replaceRow || replaceRow.classList.contains('child')) return;
+
+    var replaceItemId = replaceRow.getAttribute('data-item-id');
+    if (!replaceItemId) return;
+
+    var position = getPositionKey(row);
+    if (!position || position !== getPositionKey(replaceRow)) return;
+
+    row.classList.add('moving');
+    if (window.startLoading) window.startLoading();
+
+    var backEnd = table.classList.contains('back_end') ? 1 : 0;
+    var url = '<?php echo SITE_URL; ?>/admin/modules_manager/change_activated_module_sort'
+      + '/module_id=' + encodeURIComponent(itemId)
+      + '/direction=' + encodeURIComponent(direction)
+      + '/back_end=' + backEnd
+      + '/module_replace_id=' + encodeURIComponent(replaceItemId);
+
+    fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.text();
+      })
+      .then(function (result) {
+        if (parseInt(result.trim(), 10) === 1) {
+          swapRowBlocks(row, replaceRow);
+        }
+      })
+      .catch(function () {})
+      .finally(function () {
+        updateAllArrows();
+        setTimeout(function () {
+          document.querySelectorAll('table.main tr.moving').forEach(function (tr) {
+            tr.classList.remove('moving');
+          });
+          if (window.endLoading) window.endLoading();
+        }, 300);
+      });
+  });
+
+  updateAllArrows();
+})();
+</script>
 </div>
 <style>
   .btn-copy {

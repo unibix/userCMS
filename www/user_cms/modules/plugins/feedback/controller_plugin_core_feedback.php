@@ -158,6 +158,8 @@ class controller_plugin_core_feedback extends plugin
                     'value'       => $value,
                     'required'    => (isset($field['required']) && $field['required']),
                     'error'       => $error,
+                    'validation'  => isset($field['validation']) ? $field['validation'] : '',
+                    'error_message' => isset($field['error_message']) ? $field['error_message'] : '',
                     'option_list' => $option_list
                 );
             }

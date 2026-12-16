@@ -95,7 +95,16 @@ class Config {
 
 		if ($parent === null) {
 			if (!$this->baseurl) {
-				$this->baseurl = ((isset($_SERVER['HTTPS']) and $_SERVER['HTTPS']) ? 'https://' : 'http://') . (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '') . '/';
+				// учитываем X-Forwarded-Proto (сайт за reverse-proxy: nginx/apache по http, снаружи https)
+				$scheme = 'http';
+				if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strcasecmp($_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') === 0) {
+					$scheme = 'https';
+				} elseif (!empty($_SERVER['HTTPS']) && strcasecmp($_SERVER['HTTPS'], 'off') !== 0) {
+					$scheme = 'https';
+				} elseif (!empty($_SERVER['REQUEST_SCHEME']) && strcasecmp($_SERVER['REQUEST_SCHEME'], 'https') === 0) {
+					$scheme = 'https';
+				}
+				$this->baseurl = $scheme . '://' . (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '') . '/';
 			}
 			$this->parent = new Config(self::$defaultOptions, false);
 		}

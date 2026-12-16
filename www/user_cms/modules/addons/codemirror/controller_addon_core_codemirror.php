@@ -13,15 +13,24 @@ class controller_addon_core_codemirror extends addon  {
 		$this->page['head'] .= $this->add_js_file ('https://codemirror.net/mode/xml/xml.js') ;
 		$this->page['head'] .= $this->add_js('
 
-			$(document).ready(function() {
-				if ($("#code_editor").length) {
-					var c_editor = CodeMirror.fromTextArea(document.getElementById("code_editor"), {
-				        mode: "text/html",
-				        theme: "blackboard",
-				        lineNumbers: true
-				    });
-				}	
-			});
+			(function () {
+				function initCodeMirror() {
+					var textarea = document.getElementById("code_editor");
+					if (!textarea || typeof CodeMirror === "undefined") {
+						return;
+					}
+					CodeMirror.fromTextArea(textarea, {
+						mode: "text/html",
+						theme: "blackboard",
+						lineNumbers: true
+					});
+				}
+				if (document.readyState === "loading") {
+					document.addEventListener("DOMContentLoaded", initCodeMirror);
+				} else {
+					initCodeMirror();
+				}
+			})();
 
 		') ;
 
