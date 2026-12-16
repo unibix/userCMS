@@ -2,6 +2,8 @@
 
 class model_component_core_theme_manager extends model
 {
+	private $file_extensions = array('js', 'css', 'tpl');
+
 	public function get_themes($core = false) {
 		if($core) {
 			$path = ROOT_DIR . '/user_cms/themes';
@@ -9,62 +11,176 @@ class model_component_core_theme_manager extends model
 			$path = ROOT_DIR . '/themes';
 		}
 
-		$themes = array();
-		$themes_dir = scandir($path);
-		
-		foreach($themes_dir as $theme_name) {
-			if($theme_name != '.' && $theme_name != '..' && is_dir($path . '/' . $theme_name)) {
-			
-				$themes[$theme_name] = array();
-				$themes[$theme_name]['name'] = $theme_name;
-				$themes[$theme_name]['files'] = array();
-				$themes[$theme_name]['folders'] = array();
-				$themes[$theme_name]['is_core_theme'] = (bool)$core;
-				
-				$theme_dir = scandir($path . '/' . $theme_name);
-				
-				foreach($theme_dir as $item) {
-					$path_info = pathinfo($path . '/' . $theme_name . '/' . $item);
+		if(!is_dir($path) || !is_readable($path)) {
+			return array();
+		}
 
-					if($item != '.' && $item != '..') {
-						if(is_dir($path . '/' . $theme_name . '/' . $item)) {
-							$themes[$theme_name]['folders'][$item] = array();
-						} elseif(isset($path_info['extension']) && ($path_info['extension']=='js' || $path_info['extension']=='css' || $path_info['extension']=='tpl')) {
-							$themes[$theme_name]['files'][] = $item;
-						}
-					}
-				}
-				
-				// �������� �� ��������� ������
-				foreach($themes[$theme_name]['folders'] as $folder => $value) {
-					$subfolders = scandir($path . '/' . $theme_name . '/' . $folder);
-					
-					foreach($subfolders as $subitem) {
-						$path_info = pathinfo($path . '/' . $theme_name . '/' . $folder . '/' . $subitem);
-						if(isset($path_info['extension']) && ($path_info['extension']=='js' || $path_info['extension']=='css' || $path_info['extension']=='tpl')) {
-							$themes[$theme_name]['folders'][$folder][] = $subitem;
-						}
-					}
-				}
+		$themes = array();
+		$themes_dir = @scandir($path);
+
+		if($themes_dir === false) {
+			return array();
+		}
+
+		foreach($themes_dir as $theme_name) {
+			if($theme_name == '.' || $theme_name == '..' || !is_dir($path . '/' . $theme_name)) {
+				continue;
+			}
+
+			$theme = $this->scan_theme($theme_name, $path . '/' . $theme_name, $core);
+			if(!empty($theme)) {
+				$themes[$theme_name] = $theme;
 			}
 		}
-		
+
 		if($core) {
 			return $themes;
 		}
-		return array_merge($themes, $this->get_themes(true));
+
+		// Ядровая тема имеет приоритет над локальной с тем же названием.
+		return $this->get_themes(true) + $themes;
 	}
-	
+
+	/**
+	 * Возвращает описание одной темы.
+	 * Остальные темы при этом не сканируются.
+	 */
 	public function get_theme($theme_name) {
-		$themes = $this->get_themes(false);
-		if(isset($themes[$theme_name])) {
-			return $themes[$theme_name];
+		$theme_name = (string)$theme_name;
+
+		if($theme_name === '' || $this->has_forbidden_chars($theme_name)) {
+			return array();
 		}
+
+		$core_dir = ROOT_DIR . '/user_cms/themes/' . $theme_name;
+		$local_dir = ROOT_DIR . '/themes/' . $theme_name;
+
+		if(is_dir($core_dir)) {
+			return $this->scan_theme($theme_name, $core_dir, true);
+		}
+
+		if(is_dir($local_dir)) {
+			return $this->scan_theme($theme_name, $local_dir, false);
+		}
+
 		return array();
 	}
-	
+
+	private function scan_theme($theme_name, $theme_dir, $is_core) {
+		$theme = array(
+			'name' => $theme_name,
+			'files' => array(),
+			'folders' => array(),
+			'is_core_theme' => (bool)$is_core
+		);
+
+		$items = @scandir($theme_dir);
+		if($items === false) {
+			return array();
+		}
+
+		foreach($items as $item) {
+			if($item == '.' || $item == '..') {
+				continue;
+			}
+
+			$item_path = $theme_dir . '/' . $item;
+
+			if(is_dir($item_path)) {
+				$theme['folders'][$item] = array();
+			} elseif(is_file($item_path) && $this->is_editable_file($item)) {
+				$theme['files'][] = $item;
+			}
+		}
+
+		// проходим по вложенным папкам
+		foreach($theme['folders'] as $folder => $value) {
+			$folder_path = $theme_dir . '/' . $folder;
+
+			if(!is_readable($folder_path)) {
+				continue;
+			}
+
+			$subfolders = @scandir($folder_path);
+			if($subfolders === false) {
+				continue;
+			}
+
+			foreach($subfolders as $subitem) {
+				if($subitem == '.' || $subitem == '..') {
+					continue;
+				}
+
+				$subitem_path = $folder_path . '/' . $subitem;
+				if(is_file($subitem_path) && $this->is_editable_file($subitem)) {
+					$theme['folders'][$folder][] = $subitem;
+				}
+			}
+		}
+
+		return $theme;
+	}
+
+	/**
+	 * Возвращает реальный путь к файлу темы или false,
+	 * если файл не существует, не разрешён или выходит за пределы темы.
+	 */
+	public function get_theme_file_path($theme, $folder = '', $file = '') {
+		if(!is_array($theme) || empty($theme['name']) || $this->has_forbidden_chars((string)$theme['name'])) {
+			return false;
+		}
+
+		$base_dir = !empty($theme['is_core_theme']) ? ROOT_DIR . '/user_cms/themes' : ROOT_DIR . '/themes';
+		$theme_dir = realpath($base_dir . '/' . $theme['name']);
+
+		if($theme_dir === false || !is_dir($theme_dir)) {
+			return false;
+		}
+
+		$folder = (string)$folder;
+		$file = (string)$file;
+
+		if($file === '' || $this->has_forbidden_chars($file) || !$this->is_editable_file($file)) {
+			return false;
+		}
+		if($folder !== '' && $this->has_forbidden_chars($folder)) {
+			return false;
+		}
+
+		$path = $theme_dir . DIRECTORY_SEPARATOR
+			. ($folder !== '' ? $folder . DIRECTORY_SEPARATOR : '')
+			. $file;
+		$real_path = realpath($path);
+
+		if($real_path === false || !is_file($real_path)) {
+			return false;
+		}
+
+		$theme_prefix = rtrim($theme_dir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+		if(strpos($real_path, $theme_prefix) !== 0) {
+			return false;
+		}
+
+		return $real_path;
+	}
+
+	private function is_editable_file($file_name) {
+		$extension = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+		return in_array($extension, $this->file_extensions, true);
+	}
+
+	private function has_forbidden_chars($name) {
+		if($name === '.' || $name === '..') {
+			return true;
+		}
+		if(strpos($name, '/') !== false || strpos($name, '\\') !== false || strpos($name, "\0") !== false) {
+			return true;
+		}
+		return false;
+	}
+
 	public function edit_theme($path, $filename) {
-		
+
 	}
 
 }

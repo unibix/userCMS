@@ -6,10 +6,16 @@
   h3 {font-size: 1.3em; padding-bottom: 5px;}
 </style>
 <div id="content">
-	<h1><?php echo $page_name ; ?></h1>
+	<h1><?php echo htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
 	<?=$breadcrumbs;?>
+	<?php if (!empty($success)) { ?>
+	<div class="notice success"><?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+	<?php } ?>
+	<?php if (!empty($error)) { ?>
+	<div class="notice error"><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+	<?php } ?>
 <form method="post" action="">
-  <textarea class="code-editor" id="code_editor" style="min-heigth: 900px;" rows="50" name="theme_content"><?php echo $theme_content; ?></textarea>
+  <textarea class="code-editor" id="code_editor" style="min-height: 900px;" rows="50" name="theme_content" spellcheck="false" wrap="off"><?php echo htmlspecialchars((string)$theme_content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
   <input type="submit" name="submit_theme" value="Сохранить изменения">
 </form>
 </div>
