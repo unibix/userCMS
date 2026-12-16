@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: zip
+          coverage: none
+
+      - name: Determine version and previous release
+        id: vars
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          PREV_TAG="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
+          echo "prev_tag=$PREV_TAG" >> "$GITHUB_OUTPUT"
+          echo "Tag: $TAG, version: $VERSION, previous tag: ${PREV_TAG:-none}"
+
+      - name: Prepare previous manifest (for delta archive)
+        id: prev
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREV_TAG: ${{ steps.vars.outputs.prev_tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p prev
+          if [ -n "$PREV_TAG" ] && gh release download "$PREV_TAG" --pattern manifest.json --dir prev --clobber 2>/dev/null; then
+            if [ -f prev/manifest.json ]; then
+              echo "manifest=prev/manifest.json" >> "$GITHUB_OUTPUT"
+              echo "Использую manifest.json релиза $PREV_TAG для delta-архива"
+              exit 0
+            fi
+          fi
+          echo "manifest=" >> "$GITHUB_OUTPUT"
+          echo "Предыдущий манифест недоступен — delta-архив не будет собран (будет только полный архив)"
+
+      - name: Build release artifacts
+        shell: bash
+        env:
+          PREV_MANIFEST: ${{ steps.prev.outputs.manifest }}
+        run: |
+          set -euo pipefail
+          ARGS=("${{ steps.vars.outputs.tag }}" --out=dist)
+          if [ -n "$PREV_MANIFEST" ] && [ -f "$PREV_MANIFEST" ]; then
+            ARGS+=(--prev-manifest="$PREV_MANIFEST")
+          fi
+          php .github/scripts/build-release.php "${ARGS[@]}"
+          ls -la dist
+
+      - name: Verify artifacts against manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -r '
+            $m = json_decode(file_get_contents("dist/manifest.json"), true);
+            if (!is_array($m)) { fwrite(STDERR, "manifest.json: некорректный JSON\n"); exit(1); }
+            $archive = "dist/" . $m["archive"]["name"];
+            if (!is_file($archive)) { fwrite(STDERR, "нет архива: $archive\n"); exit(1); }
+            if (hash_file("sha256", $archive) !== $m["archive"]["sha256"]) { fwrite(STDERR, "sha256 архива не совпадает\n"); exit(1); }
+            if (!empty($m["delta"])) {
+              $delta = "dist/" . $m["delta"]["name"];
+              if (!is_file($delta)) { fwrite(STDERR, "нет delta-архива: $delta\n"); exit(1); }
+              if (hash_file("sha256", $delta) !== $m["delta"]["sha256"]) { fwrite(STDERR, "sha256 delta не совпадает\n"); exit(1); }
+            }
+            $zip = new ZipArchive();
+            if ($zip->open($archive) !== true) { fwrite(STDERR, "архив не открывается\n"); exit(1); }
+            foreach (array_keys($m["files"]) as $file) {
+              if ($zip->locateName($file) === false) { fwrite(STDERR, "в архиве нет файла: $file\n"); exit(1); }
+            }
+            $zip->close();
+            echo "Артефакты прошли проверку: " . count($m["files"]) . " файлов\n";
+          '
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.vars.outputs.tag }}
+          VERSION: ${{ steps.vars.outputs.version }}
+          PREV_TAG: ${{ steps.vars.outputs.prev_tag }}
+        run: |
+          set -euo pipefail
+          NOTES="release-notes.md"
+          {
+            echo "## User CMS $VERSION"
+            echo
+            echo "- Манифест обновления: \`manifest.json\`"
+            echo "- Полный архив: \`usercms-v$VERSION.zip\`"
+            if ls dist/delta-*.zip >/dev/null 2>&1; then
+              echo "- Delta-архив: $(cd dist && ls delta-*.zip | tr '\n' ' ')"
+            fi
+            echo
+            echo "Автообновление установленных копий выполняется через компонент «Обновление User CMS» в админке."
+            if [ -n "$PREV_TAG" ]; then
+              echo
+              echo "### Изменения с $PREV_TAG"
+              echo
+              echo '```'
+              git log --pretty=format:'- %s (%h)' "${PREV_TAG}..${TAG}" || true
+              echo
+              echo '```'
+            fi
+          } > "$NOTES"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/manifest.json dist/*.zip --clobber
+            gh release edit "$TAG" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" dist/manifest.json dist/*.zip --title "User CMS $VERSION" --notes-file "$NOTES"
+          fi
