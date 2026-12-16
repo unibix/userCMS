@@ -142,8 +142,11 @@ if (count($errors) == 0) {
     if($show_form) {
         // выводим форму для заполнения
         $config['site_name'] = $config['site_name'];
-        // URL по умолчанию собираем с учётом реального протокола (за прокси это https, не угадываем http)
-        $config['site_url'] = rtrim(install_detect_scheme() . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'], '/');
+        // URL по умолчанию собираем с учётом реального протокола (за прокси это https, не угадываем http).
+        // Берём каталог установки, а не REQUEST_URI: иначе в site_url попадёт .../install.php.
+        $install_dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
+        if ($install_dir === '/' || $install_dir === '.') $install_dir = '';
+        $config['site_url'] = rtrim(install_detect_scheme() . $_SERVER['HTTP_HOST'] . $install_dir, '/');
 		$config['login'] = (isset($_POST['login'])) ? $_POST['login'] : 'admin';
         $config['password'] = (isset($_POST['password'])) ? $_POST['password'] : 'admin';
         require('user_cms/themes/default_admin/install.tpl');
