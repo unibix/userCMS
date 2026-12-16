@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<?=defined('SITE_LANG') ? SITE_LANG : 'ru'?>">
 <head>
     [head]
 </head>

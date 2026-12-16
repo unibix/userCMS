@@ -64,6 +64,16 @@ class controller_component_core_pages extends component {
 		}
 		
 		$result = $this->model->get_page($this->data['id']);
+		$schema_row = $this->model->get_page_schema($this->data['id']);
+		$this->data['schema_type'] = isset($_POST['page_schema_type']) ? trim((string)$_POST['page_schema_type']) : (isset($schema_row['schema_type']) ? (string)$schema_row['schema_type'] : '');
+		$this->data['schema_data'] = isset($_POST['page_schema_data']) ? trim((string)$_POST['page_schema_data']) : (isset($schema_row['data']) ? (string)$schema_row['data'] : '');
+		foreach (array('main_image', 'preview_image') as $image_field) {
+			$this->data[$image_field] = isset($result[$image_field]) ? (string)$result[$image_field] : '';
+		}
+		foreach (array('main_image_alt', 'preview_image_alt') as $image_field) {
+			$this->data[$image_field] = isset($_POST[$image_field]) ? trim((string)$_POST[$image_field]) : (isset($result[$image_field]) ? (string)$result[$image_field] : '');
+		}
+		$this->validate_schema_data();
 		if (isset($_POST['page_name'])) {
 			$this->data['name'] = $_POST['page_name'];
 			if (empty($this->data['name'])) {
@@ -134,8 +144,13 @@ class controller_component_core_pages extends component {
 			$this->data['parent_id'] = $result['parent_id'];
 		}
 		
+		if ((isset($_POST['edit']) || isset($_POST['edit_exit'])) && !$this->data['errors']) {
+			$this->process_page_images();
+		}
+
 		if (isset($_POST['edit']) && !$this->data['errors']) {
 			$this->model->edit_page($this->data);
+			$this->model->save_page_schema($this->data['id'], $this->data['schema_type'], $this->data['schema_data']);
 			$redirect = SITE_URL . '/admin/pages/edit/' . $this->data['id'] . '/success=edited';
 			if (isset($this->data['notices']['changed_url'])) {
 				$redirect .= '/changed_url=' . $this->data['url'];
@@ -144,6 +159,7 @@ class controller_component_core_pages extends component {
 			
 		} elseif (isset($_POST['edit_exit']) && !$this->data['errors']) {
 			$this->model->edit_page($this->data);
+			$this->model->save_page_schema($this->data['id'], $this->data['schema_type'], $this->data['schema_data']);
 			$this->redirect(SITE_URL . '/admin/pages');
 		}
 		
@@ -197,7 +213,15 @@ class controller_component_core_pages extends component {
 		if (isset($this->url['params']['changed_url'])) {
 			$this->data['notices'][] = 'Такой адрес страницы уже есть, URL был изменен: ' . $this->url['params']['changed_url'];
 		}
-		
+		$this->data['schema_type'] = isset($_POST['page_schema_type']) ? trim((string)$_POST['page_schema_type']) : '';
+		$this->data['schema_data'] = isset($_POST['page_schema_data']) ? trim((string)$_POST['page_schema_data']) : '';
+		foreach (array('main_image', 'preview_image') as $image_field) {
+			$this->data[$image_field] = '';
+		}
+		foreach (array('main_image_alt', 'preview_image_alt') as $image_field) {
+			$this->data[$image_field] = isset($_POST[$image_field]) ? trim((string)$_POST[$image_field]) : '';
+		}
+		$this->validate_schema_data();
 		if (isset($_POST['page_name'])) {
 			$this->data['name'] = $_POST['page_name'];
 			if (empty($this->data['name'])) {
@@ -271,8 +295,13 @@ class controller_component_core_pages extends component {
 			$this->data['parent_id'] = 0;
 		}
 		
+		if ((isset($_POST['add']) || isset($_POST['add_exit'])) && !$this->data['errors']) {
+			$this->process_page_images();
+		}
+
 		if (isset($_POST['add']) && !$this->data['errors']) {
 			$page_id = $this->model->add_page($this->data);
+			$this->model->save_page_schema($page_id, $this->data['schema_type'], $this->data['schema_data']);
 			$redirect = SITE_URL . '/admin/pages/add/success=added/page=' . $page_id;
 			if (isset($this->data['notices']['changed_url'])) {
 				$redirect .= '/changed_url=' . $this->data['url'];
@@ -280,7 +309,8 @@ class controller_component_core_pages extends component {
 			$this->redirect($redirect);
 			
 		} elseif (isset($_POST['add_exit']) && !$this->data['errors']) {
-			$this->model->add_page($this->data);
+			$page_id = $this->model->add_page($this->data);
+			$this->model->save_page_schema($page_id, $this->data['schema_type'], $this->data['schema_data']);
 			$this->redirect(SITE_URL . '/admin/pages');
 		}
 		
@@ -333,6 +363,123 @@ class controller_component_core_pages extends component {
 		return $this->page;
 	}
 	
+	protected function validate_schema_data() {
+		$allowed = array('', 'WebPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'Article', 'NewsArticle', 'BlogPosting', 'Product', 'Service', 'FAQPage', 'HowTo', 'Event', 'Recipe', 'ItemList');
+		if (!in_array($this->data['schema_type'], $allowed, true)) {
+			$this->data['errors'][] = 'Недопустимый тип микроразметки';
+		}
+		$this->data['schema_data'] = isset($this->data['schema_data']) ? trim((string)$this->data['schema_data']) : '';
+		if ($this->data['schema_data'] !== '') {
+			json_decode($this->data['schema_data'], true);
+			if (json_last_error() !== JSON_ERROR_NONE) {
+				$this->data['errors'][] = 'Некорректный JSON в данных микроразметки: ' . json_last_error_msg();
+			}
+		}
+	}
+
+	protected function validate_page_image_upload($name) {
+		if (empty($_FILES[$name]['name'])) {
+			return '';
+		}
+		if (!isset($_FILES[$name]['error']) || $_FILES[$name]['error'] !== UPLOAD_ERR_OK) {
+			$this->data['errors'][] = 'Ошибка загрузки изображения';
+			return '';
+		}
+		$ext = strtolower(pathinfo($_FILES[$name]['name'], PATHINFO_EXTENSION));
+		if (!in_array($ext, array('jpg', 'jpeg', 'png', 'gif'), true)) {
+			$this->data['errors'][] = 'Недопустимый формат изображения (разрешены jpg, jpeg, png, gif)';
+			return '';
+		}
+		$info = @getimagesize($_FILES[$name]['tmp_name']);
+		if (!$info || !isset($info['mime']) || !in_array($info['mime'], array('image/jpeg', 'image/png', 'image/gif'), true)) {
+			$this->data['errors'][] = 'Файл не является изображением';
+			return '';
+		}
+		$_FILES[$name]['type'] = $info['mime'];
+		return $ext;
+	}
+
+	protected function delete_page_media($url) {
+		$url = trim((string)$url);
+		if ($url === '' || strpos($url, '/uploads/modules/pages/') !== 0) {
+			return;
+		}
+		$uploads_root = realpath(ROOT_DIR . '/uploads/modules/pages');
+		$path = realpath(ROOT_DIR . $url);
+		if ($uploads_root !== false && $path !== false && strpos($path, $uploads_root . DIRECTORY_SEPARATOR) === 0 && is_file($path)) {
+			@unlink($path);
+		}
+	}
+
+	protected function process_page_images() {
+		$this->load_helper('image');
+		$upload_dir = ROOT_DIR . '/uploads/modules/pages/';
+		$mini_dir = $upload_dir . 'mini/';
+		if (!is_dir($upload_dir)) {
+			@mkdir($upload_dir, 0777, true);
+		}
+		if (!is_dir($mini_dir)) {
+			@mkdir($mini_dir, 0777, true);
+		}
+
+		$has_main = !empty($_FILES['main_image']['name']);
+		$has_preview = !empty($_FILES['preview_image']['name']);
+		$main_upload_ok = $has_main ? ($this->validate_page_image_upload('main_image') !== '') : false;
+		$preview_upload_ok = $has_preview ? ($this->validate_page_image_upload('preview_image') !== '') : false;
+		if ($this->data['errors']) {
+			return;
+		}
+
+		if (isset($_POST['remove_main_image']) && !$has_main) {
+			$this->delete_page_media($this->data['main_image']);
+			$this->data['main_image'] = '';
+			$this->data['main_image_alt'] = '';
+			if (strpos((string)$this->data['preview_image'], '/uploads/modules/pages/mini/') === 0) {
+				$this->delete_page_media($this->data['preview_image']);
+				$this->data['preview_image'] = '';
+				$this->data['preview_image_alt'] = '';
+			}
+		}
+
+		if ($main_upload_ok) {
+			$old_main = $this->data['main_image'];
+			$old_preview = $this->data['preview_image'];
+			$auto_preview = !$has_preview && ($old_preview === '' || strpos($old_preview, '/uploads/modules/pages/mini/') === 0);
+			$thumb_w = $auto_preview ? 1200 : 0;
+			$thumb_h = $auto_preview ? 630 : 'auto';
+			$image = $this->helper_image->img_upload('main_image', 1920, $upload_dir, $thumb_w, $thumb_h);
+			if ($image) {
+				if ($old_main !== '') {
+					$this->delete_page_media($old_main);
+				}
+				if ($auto_preview && $old_preview !== '') {
+					$this->delete_page_media($old_preview);
+				}
+				$this->data['main_image'] = '/uploads/modules/pages/' . $image;
+				if ($auto_preview) {
+					$this->data['preview_image'] = '/uploads/modules/pages/mini/' . $image;
+				}
+			}
+		}
+
+		if ($preview_upload_ok) {
+			$old_preview = $this->data['preview_image'];
+			$image = $this->helper_image->img_upload('preview_image', 1200, $upload_dir);
+			if ($image) {
+				if ($old_preview !== '') {
+					$this->delete_page_media($old_preview);
+				}
+				$this->data['preview_image'] = '/uploads/modules/pages/' . $image;
+			}
+		}
+
+		foreach (array('main_image_alt', 'preview_image_alt') as $field) {
+			$this->data[$field] = isset($this->data[$field]) ? trim(strip_tags((string)$this->data[$field])) : '';
+			if (mb_strlen($this->data[$field], 'UTF-8') > 255) {
+				$this->data[$field] = mb_substr($this->data[$field], 0, 255, 'UTF-8');
+			}
+		}
+	}
 	public function build_categories_options($pages, $exceptions = array(), $name_prefix = '', $selected = 0) {
 		static $html = '';
 		

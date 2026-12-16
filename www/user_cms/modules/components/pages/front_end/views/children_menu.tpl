@@ -1,5 +1,10 @@
 <div id="content" class="content">
 	<h1 id="page_name"><?php echo $page_name; ?></h1>
+	<?php if (!empty($page_image)) { ?>
+	<figure class="page-image">
+		<img src="<?php echo htmlspecialchars(SITE_URL . $page_image, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars(!empty($page_image_alt) ? $page_image_alt : $page_name, ENT_QUOTES, 'UTF-8'); ?>" loading="eager" decoding="async">
+	</figure>
+	<?php } ?>
 	<?php echo $breadcrumbs;?>
   <?php if (isset($children) && !empty($children)) { ?>
   <div id="page_children">

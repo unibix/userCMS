@@ -17,6 +17,7 @@ class user_cms_core {
 	public $page; // массив с настройками темы (заголовок, тайтл, мета теги и пр)
 	public $head; // html код для тега head
 	public $dbh; // db handle
+	public $profile = array(); // профиль организации (таблица site_profile)
 	
 	function __construct() {
        	
@@ -100,10 +101,23 @@ class user_cms_core {
 		$this -> page['keywords']      = '';
 		$this -> page['description']   = '';
 		$this -> page['html']          = '';
+		$this -> page['seo']           = array();
+		$this -> page['json_ld']       = array();
 
 		$this -> head    		       = '';
 		
 		$this -> dbh = $this -> db_connect();
+
+		$this -> profile = $this -> load_site_profile();
+		$site_lang = (isset($this->profile['language']) && preg_match('/^[a-zA-Z]{2,3}([_-][a-zA-Z0-9]{2,8})*$/', (string)$this->profile['language'])) ? str_replace('_', '-', strtolower((string)$this->profile['language'])) : 'ru';
+		define('SITE_LANG', $site_lang);
+		$site_locale = (isset($this->profile['locale']) && preg_match('/^[a-z]{2,3}(_[A-Z]{2})?$/', (string)$this->profile['locale'])) ? (string)$this->profile['locale'] : '';
+		if ($site_locale === '') {
+			$locale_map = array('ru' => 'ru_RU', 'en' => 'en_US', 'uk' => 'uk_UA', 'de' => 'de_DE', 'fr' => 'fr_FR', 'es' => 'es_ES', 'it' => 'it_IT', 'pl' => 'pl_PL', 'kk' => 'kk_KZ', 'be' => 'be_BY', 'tr' => 'tr_TR', 'zh' => 'zh_CN', 'ja' => 'ja_JP');
+			$base_lang = strtolower(substr($site_lang, 0, 2));
+			$site_locale = isset($locale_map[$base_lang]) ? $locale_map[$base_lang] : $base_lang . '_' . strtoupper($base_lang);
+		}
+		define('SITE_LOCALE', $site_locale);
 		
 		$this->set_global_data();
 		$this->get_component_data();
@@ -269,6 +283,17 @@ class user_cms_core {
 		$this->page['keywords']    = (isset($page['keywords']) && !empty($page['keywords'])) ? $page['keywords'] : $this->page['keywords'];
 		$this->page['description'] = (isset($page['description']) && !empty($page['description'])) ? $page['description'] : $this->page['description'];
 		$this->page['html']        = (isset($page['html']) && !empty($page['html'])) ? $page['html'] : $this->page['html'];
+
+		if (isset($page['page_id'])) {
+			$this->page['page_id'] = (int)$page['page_id'];
+		}
+
+		if (isset($page['seo']) && is_array($page['seo'])) {
+			$this->page['seo'] = array_merge(is_array($this->page['seo']) ? $this->page['seo'] : array(), $page['seo']);
+		}
+		if (isset($page['json_ld']) && is_array($page['json_ld'])) {
+			$this->page['json_ld'] = array_merge(is_array($this->page['json_ld']) ? $this->page['json_ld'] : array(), $page['json_ld']);
+		}
 		
 		if (is_array($page)) {		
 			foreach($this->theme as $key => $value) {
@@ -396,16 +421,165 @@ class user_cms_core {
    	}
 	
 	function load_pre_echo() {
+		$title = isset($this->page['title']) ? (string)$this->page['title'] : '';
 		$head = '
-		<title>' . $this -> page['title']  . '</title>
+		<title>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</title>
 		<meta charset="utf-8">
-		<meta name="keywords" content="' . $this -> page['keywords'] . '">
-		<meta name="description" content="' . $this -> page['description'] . '">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
     	<meta name="viewport" content="width=device-width, initial-scale=1">
 		<link rel="icon" href="' . $this -> config['site_url'] . '/favicon.ico" type="image/x-icon">
 		<link rel="shortcut icon" href="' . $this -> config['site_url'] . '/favicon.ico" type="image/x-icon">';
+
+		$seo_meta = '';
+		$json_ld = '';
+		$faq_html = '';
+		if (END_NAME == 'front_end' && defined('ROOT_DIR') && file_exists(ROOT_DIR . '/user_cms/modules/helpers/helper_schema.php')) {
+			require_once(ROOT_DIR . '/user_cms/modules/helpers/helper_schema.php');
+			$schema = new helper_schema($this->profile, $this->config);
+			$seo = (isset($this->page['seo']) && is_array($this->page['seo'])) ? $this->page['seo'] : array();
+			$is_404 = isset($this->component['action']) && $this->component['action'] == '404';
+			$noindex = $is_404 || !empty($seo['noindex']);
+			$robots = !empty($seo['robots']) ? $seo['robots'] : ($noindex ? 'noindex, follow' : helper_schema::ROBOTS_DEFAULT);
+			$request_path = (isset($this->url['request_uri']) && $this->url['request_uri'] !== '') ? $this->url['request_uri'] : '/';
+			if (array_key_exists('canonical', $seo)) {
+				$canonical = $seo['canonical'];
+			} elseif ($is_404) {
+				$canonical = '';
+			} else {
+				$canonical = rtrim(SITE_URL, '/') . ($request_path === '/' ? '/' : $request_path);
+			}
+
+			$image = '';
+			if (!empty($seo['image'])) {
+				$image = $schema->abs_url($seo['image']);
+			} elseif (isset($this->profile['default_og_image']) && trim((string)$this->profile['default_og_image']) !== '') {
+				$image = $schema->abs_url($this->profile['default_og_image']);
+			} elseif (isset($this->profile['logo']) && trim((string)$this->profile['logo']) !== '') {
+				$image = $schema->abs_url($this->profile['logo']);
+			}
+			$image_alt = !empty($seo['image_alt']) ? $seo['image_alt'] : $title;
+			$image_ext = $image !== '' ? strtolower(pathinfo((string)parse_url($image, PHP_URL_PATH), PATHINFO_EXTENSION)) : '';
+			$image_types = array('jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'avif' => 'image/avif');
+			$image_type = isset($image_types[$image_ext]) ? $image_types[$image_ext] : '';
+
+			$meta_data = array(
+				'title'          => !empty($seo['og_title']) ? $seo['og_title'] : $title,
+				'description'    => !empty($seo['og_description']) ? $seo['og_description'] : (isset($this->page['description']) ? $this->page['description'] : ''),
+				'keywords'       => isset($this->page['keywords']) ? $this->page['keywords'] : '',
+				'robots'         => $robots,
+				'canonical'      => $canonical,
+				'url'            => $canonical,
+				'site_name'      => SITE_NAME,
+				'locale'         => defined('SITE_LOCALE') ? SITE_LOCALE : 'ru_RU',
+				'type'           => !empty($seo['type']) ? $seo['type'] : 'website',
+				'image'          => $image,
+				'image_alt'      => $image_alt,
+				'image_width'    => isset($seo['image_width']) ? $seo['image_width'] : '',
+				'image_height'   => isset($seo['image_height']) ? $seo['image_height'] : '',
+				'image_type'     => $image_type,
+				'twitter_site'   => isset($this->profile['twitter_site']) ? $this->profile['twitter_site'] : '',
+				'twitter_creator'=> isset($this->profile['twitter_creator']) ? $this->profile['twitter_creator'] : '',
+				'verification'   => array(
+					'google-site-verification' => isset($this->profile['google_verification']) ? $this->profile['google_verification'] : '',
+					'yandex-verification'      => isset($this->profile['yandex_verification']) ? $this->profile['yandex_verification'] : '',
+				),
+			);
+			foreach (array('published_time', 'modified_time', 'article_author', 'article_section', 'article_tags', 'price_amount', 'price_currency', 'availability', 'condition') as $key) {
+				if (isset($seo[$key])) {
+					$meta_data[$key] = $seo[$key];
+				}
+			}
+			$seo_meta = $schema->render_meta($meta_data);
+
+			$nodes = array();
+			$nodes[] = $schema->organization_node();
+			$nodes[] = $schema->website_node();
+			if (isset($this->page['json_ld']) && is_array($this->page['json_ld'])) {
+				foreach ($this->page['json_ld'] as $node) {
+					$nodes[] = $node;
+				}
+			}
+
+			$page_schema_type = '';
+			$page_schema_data = array();
+			$page_id = isset($this->page['page_id']) ? (int)$this->page['page_id'] : 0;
+			if ($page_id > 0 && $this->dbh) {
+				try {
+					$schema_table = $this->dbh->row("SELECT name FROM sqlite_master WHERE type='table' AND name='page_schema'");
+					if (!empty($schema_table)) {
+						$schema_row = $this->dbh->row("SELECT schema_type, data FROM page_schema WHERE main_id = " . $page_id);
+						if (is_array($schema_row)) {
+							$page_schema_type = isset($schema_row['schema_type']) ? trim((string)$schema_row['schema_type']) : '';
+							$schema_decoded = isset($schema_row['data']) ? json_decode($schema_row['data'], true) : null;
+							if (is_array($schema_decoded)) {
+								$page_schema_data = $schema_decoded;
+							}
+						}
+					}
+				} catch (Exception $e) {
+					$page_schema_type = '';
+					$page_schema_data = array();
+				}
+			}
+			$faq = isset($page_schema_data['faq']) ? $page_schema_data['faq'] : array();
+			$page_context = array(
+				'url' => $canonical,
+				'title' => $title,
+				'description' => isset($this->page['description']) ? (string)$this->page['description'] : '',
+				'image' => $image,
+				'published_time' => isset($seo['published_time']) ? $seo['published_time'] : '',
+				'modified_time' => isset($seo['modified_time']) ? $seo['modified_time'] : '',
+			);
+			if ($page_schema_type !== '' && $page_schema_type !== 'none') {
+				if ($page_schema_type === 'FAQPage') {
+					$faq_node = $schema->faq_node($faq, $page_context);
+					if ($faq_node) {
+						$nodes[] = $faq_node;
+					}
+				} else {
+					$page_node = $schema->build_page_node($page_schema_type, $page_schema_data, $page_context);
+					if ($page_node) {
+						$nodes[] = $page_node;
+					}
+					if (!empty($faq)) {
+						$faq_node = $schema->faq_node($faq, $page_context);
+						if ($faq_node) {
+							$nodes[] = $faq_node;
+						}
+					}
+				}
+			} elseif (!empty($faq)) {
+				$faq_node = $schema->faq_node($faq, $page_context);
+				if ($faq_node) {
+					$nodes[] = $faq_node;
+				}
+			}
+			if (!empty($faq)) {
+				$faq_html = $schema->faq_html($faq);
+			}
+			$json_ld = $schema->render_json_ld($nodes);
+		} else {
+			if (!empty($this->page['description'])) {
+				$seo_meta .= '<meta name="description" content="' . htmlspecialchars((string)$this->page['description'], ENT_QUOTES, 'UTF-8') . '">';
+			}
+			if (!empty($this->page['keywords'])) {
+				if ($seo_meta !== '') {
+					$seo_meta .= "\n\t\t";
+				}
+				$seo_meta .= '<meta name="keywords" content="' . htmlspecialchars((string)$this->page['keywords'], ENT_QUOTES, 'UTF-8') . '">';
+			}
+		}
+
+		if ($seo_meta !== '') {
+			$head .= "\n\t\t" . $seo_meta;
+		}
 		$head .= "\n" . $this -> head;
+		if ($json_ld !== '') {
+			$head .= "\n\t\t" . $json_ld;
+		}
+		if ($faq_html !== '' && isset($this->page['html'])) {
+			$this->page['html'] .= "\n" . $faq_html;
+		}
 		$this->html = str_replace('[head]', $head, $this->html);
 		$this->html = str_replace('[component]', $this -> page['html'], $this->html);
 		if (strpos($this->theme['file'], 'ajax') !== 0) {
@@ -415,6 +589,22 @@ class user_cms_core {
 			$this->html .= $this -> page['html_maintanance'] ;
 		}
 
+	}
+
+	protected function load_site_profile() {
+		if (!$this->dbh) {
+			return array();
+		}
+		try {
+			$table = $this->dbh->row("SELECT name FROM sqlite_master WHERE type='table' AND name='site_profile'");
+			if (empty($table)) {
+				return array();
+			}
+			$row = $this->dbh->row("SELECT * FROM site_profile WHERE id = 1");
+			return is_array($row) ? $row : array();
+		} catch (Exception $e) {
+			return array();
+		}
 	}
 
      function __destruct() {

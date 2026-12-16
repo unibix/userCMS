@@ -79,6 +79,10 @@ class model_component_core_pages extends model {
 	public function delete_page($page_id = 0, $recursive = false){
 		//$page = $this->dbh->row("SELECT * FROM pages WHERE main_id = '" . (int)$page_id . "'");
 		$sql = "DELETE FROM pages WHERE main_id = '" . (int)$page_id . "';";
+		$schema_table = $this->dbh->row("SELECT name FROM sqlite_master WHERE type='table' AND name='page_schema'");
+		if (!empty($schema_table)) {
+			$sql .= "DELETE FROM page_schema WHERE main_id = '" . (int)$page_id . "';";
+		}
 		$sql .= "DELETE FROM main WHERE id = '" . (int)$page_id . "'";
 		
 		if($recursive) {
@@ -91,7 +95,7 @@ class model_component_core_pages extends model {
 	}
 	
 	public function add_page($data = array()){
-		$sql = "INSERT INTO main (name, title, keywords, description, component, url, view, theme_view, date_add, date_edit, parent_id)
+		$sql = "INSERT INTO main (name, title, keywords, description, component, url, view, theme_view, date_add, date_edit, parent_id, main_image, main_image_alt, preview_image, preview_image_alt)
 					VALUES(
 					'" . $this->dbh->escape($data['name']) . "',
 					'" . $this->dbh->escape($data['title']) . "',
@@ -103,7 +107,11 @@ class model_component_core_pages extends model {
 					'" . $this->dbh->escape($data['theme_view']) . "',
 					'" . time() . "',
 					'" . time() . "',
-					'" . (int)$data['parent_id'] . "'
+					'" . (int)$data['parent_id'] . "',
+					'" . $this->dbh->escape(isset($data['main_image']) ? $data['main_image'] : '') . "',
+					'" . $this->dbh->escape(isset($data['main_image_alt']) ? $data['main_image_alt'] : '') . "',
+					'" . $this->dbh->escape(isset($data['preview_image']) ? $data['preview_image'] : '') . "',
+					'" . $this->dbh->escape(isset($data['preview_image_alt']) ? $data['preview_image_alt'] : '') . "'
 					)";
 					
 		$this->dbh->query($sql);
@@ -131,6 +139,10 @@ class model_component_core_pages extends model {
 					view        = '" . $this->dbh->escape($data['page_view']) . "',
 					theme_view  = '" . $this->dbh->escape($data['theme_view']) . "',
 					parent_id   = '" . (int)$data['parent_id'] . "',
+					main_image  = '" . $this->dbh->escape(isset($data['main_image']) ? $data['main_image'] : '') . "',
+					main_image_alt = '" . $this->dbh->escape(isset($data['main_image_alt']) ? $data['main_image_alt'] : '') . "',
+					preview_image = '" . $this->dbh->escape(isset($data['preview_image']) ? $data['preview_image'] : '') . "',
+					preview_image_alt = '" . $this->dbh->escape(isset($data['preview_image_alt']) ? $data['preview_image_alt'] : '') . "',
 					date_edit   = '" . time() . "'
 				WHERE id = '" . (int)$data['id'] . "'";
 				
@@ -143,6 +155,43 @@ class model_component_core_pages extends model {
 	/*
 		���������� ������ � ����� ��������
 	*/
+	public function get_page_schema($main_id = 0) {
+		$main_id = (int)$main_id;
+		if ($main_id <= 0) {
+			return array();
+		}
+		try {
+			$table = $this->dbh->row("SELECT name FROM sqlite_master WHERE type='table' AND name='page_schema'");
+			if (empty($table)) {
+				return array();
+			}
+			$row = $this->dbh->row("SELECT * FROM page_schema WHERE main_id = " . $main_id);
+			return is_array($row) ? $row : array();
+		} catch (Exception $e) {
+			return array();
+		}
+	}
+
+	public function save_page_schema($main_id, $schema_type, $data_json) {
+		$main_id = (int)$main_id;
+		if ($main_id <= 0) {
+			return false;
+		}
+		$schema_type = trim((string)$schema_type);
+		$data_json = trim((string)$data_json);
+		$table = $this->dbh->row("SELECT name FROM sqlite_master WHERE type='table' AND name='page_schema'");
+		if (empty($table)) {
+			$this->dbh->query("CREATE TABLE IF NOT EXISTS page_schema (main_id integer PRIMARY KEY, schema_type text NOT NULL DEFAULT '', data text NOT NULL DEFAULT '{}', updated_at integer NOT NULL DEFAULT 0)");
+		}
+		if ($schema_type === '' && ($data_json === '' || $data_json === '{}')) {
+			return $this->dbh->query("DELETE FROM page_schema WHERE main_id = " . $main_id);
+		}
+		if ($data_json === '') {
+			$data_json = '{}';
+		}
+		$sql = "INSERT OR REPLACE INTO page_schema (main_id, schema_type, data, updated_at) VALUES (" . $main_id . ", '" . $this->dbh->escape($schema_type) . "', '" . $this->dbh->escape($data_json) . "', " . time() . ")";
+		return $this->dbh->query($sql);
+	}
 	public function get_page_url($page_id, $url = '') {
 		$sql = "SELECT parent_id, url FROM main WHERE id = '" . (int)$page_id . "'";
 		$page = $this->dbh->row($sql);

@@ -15,6 +15,10 @@ class helper_breadcrumbs {
 		}
 	}
 	
+	public function get_items() {
+		return $this->data;
+	}
+
 	public function render() {
 		$html = 
 		'<nav aria-label="breadcrumb">

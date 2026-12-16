@@ -9,3 +9,10 @@
 .content img {margin: 5px;max-width:100%;}
 .content table {border: 1px solid black; border-collapse: collapse; margin-bottom: 10px;}
 .content table tr td, .content table tr th {padding: 3px;}
+.content .page-image {margin: 10px 0 15px;}
+.content .page-image img {display: block; max-width: 100%; height: auto; margin: 0;}
+.content .faq {margin: 25px 0 10px; text-align: left;}
+.content .faq h2 {font-size: 1.5em; margin-bottom: 10px;}
+.content .faq-item {margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid #e5e5e5;}
+.content .faq-item h3 {font-size: 1.1em; margin-bottom: 4px;}
+.content .faq-answer {line-height: 1.5;}
