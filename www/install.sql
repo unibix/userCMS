@@ -23,6 +23,7 @@ INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (40,	'301 редирект',	'addon',	'before',	'0',	1,	25,	'redirect_301',	'/test|/kontakty',	'',	(julianday('now') - 2440587.5)*86400.0);
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (41,	'Текстовый редактор jodit',	'addon',	'after',	1,	6,	28,	'jodit',	'',	'',	(julianday('now') - 2440587.5)*86400.0);
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (46,	'Боковое меню',	'block',	'aside',	'0',	4,	14,	'menu',	's:1:"7";',	'',	(julianday('now') - 2440587.5)*86400.0);
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (48,	'Быстрый доступ к админке',	'block',	'after_component',	'0',	1,	35,	'admin_quick',	'',	'',	(julianday('now') - 2440587.5)*86400.0);
 
 CREATE TABLE "gallery_categories" (
   "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -74,6 +75,7 @@ INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_a
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (32, 'Блок HTML кода',   'plugin',    'custom_html',  '1.0',  (julianday('now') - 2440587.5)*86400.0, 'Модуль позволяет добавлять на станицу пользовательский html код');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (33, 'Блок выполняемого кода',   'plugin',    'custom_script',  '1.0',  (julianday('now') - 2440587.5)*86400.0, 'Модуль позволяет добавлять на станицу пользовательский выполняемый код');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (34, 'Блок выполняемого кода',   'block',    'custom_script',  '1.0',  (julianday('now') - 2440587.5)*86400.0, 'Модуль позволяет добавлять на станицу пользовательский выполняемый код');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (35, 'Быстрый доступ к админке', 'block', 'admin_quick', '1.0.0', (julianday('now') - 2440587.5)*86400.0, 'Панель быстрого редактирования текущей страницы и перехода в админку для авторизованного администратора');
 
 
 CREATE TABLE "main" (
@@ -158,15 +160,15 @@ CREATE TABLE "users" (
 
 INSERT INTO "users" ("id", "login", "password", "email", "access_level", "date_add", "date_edit", "active") VALUES (1,  'admin',    '21232f297a57a5a743894a0e4a801fc3', 'admin@admin.ru',   2,  (julianday('now') - 2440587.5)*86400.0, (julianday('now') - 2440587.5)*86400.0, 1);
 
-CREATE TABLE sqlite_sequence(name,seq);
+DELETE FROM "sqlite_sequence";
 
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('pages',  '58');
-INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('installed_modules',  '31');
+INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('installed_modules',  '35');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('users',  '2');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('menus_items',    '42');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('gallery_categories', '12');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('gallery_items',  '105');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('menus',  '7');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('main',   '66');
-INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('activated_modules',  '47');
+INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('activated_modules',  '48');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('news',   '14');

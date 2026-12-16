@@ -1,0 +1,175 @@
+/**
+ * Быстрый доступ к админке.
+ * Все стили изолированы префиксом .uqa-, чтобы не зависеть от темы сайта.
+ */
+
+.uqa-panel {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 2147483000;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    max-width: calc(100vw - 16px);
+    margin: 0;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    background: rgba(20, 24, 32, 0.94);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+    color: #eef2f7;
+    font: 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    text-align: left;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.uqa-panel *,
+.uqa-panel *::before,
+.uqa-panel *::after {
+    box-sizing: border-box;
+}
+
+.uqa-panel .uqa-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    margin: 0;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    color: #eef2f7;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.uqa-panel .uqa-btn:visited {
+    color: #eef2f7;
+}
+
+.uqa-panel .uqa-btn:hover,
+.uqa-panel .uqa-btn:focus {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.uqa-panel .uqa-btn--primary,
+.uqa-panel .uqa-btn--primary:visited {
+    background: #2f6fed;
+    color: #ffffff;
+}
+
+.uqa-panel .uqa-btn--primary:hover,
+.uqa-panel .uqa-btn--primary:focus {
+    background: #3d7cf5;
+    color: #ffffff;
+}
+
+.uqa-panel .uqa-btn:focus-visible {
+    outline: 2px solid #9bc1ff;
+    outline-offset: 2px;
+}
+
+.uqa-panel .uqa-btn svg {
+    display: block;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.uqa-panel .uqa-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 36px;
+    margin: 0 0 0 2px;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0 8px 8px 0;
+    background: transparent;
+    box-shadow: none;
+    color: #aeb8c7;
+    font: inherit;
+    line-height: 1;
+    cursor: grab;
+    appearance: none;
+    -webkit-appearance: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.uqa-panel .uqa-handle:hover,
+.uqa-panel .uqa-handle:focus {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.uqa-panel .uqa-handle:focus-visible {
+    outline: 2px solid #9bc1ff;
+    outline-offset: -2px;
+}
+
+.uqa-panel .uqa-handle:active,
+.uqa-panel.uqa-dragging .uqa-handle {
+    cursor: grabbing;
+}
+
+.uqa-panel .uqa-handle svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.uqa-panel.uqa-dragging {
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 360px) {
+    .uqa-panel .uqa-btn {
+        gap: 5px;
+        padding: 0 9px;
+        font-size: 12px;
+    }
+
+    .uqa-panel .uqa-handle {
+        width: 28px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .uqa-panel .uqa-btn {
+        transition: none;
+    }
+}
+
+@media print {
+    .uqa-panel {
+        display: none !important;
+    }
+}

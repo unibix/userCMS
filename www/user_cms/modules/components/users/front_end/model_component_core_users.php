@@ -83,7 +83,7 @@ class model_component_core_users extends model {
     {
     	$helper_path = '';
     	if(file_exists(ROOT_DIR.'/modules/helpers/helper_mail.php')) {
-			$helper_path = ROOT_DIR.'/modules/helpers/helper_mail.php'
+			$helper_path = ROOT_DIR.'/modules/helpers/helper_mail.php';
     	} else {	
     		$helper_path = ROOT_DIR.'/user_cms/modules/helpers/helper_mail.php';
     	}

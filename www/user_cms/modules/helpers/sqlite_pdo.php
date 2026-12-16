@@ -29,11 +29,14 @@ class DB extends PDO
         }
     }
     
-    public function query($sql)
+    public function query($sql, ?int $fetchMode = null, mixed ...$fetchModeArgs)
     {
         try {		
-            $res = parent::query($sql)->fetchAll(PDO::FETCH_ASSOC);
-			return $res;
+            $stmt = parent::query($sql, $fetchMode, ...$fetchModeArgs);
+			if ($stmt === false) {
+                $this->error('PDO::query() вернул false для запроса: ' . $sql);
+            }
+			return $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
         catch(PDOException $e) { 
 			echo '<pre>'; print_r($sql); echo '</pre>';
@@ -44,7 +47,11 @@ class DB extends PDO
     public function row($sql)
     {
         try {		
-            return parent::query($sql)->fetch();
+            $stmt = parent::query($sql);
+			if ($stmt === false) {
+                $this->error('PDO::query() вернул false для запроса: ' . $sql);
+            }
+            return $stmt->fetch();
         } 
         catch(PDOException $e) {
 			echo '<pre>'; print_r($sql); echo '</pre>';
@@ -56,7 +63,7 @@ class DB extends PDO
     {
         try {
             $result = parent::exec($sql);
-			return array($result);
+			return $result;
         } 
         catch(PDOException $e) { 
 			echo '<pre>'; print_r($sql); echo '</pre>';

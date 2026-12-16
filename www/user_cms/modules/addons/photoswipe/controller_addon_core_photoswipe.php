@@ -13,5 +13,6 @@ class controller_addon_core_photoswipe extends addon {
 		$this->page['head'] .= $this->add_js_file($base . '/photoswipe-ui-default.min.js?v=' . $version);
 		$this->page['head'] .= $this->add_js_file($base . '/photoswipe-init.js?v=' . $version);
 		$this->page['head'] .= "\t\t<!-- END photoswipe -->\n";
+		return $this->page;
 	}
 }
