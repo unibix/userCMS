@@ -25,6 +25,7 @@ INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (46,	'Боковое меню',	'block',	'aside',	'0',	4,	14,	'menu',	's:1:"7";',	'',	CAST(strftime('%s','now') AS INTEGER));
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (48,	'Быстрый доступ к админке',	'block',	'after_component',	'0',	1,	35,	'admin_quick',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (49,	'Прайс',	'plugin',	'price',	'0',	20,	36,	'price',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (51,	'Анонс новостей',	'block',	'home_news',	'0',	10,	30,	'news_announce',	'a:5:{s:10:"count_news";i:3;s:11:"category_id";i:-1;s:13:"show_overview";b:1;s:10:"show_photo";b:1;s:18:"show_all_news_link";b:1;}',	'a:2:{s:4:"type";s:7:"choosed";s:6:"values";a:1:{i:0;i:1;}}',	CAST(strftime('%s','now') AS INTEGER));
 
 CREATE TABLE "gallery_categories" (
   "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -144,6 +145,117 @@ CREATE TABLE "news" (
   "is_category" integer NOT NULL
 );
 
+CREATE TABLE "blog_authors" (
+  "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "slug" text NOT NULL UNIQUE,
+  "name" text NOT NULL,
+  "position" text NOT NULL DEFAULT '',
+  "bio" text NOT NULL DEFAULT '',
+  "photo" text NOT NULL DEFAULT '',
+  "same_as" text NOT NULL DEFAULT '[]',
+  "meta_title" text NOT NULL DEFAULT '',
+  "meta_description" text NOT NULL DEFAULT '',
+  "created_at" integer NOT NULL DEFAULT 0,
+  "updated_at" integer NOT NULL DEFAULT 0
+);
+
+CREATE TABLE "blog_categories" (
+  "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "parent_id" integer NOT NULL DEFAULT 0,
+  "slug" text NOT NULL UNIQUE,
+  "name" text NOT NULL,
+  "description" text NOT NULL DEFAULT '',
+  "meta_title" text NOT NULL DEFAULT '',
+  "meta_description" text NOT NULL DEFAULT '',
+  "sort" integer NOT NULL DEFAULT 100,
+  "created_at" integer NOT NULL DEFAULT 0,
+  "updated_at" integer NOT NULL DEFAULT 0
+);
+
+CREATE TABLE "blog_tags" (
+  "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "slug" text NOT NULL UNIQUE,
+  "name" text NOT NULL,
+  "created_at" integer NOT NULL DEFAULT 0
+);
+
+CREATE TABLE "blog_series" (
+  "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "slug" text NOT NULL UNIQUE,
+  "title" text NOT NULL,
+  "description" text NOT NULL DEFAULT '',
+  "created_at" integer NOT NULL DEFAULT 0,
+  "updated_at" integer NOT NULL DEFAULT 0
+);
+
+CREATE TABLE "blog_posts" (
+  "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "slug" text NOT NULL UNIQUE,
+  "title" text NOT NULL,
+  "excerpt" text NOT NULL DEFAULT '',
+  "content" text NOT NULL DEFAULT '',
+  "cover" text NOT NULL DEFAULT '',
+  "status" text NOT NULL DEFAULT 'draft',
+  "published_at" integer NOT NULL DEFAULT 0,
+  "created_at" integer NOT NULL DEFAULT 0,
+  "updated_at" integer NOT NULL DEFAULT 0,
+  "author_id" integer NOT NULL DEFAULT 0,
+  "category_id" integer NOT NULL DEFAULT 0,
+  "series_id" integer NOT NULL DEFAULT 0,
+  "series_position" integer NOT NULL DEFAULT 0,
+  "meta_title" text NOT NULL DEFAULT '',
+  "meta_description" text NOT NULL DEFAULT '',
+  "meta_keywords" text NOT NULL DEFAULT '',
+  "canonical" text NOT NULL DEFAULT '',
+  "robots" text NOT NULL DEFAULT 'index,follow',
+  "og_title" text NOT NULL DEFAULT '',
+  "og_description" text NOT NULL DEFAULT '',
+  "og_image" text NOT NULL DEFAULT '',
+  "views" integer NOT NULL DEFAULT 0,
+  "reading_time" integer NOT NULL DEFAULT 0,
+  "version" integer NOT NULL DEFAULT 1,
+  "is_featured" integer NOT NULL DEFAULT 0,
+  "created_by" integer NOT NULL DEFAULT 0,
+  "updated_by" integer NOT NULL DEFAULT 0
+);
+
+CREATE TABLE "blog_post_tags" (
+  "post_id" integer NOT NULL,
+  "tag_id" integer NOT NULL,
+  PRIMARY KEY ("post_id", "tag_id")
+);
+
+CREATE TABLE "blog_revisions" (
+  "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "post_id" integer NOT NULL,
+  "title" text NOT NULL DEFAULT '',
+  "snapshot" text NOT NULL DEFAULT '{}',
+  "note" text NOT NULL DEFAULT '',
+  "changed_by" integer NOT NULL DEFAULT 0,
+  "created_at" integer NOT NULL DEFAULT 0
+);
+
+CREATE TABLE "blog_related" (
+  "post_id" integer NOT NULL,
+  "related_id" integer NOT NULL,
+  "sort" integer NOT NULL DEFAULT 0,
+  PRIMARY KEY ("post_id", "related_id")
+);
+
+CREATE INDEX "blog_posts_status_idx" ON "blog_posts" ("status", "published_at");
+CREATE INDEX "blog_posts_category_idx" ON "blog_posts" ("category_id", "status", "published_at");
+CREATE INDEX "blog_posts_author_idx" ON "blog_posts" ("author_id", "status");
+CREATE INDEX "blog_posts_series_idx" ON "blog_posts" ("series_id", "series_position");
+CREATE INDEX "blog_posts_tags_idx" ON "blog_post_tags" ("tag_id", "post_id");
+CREATE INDEX "blog_revisions_post_idx" ON "blog_revisions" ("post_id", "created_at");
+CREATE INDEX "news_list_idx" ON "news" ("is_category", "date_publish", "parent_id");
+
+INSERT INTO "blog_authors" ("slug", "name", "position", "bio", "created_at", "updated_at")
+VALUES ('redaktsiya', 'Редакция', 'Редакция сайта', 'Материалы подготовлены редакцией сайта.', CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER));
+
+INSERT INTO "blog_categories" ("parent_id", "slug", "name", "description", "sort", "created_at", "updated_at")
+VALUES (0, 'stati', 'Статьи', 'Полезные материалы, инструкции и обзоры.', 100, CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER));
+
 
 CREATE TABLE "pages" (
   "id" integer NULL PRIMARY KEY AUTOINCREMENT,
@@ -211,10 +323,10 @@ DELETE FROM "sqlite_sequence";
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('pages',  '58');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('installed_modules',  '36');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('users',  '2');
-INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('menus_items',    '42');
+INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('menus_items',    '43');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('gallery_categories', '12');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('gallery_items',  '105');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('menus',  '7');
-INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('main',   '66');
-INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('activated_modules',  '49');
+INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('main',   '67');
+INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('activated_modules',  '51');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('news',   '14');

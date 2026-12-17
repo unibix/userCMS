@@ -2,13 +2,17 @@
 /*
  * sitemap_xml — модель компонента.
  *
- * Генерирует физические файлы карты в корне сайта (ROOT_DIR):
- *   - sitemap.xml        — страницы сайта (<urlset>, <loc> + <lastmod>)
- *   - sitemap_feeds.xml  — фиды/карты компонентов (<sitemapindex>), создаётся только если фиды есть
+ * Генерирует физические файлы в корне сайта (ROOT_DIR):
+ *   - sitemap.xml        — страницы сайта (main)
+ *   - sitemap_news.xml   — новости и категории (Google News-разметка для свежих новостей)
+ *   - sitemap_blog.xml   — статьи, категории, теги, авторы и серии блога
+ *   - rss_news.xml       — RSS новостей
+ *   - rss_blog.xml       — RSS блога
+ *   - sitemap_feeds.xml  — индекс XML-карт (sitemapindex)
  * и проверяет/добавляет ссылки Sitemap: в robots.txt.
  *
  * Генерация выполняется только из админки компонента (back_end) и через MCP-инструмент
- * sitemap_generate. Публичный запрос /sitemap2.xml больше не генерирует карту и отдаёт 404.
+ * sitemap_generate.
  */
 
 class model_component_core_sitemap_xml {
@@ -16,6 +20,7 @@ class model_component_core_sitemap_xml {
 	public $dbh;
 	public $root_dir;
 	public $site_url;
+	public $config_site_name = '';
 
 	/**
 	 * @param PDO|object $dbh
@@ -33,6 +38,15 @@ class model_component_core_sitemap_xml {
 		} else {
 			$this->site_url = '';
 		}
+		// В MCP константа SITE_NAME не определена: читаем название из config.ini,
+		// иначе в news:name и RSS попадает технический host (127.0.0.1).
+		$configFile = rtrim((string)$this->root_dir, '/\\') . '/config.ini';
+		if (is_file($configFile)) {
+			$config = @parse_ini_file($configFile, false);
+			if (is_array($config) && isset($config['site_name'])) {
+				$this->config_site_name = trim((string)$config['site_name']);
+			}
+		}
 	}
 
 	/* ---------- страницы сайта ---------- */
@@ -49,7 +63,8 @@ class model_component_core_sitemap_xml {
 		$sql = "SELECT * FROM main
 				WHERE parent_id = '" . (int)$parent_id . "'
 					AND component != 'sitemap_xml'
-					AND url NOT IN ('sitemap.xml', 'sitemap2.xml', 'sitemap_feeds.xml', 'sitemap-feeds.xml', 'sitemap-feeds')
+					AND url NOT IN ('sitemap.xml', 'sitemap2.xml', 'sitemap_feeds.xml', 'sitemap-feeds.xml', 'sitemap-feeds',
+						'sitemap_news.xml', 'sitemap_blog.xml', 'rss_news.xml', 'rss_blog.xml')
 					AND url NOT LIKE 'sitemap-feeds-%'
 				ORDER BY id ASC";
 
@@ -74,11 +89,199 @@ class model_component_core_sitemap_xml {
 		return $retval;
 	}
 
+	/* ---------- новости и блог ---------- */
+
 	/**
-	 * Фиды/карты компонентов для sitemap_feeds.xml:
-	 * 1) константа SITEMAP_FEEDS (массив URL) — задаётся в mcp.php/config при необходимости;
-	 * 2) точки входа компонентов (main.component != 'pages') — разделы вроде /news/, /gallery/.
-	 * Если фидов нет — sitemap_feeds.xml удаляется, а ссылка в robots.txt не добавляется.
+	 * Точка входа компонента из main (например, /news).
+	 */
+	protected function component_base($component, $fallback){
+		$stmt = $this->dbh->prepare("SELECT url FROM main WHERE component = ? AND url != '' ORDER BY id ASC LIMIT 1");
+		$stmt->execute(array((string)$component));
+		$row = $stmt->fetch(PDO::FETCH_ASSOC);
+		if (!$row || trim((string)$row['url']) === '') {
+			return '/' . trim($fallback, '/');
+		}
+		return '/' . trim((string)$row['url'], '/');
+	}
+
+	protected function table_exists($name){
+		try {
+			$stmt = $this->dbh->prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?");
+			$stmt->execute(array((string)$name));
+			return (bool)$stmt->fetchColumn();
+		} catch (Exception $e) {
+			return false;
+		}
+	}
+
+	/**
+	 * Пути для дерева записей (категории/новости/категории блога).
+	 * Возвращает map: id => относительный путь от корня компонента.
+	 */
+	protected function build_relative_paths(array $rows, $id_key = 'id', $parent_key = 'parent_id', $slug_key = 'url'){
+		$map = array();
+		foreach ($rows as $row) {
+			$map[(int)$row[$id_key]] = (string)$row[$slug_key];
+		}
+		$paths = array();
+		foreach ($rows as $row) {
+			$id = (int)$row[$id_key];
+			$parts = array();
+			$cursor = $id;
+			$guard = 0;
+			while ($cursor > 0 && isset($map[$cursor]) && $guard < 100) {
+				array_unshift($parts, $map[$cursor]);
+				$parent = 0;
+				foreach ($rows as $r) {
+					if ((int)$r[$id_key] === $cursor) {
+						$parent = isset($r[$parent_key]) ? (int)$r[$parent_key] : 0;
+						break;
+					}
+				}
+				$cursor = $parent;
+				$guard++;
+			}
+			$paths[$id] = implode('/', array_filter($parts, function($p){ return $p !== ''; }));
+		}
+		return $paths;
+	}
+
+	public function get_news_entries(){
+		if (!$this->table_exists('news')) return array();
+		$rows = $this->dbh->query("SELECT id, parent_id, url, header, title, is_category, date_publish, date_create, date_edit FROM news ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
+		if (empty($rows)) return array();
+		$base = $this->component_base('news', 'news');
+		$rel = $this->build_relative_paths($rows);
+		$now = time();
+		$entries = array();
+		foreach ($rows as $row) {
+			$id = (int)$row['id'];
+			if (empty($row['url']) || !isset($rel[$id]) || $rel[$id] === '') continue;
+			$isArticle = empty($row['is_category']);
+			$published = isset($row['date_publish']) ? (int)$row['date_publish'] : 0;
+			if ($isArticle && ($published <= 0 || $published > $now)) continue;
+			$lastmod = !empty($row['date_edit']) ? (int)$row['date_edit'] : (!empty($row['date_create']) ? (int)$row['date_create'] : $published);
+			$title = trim((string)$row['header']);
+			if ($title === '') $title = trim((string)$row['title']);
+			$entries[] = array(
+				'url' => rtrim($this->site_url, '/') . $base . '/' . $rel[$id],
+				'lastmod' => $lastmod,
+				'title' => $title,
+				'description' => trim((string)$row['title']) !== $title ? trim((string)$row['title']) : '',
+				'published' => $published,
+				'is_article' => $isArticle,
+				'type' => $isArticle ? 'article' : 'category',
+			);
+		}
+		return $entries;
+	}
+
+	public function get_blog_entries(){
+		if (!$this->table_exists('blog_posts')) return array();
+		$base = $this->component_base('blog', 'blog');
+		$now = time();
+		$entries = array();
+		$posts = $this->dbh->query("SELECT id, slug, title, excerpt, category_id, status, published_at, updated_at, created_at FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC, id DESC")->fetchAll(PDO::FETCH_ASSOC);
+		$cats = array();
+		if ($this->table_exists('blog_categories')) {
+			$cats = $this->dbh->query("SELECT id, parent_id, slug, name, updated_at, created_at FROM blog_categories ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
+		}
+		$catRows = array();
+		foreach ($cats as $c) {
+			$catRows[] = array('id' => $c['id'], 'parent_id' => $c['parent_id'], 'url' => $c['slug']);
+		}
+		$catPath = $this->build_relative_paths($catRows);
+		$catParent = array();
+		$postCounts = array();
+		foreach ($cats as $c) {
+			$catParent[(int)$c['id']] = (int)$c['parent_id'];
+			$postCounts[(int)$c['id']] = 0;
+		}
+		// Страница категории включает статьи всех дочерних категорий,
+		// поэтому пустые категории и ветки не попадают в sitemap.
+		foreach ($posts as $post) {
+			$published = (int)$post['published_at'];
+			if ($published <= 0 || $published > $now) continue;
+			$cid = (int)$post['category_id'];
+			$seen = array();
+			while ($cid > 0 && isset($catParent[$cid]) && !isset($seen[$cid])) {
+				$seen[$cid] = true;
+				$postCounts[$cid]++;
+				$cid = $catParent[$cid];
+			}
+		}
+
+		foreach ($cats as $c) {
+			$id = (int)$c['id'];
+			if (!isset($catPath[$id]) || $catPath[$id] === '' || $postCounts[$id] === 0) continue;
+			$entries[] = array(
+				'url' => rtrim($this->site_url, '/') . $base . '/' . $catPath[$id],
+				'lastmod' => !empty($c['updated_at']) ? (int)$c['updated_at'] : (int)$c['created_at'],
+				'title' => (string)$c['name'],
+				'type' => 'category',
+			);
+		}
+
+		foreach ($posts as $post) {
+			$published = (int)$post['published_at'];
+			if ($published <= 0 || $published > $now) continue;
+			$catPart = '';
+			$cid = (int)$post['category_id'];
+			if ($cid > 0 && isset($catPath[$cid]) && $catPath[$cid] !== '') $catPart = '/' . $catPath[$cid];
+			$slug = trim((string)$post['slug']);
+			if ($slug === '') continue;
+			$lastmod = !empty($post['updated_at']) ? (int)$post['updated_at'] : $published;
+			$entries[] = array(
+				'url' => rtrim($this->site_url, '/') . $base . $catPart . '/' . $slug,
+				'lastmod' => $lastmod,
+				'title' => (string)$post['title'],
+				'description' => (string)$post['excerpt'],
+				'published' => $published,
+				'is_article' => true,
+				'type' => 'article',
+			);
+		}
+
+		$taxonomies = array(
+			array('table' => 'blog_tags', 'prefix' => 'tag', 'title' => 'name'),
+			array('table' => 'blog_authors', 'prefix' => 'author', 'title' => 'name'),
+			array('table' => 'blog_series', 'prefix' => 'series', 'title' => 'title'),
+		);
+		foreach ($taxonomies as $tax) {
+			if (!$this->table_exists($tax['table'])) continue;
+			$hasUpdated = ($tax['table'] !== 'blog_tags');
+			$cols = $hasUpdated ? 'updated_at, created_at' : 'created_at';
+			$rows = $this->dbh->query("SELECT id, slug, {$tax['title']} AS title, {$cols} FROM {$tax['table']} ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
+			$countSql = array(
+				'tag' => "SELECT COUNT(DISTINCT p.id) FROM blog_post_tags pt INNER JOIN blog_posts p ON p.id = pt.post_id WHERE pt.tag_id = ? AND p.status = 'published' AND p.published_at <= ?",
+				'author' => "SELECT COUNT(*) FROM blog_posts p WHERE p.author_id = ? AND p.status = 'published' AND p.published_at <= ?",
+				'series' => "SELECT COUNT(*) FROM blog_posts p WHERE p.series_id = ? AND p.status = 'published' AND p.published_at <= ?",
+			);
+			$countStmt = $this->dbh->prepare($countSql[$tax['prefix']]);
+			foreach ($rows as $row) {
+				if (trim((string)$row['slug']) === '') continue;
+				// В карту не попадают пустые страницы тегов/авторов/серий.
+				$countStmt->execute(array((int)$row['id'], $now));
+				if ((int)$countStmt->fetchColumn() === 0) continue;
+				$entries[] = array(
+					'url' => rtrim($this->site_url, '/') . $base . '/' . $tax['prefix'] . '/' . $row['slug'],
+					'lastmod' => !empty($row['updated_at']) ? (int)$row['updated_at'] : (int)$row['created_at'],
+					'title' => (string)$row['title'],
+					'type' => $tax['prefix'],
+				);
+			}
+		}
+
+		return $entries;
+	}
+
+	/* ---------- фиды и предпросмотр ---------- */
+
+	/**
+	 * Карты компонентов для sitemap_feeds.xml:
+	 * 1) SITEMAP_FEEDS (массив URL) — задаётся в конфиге при необходимости;
+	 * 2) sitemap_news.xml / sitemap_blog.xml, если для них есть записи.
+	 * Если карт нет — sitemap_feeds.xml удаляется, ссылка в robots.txt не добавляется.
 	 */
 	public function get_feeds(){
 		$feeds = array();
@@ -86,36 +289,19 @@ class model_component_core_sitemap_xml {
 
 		if (defined('SITEMAP_FEEDS') && is_array(SITEMAP_FEEDS)) {
 			foreach (SITEMAP_FEEDS as $f) {
-				$u = (string) $f;
+				$u = is_array($f) ? (string)$f['url'] : (string)$f;
 				if ($u !== '' && !in_array($u, $feeds, true)) $feeds[] = $u;
 			}
 		}
 
-		$rows = $this->dbh->query("SELECT url, date_edit, date_add FROM main
-			WHERE component != 'pages'
-				AND component != 'sitemap_xml'
-				AND url != ''
-				AND url != '/'
-				AND url NOT IN ('sitemap.xml', 'sitemap2.xml', 'sitemap_feeds.xml', 'sitemap-feeds.xml', 'sitemap-feeds')
-				AND url NOT LIKE 'sitemap-feeds-%'
-			ORDER BY id ASC");
-		foreach ($rows as $row) {
-			$u = $base . '/' . $row['url'];
-			$exists = false;
-			foreach ($feeds as $f) {
-				$fu = is_array($f) ? (string)$f['url'] : (string)$f;
-				if ($fu === $u) { $exists = true; break; }
-			}
-			if (!$exists) {
-				$feeds[] = array('url' => $u, 'lastmod' => (!empty($row['date_edit']) ? $row['date_edit'] : $row['date_add']));
-			}
-		}
+		$news = $this->get_news_entries();
+		if (!empty($news)) $feeds[] = $base . '/sitemap_news.xml';
+		$blog = $this->get_blog_entries();
+		if (!empty($blog)) $feeds[] = $base . '/sitemap_blog.xml';
 
-		// нормализуем: строки превращаем в массив url+lastmod
 		$out = array();
-		foreach ($feeds as $f) {
-			if (is_string($f)) $out[] = array('url' => $f, 'lastmod' => 0);
-			elseif (is_array($f)) $out[] = $f;
+		foreach (array_values(array_unique($feeds)) as $u) {
+			$out[] = array('url' => $u, 'lastmod' => 0);
 		}
 		return $out;
 	}
@@ -126,31 +312,41 @@ class model_component_core_sitemap_xml {
 		return date('c', $ts);
 	}
 
-	/* ---------- предпросмотр и генерация ---------- */
-
 	/**
 	 * Предпросмотр XML без записи файлов (используется MCP sitemap_get).
 	 */
 	public function preview(){
 		$pages = $this->get_pages();
+		$news = $this->get_news_entries();
+		$blog = $this->get_blog_entries();
 		$feeds = $this->get_feeds();
 		return array(
 			'pages' => $pages,
+			'news' => $news,
+			'blog' => $blog,
 			'feeds' => $feeds,
 			'sitemap_xml' => $this->build_sitemap_xml($pages),
+			'news_xml' => !empty($news) ? $this->build_sitemap_xml($news, true) : '',
+			'blog_xml' => !empty($blog) ? $this->build_sitemap_xml($blog) : '',
+			'rss_news' => !empty($news) ? $this->build_rss_xml('Новости', 'Последние новости сайта', $this->site_url . '/news/', $this->rss_items($news)) : '',
+			'rss_blog' => !empty($blog) ? $this->build_rss_xml('Блог', 'Статьи и материалы блога', $this->site_url . '/blog/', $this->rss_items($blog)) : '',
 			'feeds_xml' => !empty($feeds) ? $this->build_feeds_xml($feeds) : '',
 		);
 	}
 
 	/**
-	 * Пишет sitemap.xml и (если есть фиды) sitemap_feeds.xml в корень сайта,
-	 * затем проверяет/вписывает ссылки Sitemap: в robots.txt.
+	 * Пишет sitemap.xml, sitemap_news.xml, sitemap_blog.xml, RSS-ленты и индекс карт
+	 * в корень сайта, затем проверяет/вписывает ссылки Sitemap: в robots.txt.
 	 * Возвращает отчёт для админки/журнала/MCP.
 	 */
 	public function generate(){
 		$result = array(
 			'sitemap' => array('file' => 'sitemap.xml', 'written' => false, 'count' => 0, 'error' => ''),
 			'feeds'   => array('file' => 'sitemap_feeds.xml', 'written' => false, 'removed' => false, 'count' => 0, 'error' => ''),
+			'news' => array('file' => 'sitemap_news.xml', 'written' => false, 'removed' => false, 'count' => 0, 'error' => ''),
+			'blog' => array('file' => 'sitemap_blog.xml', 'written' => false, 'removed' => false, 'count' => 0, 'error' => ''),
+			'rss_news' => array('file' => 'rss_news.xml', 'written' => false, 'removed' => false, 'count' => 0, 'error' => ''),
+			'rss_blog' => array('file' => 'rss_blog.xml', 'written' => false, 'removed' => false, 'count' => 0, 'error' => ''),
 			'robots'  => array('updated' => false, 'error' => ''),
 			'site_url' => $this->site_url,
 			'root_dir' => $this->root_dir,
@@ -161,6 +357,34 @@ class model_component_core_sitemap_xml {
 		$result['sitemap']['count'] = count($pages);
 		$result['sitemap']['written'] = $this->write_file('sitemap.xml', $xml);
 		if (!$result['sitemap']['written']) $result['sitemap']['error'] = 'Нет прав на запись в корень сайта';
+
+		$news = $this->get_news_entries();
+		$blog = $this->get_blog_entries();
+		$generated = array();
+		if (!empty($news)) {
+			$result['news']['count'] = count($news);
+			$result['news']['written'] = $this->write_file('sitemap_news.xml', $this->build_sitemap_xml($news, true));
+			if (!$result['news']['written']) $result['news']['error'] = 'Нет прав на запись в корень сайта';
+			$result['rss_news']['count'] = count($news);
+			$result['rss_news']['written'] = $this->write_file('rss_news.xml', $this->build_rss_xml('Новости', 'Последние новости сайта', $this->site_url . '/news/', $this->rss_items($news)));
+			if (!$result['rss_news']['written']) $result['rss_news']['error'] = 'Нет прав на запись в корень сайта';
+			$generated[] = 'sitemap_news.xml';
+		} else {
+			$this->remove_stale('sitemap_news.xml', $result['news']);
+			$this->remove_stale('rss_news.xml', $result['rss_news']);
+		}
+		if (!empty($blog)) {
+			$result['blog']['count'] = count($blog);
+			$result['blog']['written'] = $this->write_file('sitemap_blog.xml', $this->build_sitemap_xml($blog));
+			if (!$result['blog']['written']) $result['blog']['error'] = 'Нет прав на запись в корень сайта';
+			$result['rss_blog']['count'] = count($blog);
+			$result['rss_blog']['written'] = $this->write_file('rss_blog.xml', $this->build_rss_xml('Блог', 'Статьи и материалы блога', $this->site_url . '/blog/', $this->rss_items($blog)));
+			if (!$result['rss_blog']['written']) $result['rss_blog']['error'] = 'Нет прав на запись в корень сайта';
+			$generated[] = 'sitemap_blog.xml';
+		} else {
+			$this->remove_stale('sitemap_blog.xml', $result['blog']);
+			$this->remove_stale('rss_blog.xml', $result['rss_blog']);
+		}
 
 		$feeds = $this->get_feeds();
 		$feeds_written = false;
@@ -173,43 +397,62 @@ class model_component_core_sitemap_xml {
 			$feeds_written = $result['feeds']['written'];
 			if (!$result['feeds']['written']) $result['feeds']['error'] = 'Нет прав на запись в корень сайта';
 		} else {
-			// Фидов нет — убираем устаревший файл, чтобы он не оставался доступным.
-			$stale = $this->root_dir . '/sitemap_feeds.xml';
-			if (file_exists($stale)) {
-				if (@unlink($stale)) {
-					$result['feeds']['removed'] = true;
-				} else {
-					$result['feeds']['error'] = 'Не удалось удалить устаревший sitemap_feeds.xml';
-				}
-			}
+			$this->remove_stale('sitemap_feeds.xml', $result['feeds']);
 		}
 
-		$result['robots'] = $this->ensure_robots_sitemap($feeds, $feeds_written);
+		$extra = array();
+		if (!empty($news)) $extra[] = 'sitemap_news.xml';
+		if (!empty($blog)) $extra[] = 'sitemap_blog.xml';
+		$result['robots'] = $this->ensure_robots_sitemap($feeds, $feeds_written, $extra);
 
 		return $result;
 	}
 
-	protected function build_sitemap_xml(array $pages){
+	protected function remove_stale($name, array &$info){
+		$path = $this->root_dir . '/' . $name;
+		if (file_exists($path)) {
+			if (@unlink($path)) {
+				$info['removed'] = true;
+			} else {
+				$info['error'] = 'Не удалось удалить устаревший ' . $name;
+			}
+		}
+	}
+
+	protected function build_sitemap_xml(array $pages, $news = false){
 		$dom = new DOMDocument('1.0', 'UTF-8');
 		$dom->formatOutput = true;
 		$urlset = $dom->createElement('urlset');
 		$urlset->setAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
-		$urlset->setAttribute('xmlns:xsi', 'http://www.w3.org/2001/XMLSchema-instance');
-		$urlset->setAttribute('xsi:schemaLocation', 'http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd');
+		if ($news) {
+			$urlset->setAttribute('xmlns:news', 'http://www.google.com/schemas/sitemap-news/0.9');
+		}
 		$dom->appendChild($urlset);
 
 		$seen = array();
+		$now = time();
 		foreach ($pages as $p) {
 			$loc = (string)$p['url'];
-			if (isset($seen[$loc])) continue;
+			if ($loc === '' || isset($seen[$loc])) continue;
 			$seen[$loc] = true;
 			$url = $dom->createElement('url');
-			$locEl = $dom->createElement('loc', $loc);
-			$url->appendChild($locEl);
+			$url->appendChild($dom->createElement('loc', $loc));
 			$lm = $this->lastmod_w3c(isset($p['lastmod']) ? $p['lastmod'] : 0);
-			if ($lm !== '') {
-				$lmEl = $dom->createElement('lastmod', $lm);
-				$url->appendChild($lmEl);
+			if ($lm !== '') $url->appendChild($dom->createElement('lastmod', $lm));
+
+			if ($news && !empty($p['is_article'])) {
+				$pub = isset($p['published']) ? (int)$p['published'] : 0;
+				// Google News учитывает только свежие статьи (не старше 2 суток).
+				if ($pub >= ($now - 172800)) {
+					$n = $dom->createElement('news:news');
+					$np = $dom->createElement('news:publication');
+					$np->appendChild($dom->createElement('news:name', $this->site_name()));
+					$np->appendChild($dom->createElement('news:language', $this->site_language()));
+					$n->appendChild($np);
+					$n->appendChild($dom->createElement('news:publication_date', $this->lastmod_w3c($pub)));
+					$n->appendChild($dom->createElement('news:title', (string)$p['title']));
+					$url->appendChild($n);
+				}
 			}
 			$urlset->appendChild($url);
 		}
@@ -239,6 +482,63 @@ class model_component_core_sitemap_xml {
 		return $dom->saveXML();
 	}
 
+	protected function site_name(){
+		if (defined('SITE_NAME') && SITE_NAME !== '') return (string)SITE_NAME;
+		if (defined('SITE_TITLE') && SITE_TITLE !== '') return (string)SITE_TITLE;
+		if ($this->config_site_name !== '') return $this->config_site_name;
+		$host = parse_url($this->site_url, PHP_URL_HOST);
+		return $host ? (string)$host : 'News';
+	}
+
+	protected function site_language(){
+		if (defined('SITE_LANG') && SITE_LANG !== '') return (string)SITE_LANG;
+		return 'ru';
+	}
+
+	protected function rss_items(array $entries){
+		$items = array();
+		foreach ($entries as $e) {
+			if (empty($e['is_article'])) continue;
+			$items[] = $e;
+		}
+		usort($items, function($a, $b){
+			$pa = isset($a['published']) ? (int)$a['published'] : 0;
+			$pb = isset($b['published']) ? (int)$b['published'] : 0;
+			if ($pa === $pb) return 0;
+			return ($pa > $pb) ? -1 : 1;
+		});
+		return array_slice($items, 0, 50);
+	}
+
+	protected function build_rss_xml($title, $description, $link, array $items){
+		$dom = new DOMDocument('1.0', 'UTF-8');
+		$dom->formatOutput = true;
+		$rss = $dom->createElement('rss');
+		$rss->setAttribute('version', '2.0');
+		$channel = $dom->createElement('channel');
+		$channel->appendChild($dom->createElement('title', $title . ' — ' . $this->site_name()));
+		$channel->appendChild($dom->createElement('link', $link));
+		$channel->appendChild($dom->createElement('description', $description));
+		$channel->appendChild($dom->createElement('language', $this->site_language()));
+		$channel->appendChild($dom->createElement('lastBuildDate', date('r')));
+		foreach ($items as $it) {
+			$item = $dom->createElement('item');
+			$item->appendChild($dom->createElement('title', (string)$it['title']));
+			$item->appendChild($dom->createElement('link', (string)$it['url']));
+			$guid = $dom->createElement('guid', (string)$it['url']);
+			$guid->setAttribute('isPermaLink', 'true');
+			$item->appendChild($guid);
+			$pub = isset($it['published']) ? (int)$it['published'] : 0;
+			if ($pub > 0) $item->appendChild($dom->createElement('pubDate', date('r', $pub)));
+			$desc = isset($it['description']) ? trim(strip_tags((string)$it['description'])) : '';
+			if ($desc !== '') $item->appendChild($dom->createElement('description', $desc));
+			$channel->appendChild($item);
+		}
+		$rss->appendChild($channel);
+		$dom->appendChild($rss);
+		return $dom->saveXML();
+	}
+
 	protected function write_file($name, $content){
 		$path = $this->root_dir . '/' . $name;
 		$dir = dirname($path);
@@ -252,12 +552,12 @@ class model_component_core_sitemap_xml {
 	/**
 	 * Проверяет robots.txt в корне сайта:
 	 * - оставляет все строки, кроме начинающихся с "Sitemap:" (и закомментированных "#Sitemap:");
-	 * - дописывает актуальные Sitemap: <site_url>/sitemap.xml и, если sitemap_feeds.xml записан,
-	 *   Sitemap: <site_url>/sitemap_feeds.xml.
+	 * - дописывает актуальные Sitemap: для sitemap.xml, sitemap_feeds.xml
+	 *   и отдельных карт новостей/блога.
 	 * Если файла нет — создаёт его с шапкой User-agent: * и ссылками.
 	 * Возвращает ['updated' => bool, 'error' => string].
 	 */
-	protected function ensure_robots_sitemap(array $feeds, $feeds_written = null){
+	protected function ensure_robots_sitemap(array $feeds, $feeds_written = null, array $extra_sitemaps = array()){
 		$robots_path = $this->root_dir . '/robots.txt';
 		$out = array('updated' => false, 'error' => '');
 
@@ -280,12 +580,15 @@ class model_component_core_sitemap_xml {
 		}
 
 		$add_feeds = ($feeds_written === null) ? !empty($feeds) : (bool)$feeds_written;
-		$sitemap_url = rtrim($this->site_url, '/') . '/sitemap.xml';
-		$add = array('Sitemap: ' . $sitemap_url);
-		if ($add_feeds) {
-			$feeds_url = rtrim($this->site_url, '/') . '/sitemap_feeds.xml';
-			$add[] = 'Sitemap: ' . $feeds_url;
+		$base = rtrim($this->site_url, '/');
+		$names = array('sitemap.xml');
+		if ($add_feeds) $names[] = 'sitemap_feeds.xml';
+		foreach ($extra_sitemaps as $name) {
+			$name = ltrim((string)$name, '/');
+			if ($name !== '' && !in_array($name, $names, true)) $names[] = $name;
 		}
+		$add = array();
+		foreach ($names as $name) $add[] = 'Sitemap: ' . $base . '/' . $name;
 
 		if (empty($kept) && $current === '') {
 			array_unshift($add, 'User-agent: *', '');
@@ -300,7 +603,6 @@ class model_component_core_sitemap_xml {
 		}
 
 		// Не полагаемся на is_writable(): на Windows он может вернуть false для доступного файла.
-		// Пробуем записать и сообщаем об ошибке, только если запись действительно не удалась.
 		$out['updated'] = (@file_put_contents($robots_path, $final, LOCK_EX) !== false);
 		if (!$out['updated']) {
 			$out['error'] = (file_exists($robots_path) && !is_writable($robots_path))
@@ -311,11 +613,11 @@ class model_component_core_sitemap_xml {
 	}
 
 	/**
-	 * Состояние файлов для админки: sitemap.xml и sitemap_feeds.xml в корне сайта.
+	 * Состояние файлов карты и RSS в корне сайта для админки/MCP.
 	 */
 	public function get_files_status(){
 		$status = array();
-		foreach (array('sitemap.xml', 'sitemap_feeds.xml') as $name) {
+		foreach (array('sitemap.xml', 'sitemap_feeds.xml', 'sitemap_news.xml', 'sitemap_blog.xml', 'rss_news.xml', 'rss_blog.xml') as $name) {
 			$path = $this->root_dir . '/' . $name;
 			$exists = is_file($path);
 			$status[$name] = array(

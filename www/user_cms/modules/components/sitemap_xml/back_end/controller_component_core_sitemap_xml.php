@@ -1,7 +1,8 @@
 <?php
 /**
- * Управление картой сайта: создание и обновление sitemap.xml и sitemap_feeds.xml
- * только из админки (и через MCP sitemap_generate). Публичный /sitemap2.xml отключён.
+ * Управление картой сайта: создание и обновление sitemap.xml, sitemap_news.xml,
+ * sitemap_blog.xml, sitemap_feeds.xml и RSS-лент только из админки (и через MCP sitemap_generate).
+ * Публичный /sitemap2.xml отключён.
  */
 class controller_component_core_sitemap_xml extends component {
 
@@ -18,7 +19,7 @@ class controller_component_core_sitemap_xml extends component {
 
 		$this->page['title'] = 'Карта сайта .xml';
 		$this->page['keywords'] = 'sitemap';
-		$this->page['description'] = 'Создание и обновление sitemap.xml и sitemap_feeds.xml';
+		$this->page['description'] = 'Создание и обновление sitemap.xml, карт новостей и блога, RSS-лент и sitemap_feeds.xml';
 		$this->page['html'] = $this->load_view();
 		return $this->page;
 	}
@@ -44,6 +45,23 @@ class controller_component_core_sitemap_xml extends component {
 			$messages[] = 'sitemap.xml создан/обновлён (' . (int)$result['sitemap']['count'] . ' URL).';
 		} else {
 			$errors[] = 'sitemap.xml: ' . ($result['sitemap']['error'] ?: 'не записан');
+		}
+
+		$labels = array(
+			'news' => 'sitemap_news.xml',
+			'blog' => 'sitemap_blog.xml',
+			'rss_news' => 'rss_news.xml',
+			'rss_blog' => 'rss_blog.xml',
+		);
+		foreach ($labels as $key => $label) {
+			$info = $result[$key];
+			if (!empty($info['written'])) {
+				$messages[] = $label . ' создан/обновлён (' . (int)$info['count'] . ' записей).';
+			} elseif (!empty($info['removed'])) {
+				$messages[] = $label . ' удалён — записей для него нет.';
+			} elseif ($info['error'] !== '') {
+				$errors[] = $label . ': ' . $info['error'];
+			}
 		}
 
 		if ($result['feeds']['written']) {

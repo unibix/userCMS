@@ -71,8 +71,6 @@ class controller_component_core_news extends component
             $item = array_merge($item, $_POST['item']);
             if ($item['header'] != '') {
                 if ($item['url'] == '') $item['url'] = $this->str2url($item['header']);
-                if ($item['title'] == '') $item['title'] = $item['header'];
-                if ($item['keywords'] == '') $item['keywords'] = $item['header'];
             } else {
                 $errors[] = 'Напишите заголовок';
             }
@@ -83,7 +81,6 @@ class controller_component_core_news extends component
                 if ($item['overview'] == '' && $item['text'] != '') $item['overview'] = mb_substr(strip_tags($item['text']), 0, 250).'...';
             }
             if (mb_strlen($item['overview']) > 250) $item['overview'] = mb_substr($item['overview'], 0, 247).'...';
-            if ($item['description'] == '') $item['description'] = $item['overview'];
             $item['date_edit'] = time();
             if ($item['date_publish'] == '') {
                 $item['date_publish'] = time();
@@ -218,7 +215,7 @@ class controller_component_core_news extends component
             return $this->show_editor($new_article);
             case 'order': // переключение сортировки в таблице
             if (!isset($this->url['params']['order_by'])) {
-                return $this->$this->action_404(); //не хватет параметра order_by
+                return $this->action_404(); //не хватет параметра order_by
             } elseif ($this->url['params']['order_by'] == $_SESSION['news_backend_order_by']) {
                 $this->is_asc = $_SESSION['news_backend_is_asc'] = !$_SESSION['news_backend_is_asc'];
             } else {

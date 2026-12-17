@@ -31,6 +31,10 @@
     <aside class="site-aside" aria-label="Боковое меню">[position=aside]</aside>
 </div>
 
+<?php if (IS_MAIN_PAGE) { ?>
+<div class="container home-news-region">[position=home_news]</div>
+<?php } ?>
+
 <footer class="site-footer">
     <div class="container footer-inner">
         <div class="footer-copy"><?=SITE_NAME?> &copy; <?=date('Y')?></div>

@@ -122,6 +122,12 @@ class DBStatement extends PDOStatement
     public function execute($data=array())
     {
         try {
+            // PDOStatement::execute([]) сбрасывает ранее привязанные параметры
+            // (в SQLite это проявляется как "datatype mismatch" на LIMIT/OFFSET).
+            // Пустой массив трактуем как отсутствие параметров.
+            if (empty($data)) {
+                return parent::execute();
+            }
             return parent::execute($data);
         } 
         catch(PDOException $e) {

@@ -108,6 +108,8 @@ final class UserCmsMcpServer
     private $componentMetaCache = array();
     /** @var bool|null */
     private $priceColumnAvailable = null;
+    /** @var bool|null */
+    private $faqColumnAvailable = null;
 
     public function __construct($root)
     {
@@ -322,6 +324,9 @@ final class UserCmsMcpServer
                         . 'Цены страниц хранятся в pages.price (JSON) и управляются price_get/price_set/prices_list; '
                         . 'значение price — произвольный текст («1500», «от 1000», «1000руб», «1000\\2000», «1000 $»); '
                         . 'на сайте выводятся шорткодом {plugin:price=0} (текущая страница) или {plugin:price=<id>}. '
+                        . 'FAQ страниц хранится в pages.faq (JSON: question/answer) и управляется faq_get/faq_set/faqs_list; '
+                        . 'на сайте выводится шорткодом {plugin:faq=0} (текущая страница, аккордеон), '
+                        . '{plugin:faq=<id>} или с форматом {plugin:faq=0|list}. '
                         . 'Перед восстановлением обязателен confirm=true; сервер сам создаёт safety-бэкап БД.',
                 );
             case 'ping':
@@ -410,6 +415,12 @@ final class UserCmsMcpServer
                 return $this->toolPriceGet($args);
             case 'price_set':
                 return $this->toolPriceSet($args);
+            case 'faqs_list':
+                return $this->toolFaqsList($args);
+            case 'faq_get':
+                return $this->toolFaqGet($args);
+            case 'faq_set':
+                return $this->toolFaqSet($args);
             case 'file_read':
                 return $this->toolFileRead($args);
             case 'file_create':
@@ -454,6 +465,32 @@ final class UserCmsMcpServer
                 return $this->toolSitemapGet($args);
             case 'sitemap_generate':
                 return $this->toolSitemapGenerate($args);
+            case 'news_list':
+                return $this->toolNewsList($args);
+            case 'news_get':
+                return $this->toolNewsGet($args);
+            case 'news_save':
+                return $this->toolNewsSave($args);
+            case 'news_delete':
+                return $this->toolNewsDelete($args);
+            case 'news_import':
+                return $this->toolNewsImport($args);
+            case 'blog_list':
+                return $this->toolBlogList($args);
+            case 'blog_get':
+                return $this->toolBlogGet($args);
+            case 'blog_save':
+                return $this->toolBlogSave($args);
+            case 'blog_delete':
+                return $this->toolBlogDelete($args);
+            case 'blog_import':
+                return $this->toolBlogImport($args);
+            case 'blog_taxonomy_list':
+                return $this->toolBlogTaxonomyList($args);
+            case 'blog_taxonomy_save':
+                return $this->toolBlogTaxonomySave($args);
+            case 'blog_taxonomy_delete':
+                return $this->toolBlogTaxonomyDelete($args);
             default:
                 throw new UserCmsMcpException('Инструмент не найден: ' . $name, -32602);
         }
@@ -461,6 +498,9 @@ final class UserCmsMcpServer
 
     private function isMutatingTool($name, array $args = array())
     {
+        if (($name === 'news_import' || $name === 'blog_import') && !empty($args['dry_run'])) {
+            return false;
+        }
         if ($name === 'sql_query') {
             $mode = isset($args['mode']) && is_string($args['mode']) ? strtolower(trim($args['mode'])) : 'read';
             return $mode === 'write';
@@ -470,6 +510,7 @@ final class UserCmsMcpServer
             'pages_update',
             'pages_delete',
             'price_set',
+            'faq_set',
             'text_files_update',
             'file_create',
             'file_update',
@@ -483,6 +524,14 @@ final class UserCmsMcpServer
             'menu_item_update',
             'menu_item_delete',
             'sitemap_generate',
+            'news_save',
+            'news_delete',
+            'news_import',
+            'blog_save',
+            'blog_delete',
+            'blog_import',
+            'blog_taxonomy_save',
+            'blog_taxonomy_delete',
         ), true);
     }
 
@@ -622,7 +671,7 @@ final class UserCmsMcpServer
 
     private function getToolDefinitions()
     {
-        return array(
+        $tools = array(
             $this->toolDef(
                 'site_info',
                 'Информация о сайте',
@@ -936,12 +985,14 @@ final class UserCmsMcpServer
                 'pages_get',
                 'Получить страницу',
                 'Вернуть одну страницу по id или path (например /about/team) со всеми полями main и текстом pages. '
-                    . 'Поле price содержит прайс страницы из pages.price (columns, rows, raw, issues).',
+                    . 'Поле price содержит прайс страницы из pages.price (columns, rows, raw, issues). '
+                    . 'Поле faq содержит FAQ страницы из pages.faq (rows с question/answer, raw, issues).',
                 $this->objectSchema(array(
                     'id' => array('type' => 'integer', 'description' => 'ID строки main.'),
                     'path' => $this->strSchema('Полный путь (например /about/team) или полный URL сайта.'),
                     'include_content' => array('type' => 'boolean', 'description' => 'Вернуть текст страницы (по умолчанию true).', 'default' => true),
                     'include_price' => array('type' => 'boolean', 'description' => 'Вернуть поле price (по умолчанию true).', 'default' => true),
+                    'include_faq' => array('type' => 'boolean', 'description' => 'Вернуть поле faq (по умолчанию true).', 'default' => true),
                 ), array()),
                 array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
             ),
@@ -963,6 +1014,11 @@ final class UserCmsMcpServer
                     'keywords' => $this->strSchema('SEO keywords (по умолчанию name).'),
                     'description' => $this->strSchema('SEO description (по умолчанию name).'),
                     'text' => $this->strSchema('HTML-текст страницы.'),
+                    'faq' => array(
+                        'type' => 'array',
+                        'description' => 'FAQ страницы: [{"question":"...","answer":"..."}]. Пустые строки отбрасываются, у заполненной строки обязательны оба поля.',
+                        'items' => array('type' => 'object'),
+                    ),
                     'view' => $this->strSchema('Шаблон pages-front_end/views/<view>.tpl (по умолчанию index).'),
                     'theme_view' => $this->strSchema('Шаблон темы (по умолчанию index).'),
                 ), array('name')),
@@ -988,6 +1044,11 @@ final class UserCmsMcpServer
                     'keywords' => $this->strSchema('Новые SEO keywords.'),
                     'description' => $this->strSchema('Новое SEO description.'),
                     'text' => $this->strSchema('Новый HTML-текст.'),
+                    'faq' => array(
+                        'type' => 'array',
+                        'description' => 'Новый FAQ страницы: [{"question":"...","answer":"..."}]. Пустой массив очищает FAQ.',
+                        'items' => array('type' => 'object'),
+                    ),
                     'view' => $this->strSchema('Новый шаблон pages.'),
                     'theme_view' => $this->strSchema('Новый шаблон темы.'),
                 ), array()),
@@ -1045,6 +1106,51 @@ final class UserCmsMcpServer
                 array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
             ),
             $this->toolDef(
+                'faqs_list',
+                'Все FAQ на сайте',
+                'Возвращает FAQ всех страниц из pages.faq: id/name/path/url страницы, rows '
+                    . '(question, answer), raw JSON, issues и количество строк. '
+                    . 'По умолчанию только страницы с непустым FAQ; include_empty=true добавляет и остальные страницы. '
+                    . 'search ищет по name, path и url.',
+                $this->objectSchema(array(
+                    'include_empty' => array('type' => 'boolean', 'description' => 'Включить страницы без FAQ.', 'default' => false),
+                    'search' => $this->strSchema('Поиск по названию, пути и URL страницы.'),
+                    'limit' => array('type' => 'integer', 'description' => 'Максимум страниц (по умолчанию 200, максимум 1000).', 'default' => MCP_DEFAULT_PAGE_LIMIT),
+                    'offset' => array('type' => 'integer', 'description' => 'Смещение.', 'default' => 0),
+                ), array()),
+                array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'faq_get',
+                'Получить FAQ страницы',
+                'Возвращает pages.faq страницы (id или path): rows (question, answer), raw JSON, issues, '
+                    . 'а также готовые шорткоды для вывода аккордеона и списка.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID строки main.'),
+                    'path' => $this->strSchema('Полный путь (например /about/team) или URL сайта.'),
+                ), array()),
+                array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'faq_set',
+                'Изменить FAQ страницы',
+                'Записывает pages.faq страницы (id или path). Передайте либо rows — массив объектов '
+                    . '{question, answer} (пустой массив очищает FAQ), либо raw — JSON-строку того же формата. '
+                    . 'Пустые строки и строки из одних пробелов отбрасываются. '
+                    . 'В каждой заполненной строке обязательны вопрос и ответ. Обновляет date_edit страницы.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID строки main.'),
+                    'path' => $this->strSchema('Полный путь (например /about/team) или URL сайта.'),
+                    'rows' => array(
+                        'type' => 'array',
+                        'description' => 'Строки FAQ: [{"question":"...", "answer":"..."}]. Пустой массив очищает FAQ.',
+                        'items' => array('type' => 'object'),
+                    ),
+                    'raw' => $this->strSchema('Готовая JSON-строка FAQ: [{"question":"...","answer":"..."}]. Взаимоисключима с rows.'),
+                ), array()),
+                array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
                 'component_info',
                 'Информация о компоненте',
                 'Как компонент устроен: файлы модуля, component.ini, инструкция mcp.md/README.md (если есть), '
@@ -1089,8 +1195,8 @@ final class UserCmsMcpServer
             ),
             $this->toolDef(
                 'sitemap_get',
-                'Получить sitemap.xml и sitemap_feeds.xml',
-                'Показывает физические файлы sitemap.xml и sitemap_feeds.xml в корне сайта (если есть) и предпросмотр XML, '
+                'Получить карты сайта, новостей, блога, RSS и sitemap_feeds.xml',
+                'Показывает физические файлы sitemap.xml, sitemap_news.xml, sitemap_blog.xml, rss_news.xml, rss_blog.xml и sitemap_feeds.xml в корне сайта (если есть) и предпросмотр XML, '
                     . 'который будет записан при генерации. Предпросмотр строится по main и не меняет файлы. '
                     . 'Генерация выполняется только из админки (sitemap_xml) или инструментом sitemap_generate; '
                     . 'публичный /sitemap2.xml отключён и отдаёт 404. '
@@ -1103,13 +1209,220 @@ final class UserCmsMcpServer
             ),
             $this->toolDef(
                 'sitemap_generate',
-                'Создать/обновить sitemap.xml и sitemap_feeds.xml',
-                'Пересобирает в корне сайта sitemap.xml (страницы из main) и sitemap_feeds.xml (карта фидов/компонентов), '
-                    . 'затем проверяет и обновляет строки Sitemap: в robots.txt. Это та же операция, что кнопка в админке '
-                    . 'компонента sitemap_xml. Если фидов нет, устаревший sitemap_feeds.xml удаляется. '
-                    . 'Возвращает ok, отчёт (sitemap, feeds, robots), состояние файлов и ошибки.',
+                'Создать/обновить карты сайта, новостей, блога, RSS и sitemap_feeds.xml',
+                'Пересобирает в корне сайта sitemap.xml (страницы из main), sitemap_news.xml, sitemap_blog.xml, rss_news.xml, rss_blog.xml '
+                    . 'и sitemap_feeds.xml (индекс XML-карт), затем проверяет и обновляет строки Sitemap: в robots.txt. '
+                    . 'Это та же операция, что кнопка в админке компонента sitemap_xml. '
+                    . 'Если записей нет, соответствующие устаревшие файлы удаляются. '
+                    . 'Возвращает ok, отчёт (sitemap, news, blog, rss_news, rss_blog, feeds, robots), состояние файлов и ошибки.',
                 $this->objectSchema(array(), array()),
                 array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+        );
+        return array_merge($tools, $this->contentToolDefinitions());
+    }
+
+    /**
+     * Инструменты управления новостями и блогом (контент, таксономии, импорт).
+     */
+    private function contentToolDefinitions()
+    {
+        return array(
+            $this->toolDef(
+                'news_list',
+                'Список новостей',
+                'Постраничный список записей news. Доступны фильтры по категории, признаку is_category, статусу публикации и поисковой строке.',
+                $this->objectSchema(array(
+                    'parent_id' => array('type' => 'integer', 'description' => 'ID родительской категории (0 — корень).'),
+                    'is_category' => array('type' => 'boolean', 'description' => 'true — только категории, false — только новости.'),
+                    'published' => $this->strSchema('Фильтр по дате: all, published или scheduled.', array('enum' => array('all', 'published', 'scheduled')), 'all'),
+                    'query' => $this->strSchema('Поиск по заголовку, анонсу, тексту и URL.'),
+                    'order' => $this->strSchema('Сортировка: date_publish (по умолчанию), date_edit, date_create, id, header.'),
+                    'limit' => array('type' => 'integer', 'description' => 'Размер страницы (1–500, по умолчанию 50).', 'default' => 50),
+                    'offset' => array('type' => 'integer', 'description' => 'Смещение (по умолчанию 0).', 'default' => 0),
+                ), array()),
+                array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'news_get',
+                'Получить новость',
+                'Возвращает запись news по id со всеми SEO-полями и вычисленным URL.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID новости или категории.'),
+                ), array('id')),
+                array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'news_save',
+                'Создать или обновить новость',
+                'Создаёт запись news (id не указан) или обновляет существующую. URL (slug) генерируется из header, если не передан; конфликты разрешаются суффиксом. Для категории передайте is_category=true.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID существующей записи (0 — новая).'),
+                    'header' => $this->strSchema('Заголовок новости (обязателен для новой записи; используется как H1).'),
+                    'url' => $this->strSchema('URL-сегмент (slug). Адрес строится по дереву категорий.'),
+                    'overview' => $this->strSchema('Короткий анонс.'),
+                    'text' => $this->strSchema('HTML-текст новости.'),
+                    'photo' => $this->strSchema('Имя файла изображения в uploads/modules/news.'),
+                    'title' => $this->strSchema('Meta title. Если пуст — формируется из header и названия сайта.'),
+                    'keywords' => $this->strSchema('Meta keywords. Не дублируйте заголовок.'),
+                    'description' => $this->strSchema('Meta description. Если пуст — формируется из анонса.'),
+                    'date_publish' => $this->strSchema('Дата публикации: timestamp, YYYY-MM-DD или YYYY-MM-DD HH:MM (будущая дата — отложенная публикация).'),
+                    'parent_id' => array('type' => 'integer', 'description' => 'ID родительской категории.'),
+                    'parent' => $this->strSchema('URL или название родительской категории (альтернатива parent_id).'),
+                    'is_category' => array('type' => 'boolean', 'description' => 'true — категория, false — новость.'),
+                ), array()),
+                array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'news_delete',
+                'Удалить новость',
+                'Удаляет запись news по id. Категорию рекомендуется удалять только после переноса/удаления дочерних записей.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID записи news.'),
+                ), array('id')),
+                array('readOnlyHint' => false, 'destructiveHint' => true, 'idempotentHint' => false)
+            ),
+            $this->toolDef(
+                'news_import',
+                'Массовый импорт новостей',
+                'Импортирует массив новостей за один вызов. Родительские категории могут задаваться parent_id или parent (URL/название). Дубликат определяется по parent_id + url + is_category, существующая запись обновляется при upsert=true. Поддерживает dry_run.',
+                $this->objectSchema(array(
+                    'items' => array(
+                        'type' => 'array',
+                        'description' => 'Массив объектов с полями news. Обязателен header/title; остальные поля как в news_save. Для категории is_category=true.',
+                        'items' => array('type' => 'object'),
+                    ),
+                    'upsert' => array('type' => 'boolean', 'description' => 'Обновлять существующие записи (по умолчанию true).', 'default' => true),
+                    'dry_run' => array('type' => 'boolean', 'description' => 'Только проверить и посчитать, ничего не записывая.', 'default' => false),
+                    'limit' => array('type' => 'integer', 'description' => 'Максимум элементов за вызов (по умолчанию 500).', 'default' => 500),
+                ), array('items')),
+                array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'blog_list',
+                'Список статей блога',
+                'Постраничный список статей блога (включая черновики, фиксированные и отложенные). Фильтры: status, category, author, search.',
+                $this->objectSchema(array(
+                    'status' => $this->strSchema('Статус: draft, review, scheduled, published, archived.', array('enum' => array('draft', 'review', 'scheduled', 'published', 'archived'))),
+                    'category_id' => array('type' => 'integer', 'description' => 'ID категории.'),
+                    'author_id' => array('type' => 'integer', 'description' => 'ID автора.'),
+                    'search' => $this->strSchema('Поиск по заголовку, slug и анонсу.'),
+                    'limit' => array('type' => 'integer', 'description' => 'Размер страницы (по умолчанию 50).', 'default' => 50),
+                    'offset' => array('type' => 'integer', 'description' => 'Смещение (по умолчанию 0).', 'default' => 0),
+                ), array()),
+                array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'blog_get',
+                'Получить статью блога',
+                'Возвращает статью по id или slug со всеми SEO-полями, тегами, автором, категорией, серией и URL.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID статьи.'),
+                    'slug' => $this->strSchema('Уникальный slug статьи (альтернатива id).'),
+                ), array()),
+                array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'blog_save',
+                'Создать или обновить статью блога',
+                'Создаёт статью (id не указан) или обновляет существующую с сохранением ревизии. Поддерживает черновики, ревью, отложенную публикацию, SEO-поля, теги, автора/категорию/серию и связанные статьи.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID статьи (0 — новая).'),
+                    'title' => $this->strSchema('Заголовок статьи (обязателен для новой).'),
+                    'slug' => $this->strSchema('Уникальный ЧПУ-slug; генерируется из title, если не передан.'),
+                    'excerpt' => $this->strSchema('Анонс для списка и description.'),
+                    'content' => $this->strSchema('HTML-контент статьи.'),
+                    'cover' => $this->strSchema('Изображение обложки.'),
+                    'status' => $this->strSchema('Статус: draft, review, scheduled, published, archived.', array('enum' => array('draft', 'review', 'scheduled', 'published', 'archived'))),
+                    'published_at' => $this->strSchema('Дата публикации: timestamp, YYYY-MM-DD или YYYY-MM-DD HH:MM. Для scheduled обязательна.'),
+                    'category_id' => array('type' => 'integer', 'description' => 'ID категории.'),
+                    'category' => $this->strSchema('Название или slug категории; создаётся при отсутствии (альтернатива category_id).'),
+                    'author_id' => array('type' => 'integer', 'description' => 'ID автора.'),
+                    'author' => $this->strSchema('Имя или slug автора; создаётся при отсутствии.'),
+                    'series_id' => array('type' => 'integer', 'description' => 'ID серии статей.'),
+                    'series' => $this->strSchema('Название или slug серии.'),
+                    'series_position' => array('type' => 'integer', 'description' => 'Позиция в серии.'),
+                    'tags' => array('type' => 'array', 'description' => 'Имена или slug тегов; отсутствующие создаются.', 'items' => array('type' => 'string')),
+                    'related_ids' => array('type' => 'array', 'description' => 'ID связанных статей.', 'items' => array('type' => 'integer')),
+                    'meta_title' => $this->strSchema('Meta title (не дублируйте title).'),
+                    'meta_description' => $this->strSchema('Meta description.'),
+                    'meta_keywords' => $this->strSchema('Meta keywords.'),
+                    'canonical' => $this->strSchema('Canonical URL (абсолютный или путь).'),
+                    'robots' => $this->strSchema('Директива robots, например index,follow или noindex,follow.'),
+                    'og_title' => $this->strSchema('og:title.'),
+                    'og_description' => $this->strSchema('og:description.'),
+                    'og_image' => $this->strSchema('og:image.'),
+                    'is_featured' => array('type' => 'boolean', 'description' => 'Закрепить статью.'),
+                    'note' => $this->strSchema('Комментарий к ревизии.'),
+                ), array()),
+                array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'blog_delete',
+                'Удалить статью блога',
+                'Удаляет статью, её связи тегов и ревизии.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID статьи.'),
+                ), array('id')),
+                array('readOnlyHint' => false, 'destructiveHint' => true, 'idempotentHint' => false)
+            ),
+            $this->toolDef(
+                'blog_import',
+                'Массовый импорт статей блога',
+                'Импортирует массив статей за один вызов. Поддерживает ссылки category/author/series по названию или slug, теги, SEO-поля и статусы. Дубликат определяется по slug. Предусмотрен dry_run.',
+                $this->objectSchema(array(
+                    'items' => array(
+                        'type' => 'array',
+                        'description' => 'Массив объектов статей. Поля как в blog_save; обязателен title.',
+                        'items' => array('type' => 'object'),
+                    ),
+                    'status' => $this->strSchema('Статус для статей без status: draft, review, scheduled, published.', array('enum' => array('draft', 'review', 'scheduled', 'published')), 'draft'),
+                    'upsert' => array('type' => 'boolean', 'description' => 'Обновлять существующие статьи (по умолчанию true).', 'default' => true),
+                    'dry_run' => array('type' => 'boolean', 'description' => 'Только проверить и посчитать, ничего не записывая.', 'default' => false),
+                    'limit' => array('type' => 'integer', 'description' => 'Максимум статей за вызов (по умолчанию 500).', 'default' => 500),
+                ), array('items')),
+                array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'blog_taxonomy_list',
+                'Справочники блога',
+                'Возвращает категории (включая иерархию), теги, авторов или серии блога с количеством статей.',
+                $this->objectSchema(array(
+                    'type' => $this->strSchema('Тип справочника.', array('enum' => array('category', 'tag', 'author', 'series')), 'category'),
+                ), array('type')),
+                array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'blog_taxonomy_save',
+                'Создать или обновить элемент справочника блога',
+                'Создаёт/обновляет категорию, тег, автора или серию. Для category доступны parent_id, sort, description, meta_title, meta_description; для author — position, bio, photo, same_as; для series — title, description; для tag — name.',
+                $this->objectSchema(array(
+                    'type' => $this->strSchema('Тип справочника.', array('enum' => array('category', 'tag', 'author', 'series'))),
+                    'id' => array('type' => 'integer', 'description' => 'ID элемента (0 — новый).'),
+                    'name' => $this->strSchema('Название (категория, тег, автор).'),
+                    'title' => $this->strSchema('Название серии.'),
+                    'slug' => $this->strSchema('URL-сегмент.'),
+                    'description' => $this->strSchema('Описание.'),
+                    'parent_id' => array('type' => 'integer', 'description' => 'ID родительской категории.'),
+                    'sort' => array('type' => 'integer', 'description' => 'Порядок сортировки категории.'),
+                    'position' => $this->strSchema('Должность автора.'),
+                    'bio' => $this->strSchema('Биография автора.'),
+                    'photo' => $this->strSchema('Фото автора.'),
+                    'same_as' => array('type' => 'array', 'description' => 'Ссылки на профили автора (schema.org sameAs).', 'items' => array('type' => 'string')),
+                    'meta_title' => $this->strSchema('Meta title.'),
+                    'meta_description' => $this->strSchema('Meta description.'),
+                ), array('type')),
+                array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'blog_taxonomy_delete',
+                'Удалить элемент справочника блога',
+                'Удаляет категорию, тег, автора или серию. Категория с дочерними элементами/статьями, автор со статьями и тег с публикациями не удаляются без предварительной привязки.',
+                $this->objectSchema(array(
+                    'type' => $this->strSchema('Тип справочника.', array('enum' => array('category', 'tag', 'author', 'series'))),
+                    'id' => array('type' => 'integer', 'description' => 'ID элемента.'),
+                ), array('type', 'id')),
+                array('readOnlyHint' => false, 'destructiveHint' => true, 'idempotentHint' => false)
             ),
         );
     }
@@ -1133,7 +1446,8 @@ final class UserCmsMcpServer
     {
         $schema = array(
             'type' => 'object',
-            'properties' => $properties,
+            // Пустой массив в PHP кодируется как [], а JSON Schema ждёт объект.
+            'properties' => empty($properties) ? new stdClass() : $properties,
             'additionalProperties' => false,
         );
         if (!empty($required)) {
@@ -2424,6 +2738,19 @@ final class UserCmsMcpServer
         if ($this->optionalBool($args, 'include_price', true)) {
             $data['price'] = $this->mcpPricePayload(isset($row['price']) ? $row['price'] : '');
         }
+        if ($this->optionalBool($args, 'include_faq', true)) {
+            if ($this->mcpFaqColumnAvailable()) {
+                $data['faq'] = $this->mcpFaqPayload(isset($row['faq']) ? $row['faq'] : '');
+            } else {
+                $data['faq'] = array(
+                    'has_faq' => false,
+                    'items_count' => 0,
+                    'rows' => array(),
+                    'raw' => '',
+                    'issues' => array(),
+                );
+            }
+        }
         $result = array('page' => $data);
         if ($data['handler'] !== 'pages') {
             $result['warnings'] = array(
@@ -2489,8 +2816,9 @@ final class UserCmsMcpServer
     {
         if ($withText) {
             $priceSelect = $this->mcpPriceColumnAvailable() ? 'p.price' : "'' AS price";
+            $faqSelect = $this->mcpFaqColumnAvailable() ? 'p.faq' : "'' AS faq";
             return $this->fetchOne(
-                'SELECT m.*, p.text, ' . $priceSelect . ', p.id AS page_id FROM main m LEFT JOIN pages p ON p.main_id = m.id WHERE m.id = ? LIMIT 1',
+                'SELECT m.*, p.text, ' . $priceSelect . ', ' . $faqSelect . ', p.id AS page_id FROM main m LEFT JOIN pages p ON p.main_id = m.id WHERE m.id = ? LIMIT 1',
                 array((int) $id)
             );
         }
@@ -2740,6 +3068,18 @@ final class UserCmsMcpServer
         $view = $this->validateViewName($this->optionalString($args, 'view', 'index'), 'view');
         $themeView = $this->validateViewName($this->optionalString($args, 'theme_view', 'index'), 'theme_view');
 
+        $faqRaw = null;
+        if (array_key_exists('faq', $args) && $args['faq'] !== null) {
+            $this->mcpFaqRequireColumn();
+            $faqRows = $this->mcpFaqRowsFromArg($args['faq']);
+            $faqData = helper_faq::normalize($faqRows);
+            $faqIssues = helper_faq::issues($faqData);
+            if (count($faqIssues) > 0) {
+                throw new UserCmsMcpException('FAQ не сохранён — ' . $this->mcpFaqIssueMessage($faqIssues));
+            }
+            $faqRaw = helper_faq::encode($faqData);
+        }
+
         $now = time();
         $pdo = $this->pdo();
         $pdo->beginTransaction();
@@ -2752,8 +3092,13 @@ final class UserCmsMcpServer
                 $name, $title, $keywords, $description, 'pages', $slug, $view, $themeView, $now, $now, (int) $parentId,
             ));
             $id = (int) $pdo->lastInsertId();
-            $stmt = $pdo->prepare('INSERT INTO pages (main_id, text) VALUES (?, ?)');
-            $stmt->execute(array($id, $text));
+            if ($faqRaw !== null) {
+                $stmt = $pdo->prepare('INSERT INTO pages (main_id, text, faq) VALUES (?, ?, ?)');
+                $stmt->execute(array($id, $text, $faqRaw));
+            } else {
+                $stmt = $pdo->prepare('INSERT INTO pages (main_id, text) VALUES (?, ?)');
+                $stmt->execute(array($id, $text));
+            }
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
@@ -2792,6 +3137,7 @@ final class UserCmsMcpServer
 
         $updates = array();
         $textUpdate = null;
+        $faqUpdate = null;
         $hasAny = false;
 
         if (array_key_exists('name', $args)) {
@@ -2825,6 +3171,17 @@ final class UserCmsMcpServer
             if ($textUpdate === null) {
                 $textUpdate = '';
             }
+            $hasAny = true;
+        }
+        if (array_key_exists('faq', $args)) {
+            $this->mcpFaqRequireColumn();
+            $faqRows = $this->mcpFaqRowsFromArg($args['faq']);
+            $faqData = helper_faq::normalize($faqRows);
+            $faqIssues = helper_faq::issues($faqData);
+            if (count($faqIssues) > 0) {
+                throw new UserCmsMcpException('FAQ не сохранён — ' . $this->mcpFaqIssueMessage($faqIssues));
+            }
+            $faqUpdate = helper_faq::encode($faqData);
             $hasAny = true;
         }
 
@@ -2904,12 +3261,25 @@ final class UserCmsMcpServer
             $stmt = $pdo->prepare('UPDATE main SET ' . implode(', ', $set) . ' WHERE id = ?');
             $stmt->execute($params);
 
-            if ($textUpdate !== null) {
-                $stmt = $pdo->prepare('UPDATE pages SET text = ? WHERE main_id = ?');
-                $stmt->execute(array($textUpdate, $id));
-                if ($stmt->rowCount() === 0) {
-                    $stmt = $pdo->prepare('INSERT INTO pages (main_id, text) VALUES (?, ?)');
-                    $stmt->execute(array($id, $textUpdate));
+            if ($textUpdate !== null || $faqUpdate !== null) {
+                $existingPage = $this->fetchOne('SELECT id FROM pages WHERE main_id = ? LIMIT 1', array($id));
+                if ($existingPage !== null) {
+                    $pageSet = array();
+                    $pageParams = array();
+                    if ($textUpdate !== null) {
+                        $pageSet[] = 'text = ?';
+                        $pageParams[] = $textUpdate;
+                    }
+                    if ($faqUpdate !== null) {
+                        $pageSet[] = 'faq = ?';
+                        $pageParams[] = $faqUpdate;
+                    }
+                    $pageParams[] = $id;
+                    $stmt = $pdo->prepare('UPDATE pages SET ' . implode(', ', $pageSet) . ' WHERE main_id = ?');
+                    $stmt->execute($pageParams);
+                } else {
+                    $stmt = $pdo->prepare('INSERT INTO pages (main_id, text, faq) VALUES (?, ?, ?)');
+                    $stmt->execute(array($id, $textUpdate === null ? '' : $textUpdate, $faqUpdate === null ? '[]' : $faqUpdate));
                 }
             }
             $pdo->commit();
@@ -3050,6 +3420,12 @@ final class UserCmsMcpServer
                         . 'URL записи вложенный (компонент строит его от категории). '
                         . 'Перед правкой/созданием изучите таблицу news и контроллер news.';
                     break;
+                case 'blog':
+                    $title = 'Блог';
+                    $structureHint = 'SEO-контент-платформа: main — точка входа /blog; таблицы blog_posts, blog_categories, blog_tags, blog_authors, blog_series, blog_revisions и связи. '
+                        . 'Статья хранит slug, title, excerpt, content, status (draft/review/scheduled/published/archived), published_at, SEO- и OG-поля, canonical/robots. '
+                        . 'Для управления используйте инструменты blog_*, а для импорта — blog_import.';
+                    break;
                 case 'gallery':
                     $title = 'Галерея';
                     $structureHint = 'Галерея использует таблицы gallery_categories и gallery_items; '
@@ -3188,6 +3564,324 @@ final class UserCmsMcpServer
             );
         }
         return $tables;
+    }
+
+    // ---------------------------------------------------------------------
+    // Управление новостями и блогом
+    // ---------------------------------------------------------------------
+
+    private function newsModel()
+    {
+        $base = $this->root . '/user_cms/modules/model.php';
+        $model = $this->root . '/user_cms/modules/components/news/back_end/model_component_core_news.php';
+        if (!is_file($base) || !is_file($model)) {
+            throw new UserCmsMcpException('Компонент news не найден');
+        }
+        require_once $base;
+        require_once $model;
+        return new model_component_core_news($this->pdo());
+    }
+
+    private function blogStore()
+    {
+        $file = $this->root . '/user_cms/modules/components/blog/model_blog_store.php';
+        if (!is_file($file)) {
+            throw new UserCmsMcpException('Компонент blog не найден');
+        }
+        require_once $file;
+        $store = new model_blog_store($this->pdo());
+        $store->ensure_installed();
+        return $store;
+    }
+
+    private function intArg(array $args, $key, $default = 0)
+    {
+        return isset($args[$key]) && $args[$key] !== '' ? (int) $args[$key] : (int) $default;
+    }
+
+    /**
+     * Публичный путь новости: get_full_url() модели возвращает путь внутри
+     * компонента без его сегмента, поэтому добавляем URL страницы компонента.
+     */
+    private function newsPublicUrl($model, $id)
+    {
+        $page = $this->fetchOne("SELECT url FROM main WHERE component = 'news' ORDER BY id ASC LIMIT 1");
+        $base = $page && trim((string) $page['url']) !== '' ? '/' . trim((string) $page['url'], '/') : '/news';
+        return $base . $model->get_full_url((int) $id);
+    }
+
+    private function toolNewsList(array $args)
+    {
+        $model = $this->newsModel();
+        $filters = array(
+            'parent_id' => isset($args['parent_id']) && $args['parent_id'] !== '' ? (int) $args['parent_id'] : null,
+            'is_category' => isset($args['is_category']) ? (!empty($args['is_category']) ? 1 : 0) : null,
+            'published' => isset($args['published']) ? (string) $args['published'] : 'all',
+            'query' => isset($args['query']) ? (string) $args['query'] : '',
+            'order' => isset($args['order']) ? (string) $args['order'] : 'date_publish',
+        );
+        if ($filters['parent_id'] === null) {
+            unset($filters['parent_id']);
+        }
+        if ($filters['is_category'] === null) {
+            unset($filters['is_category']);
+        }
+        $limit = max(1, min(500, $this->intArg($args, 'limit', 50)));
+        $offset = max(0, $this->intArg($args, 'offset', 0));
+        $rows = $model->admin_list($filters, $limit, $offset);
+        $total = $model->admin_count($filters);
+        foreach ($rows as $i => $row) {
+            $rows[$i]['url'] = $this->newsPublicUrl($model, $row['id']);
+            $rows[$i]['published'] = (int) $row['date_publish'] <= time();
+            $rows[$i]['published_at'] = date('c', (int) $row['date_publish']);
+            unset($rows[$i]['text']);
+        }
+        return array('total' => $total, 'limit' => $limit, 'offset' => $offset, 'items' => $rows);
+    }
+
+    private function toolNewsGet(array $args)
+    {
+        $id = isset($args['id']) ? (int) $args['id'] : 0;
+        $model = $this->newsModel();
+        $row = $id > 0 ? $model->get($id) : null;
+        if (!$row) {
+            throw new UserCmsMcpException('Запись news не найдена: ' . $id);
+        }
+        $row['url'] = $this->newsPublicUrl($model, $id);
+        $row['published'] = (int) $row['date_publish'] <= time();
+        $row['published_at'] = date('c', (int) $row['date_publish']);
+        return array('item' => $row);
+    }
+
+    private function toolNewsSave(array $args)
+    {
+        $model = $this->newsModel();
+        $id = isset($args['id']) ? (int) $args['id'] : 0;
+        unset($args['id']);
+        $savedId = $model->save_item($args, $id);
+        $row = $model->get($savedId);
+        if ($row) {
+            $row['url'] = $this->newsPublicUrl($model, $savedId);
+        }
+        return array('ok' => true, 'id' => $savedId, 'item' => $row);
+    }
+
+    private function toolNewsDelete(array $args)
+    {
+        $id = isset($args['id']) ? (int) $args['id'] : 0;
+        $model = $this->newsModel();
+        $row = $id > 0 ? $model->get($id) : null;
+        if (!$row) {
+            throw new UserCmsMcpException('Запись news не найдена: ' . $id);
+        }
+        if ((int) $row['is_category'] === 1) {
+            $child = $this->pdo()->prepare('SELECT COUNT(*) FROM news WHERE parent_id = ?');
+            $child->execute(array($id));
+            if ((int) $child->fetchColumn() > 0) {
+                throw new UserCmsMcpException('Категория содержит вложенные записи; сначала удалите или перенесите их');
+            }
+        }
+        $model->delete_article($id);
+        return array('ok' => true, 'deleted_id' => $id);
+    }
+
+    private function toolNewsImport(array $args)
+    {
+        if (empty($args['items']) || !is_array($args['items'])) {
+            throw new UserCmsMcpException('Поле items должно быть непустым массивом');
+        }
+        $model = $this->newsModel();
+        $report = $model->import_items($args['items'], array(
+            'upsert' => !isset($args['upsert']) || !empty($args['upsert']),
+            'dry_run' => !empty($args['dry_run']),
+            'limit' => isset($args['limit']) ? (int) $args['limit'] : 500,
+        ));
+        foreach ($report['ids'] as $i => $id) {
+            $report['ids'][$i] = array('id' => (int) $id, 'url' => $this->newsPublicUrl($model, (int) $id));
+        }
+        return $report;
+    }
+
+    private function toolBlogList(array $args)
+    {
+        $store = $this->blogStore();
+        $filters = array();
+        if (!empty($args['status'])) {
+            $filters['status'] = (string) $args['status'];
+        }
+        if (!empty($args['category_id'])) {
+            $filters['category_id'] = (int) $args['category_id'];
+        }
+        if (!empty($args['author_id'])) {
+            $filters['author_id'] = (int) $args['author_id'];
+        }
+        if (!empty($args['search'])) {
+            $filters['search'] = (string) $args['search'];
+        }
+        $limit = max(1, min(200, $this->intArg($args, 'limit', 50)));
+        $offset = max(0, $this->intArg($args, 'offset', 0));
+        $rows = $store->list_admin_posts($filters, $limit, $offset);
+        $total = $store->count_admin_posts($filters);
+        foreach ($rows as $i => $row) {
+            $rows[$i]['url'] = $store->post_url($row);
+        }
+        return array('total' => $total, 'limit' => $limit, 'offset' => $offset, 'items' => $rows);
+    }
+
+    private function toolBlogGet(array $args)
+    {
+        $store = $this->blogStore();
+        $post = null;
+        if (!empty($args['id'])) {
+            $post = $store->get_post((int) $args['id']);
+        } elseif (!empty($args['slug'])) {
+            $post = $store->find_by_slug((string) $args['slug']);
+            if ($post) {
+                $post = $store->get_post((int) $post['id']);
+            }
+        } else {
+            throw new UserCmsMcpException('Укажите id или slug статьи');
+        }
+        if (!$post) {
+            throw new UserCmsMcpException('Статья блога не найдена');
+        }
+        $post['url'] = $store->post_url($post);
+        $post['related'] = $store->get_related($post, 5);
+        return array('item' => $post);
+    }
+
+    private function toolBlogSave(array $args)
+    {
+        $store = $this->blogStore();
+        $id = isset($args['id']) ? (int) $args['id'] : 0;
+        unset($args['id']);
+        $note = isset($args['note']) ? (string) $args['note'] : '';
+        unset($args['note']);
+        if (isset($args['header']) && !isset($args['title'])) {
+            $args['title'] = $args['header'];
+        }
+        unset($args['header']);
+        if (empty($args['category_id']) && !empty($args['category'])) {
+            $args['category_id'] = $store->resolve_reference('category', $args['category']);
+        }
+        if (empty($args['author_id']) && !empty($args['author'])) {
+            $args['author_id'] = $store->resolve_reference('author', $args['author']);
+        }
+        if (empty($args['series_id']) && !empty($args['series'])) {
+            $args['series_id'] = $store->resolve_reference('series', $args['series']);
+        }
+        if (isset($args['tags'])) {
+            $args['tags'] = $store->normalize_tag_input($args['tags']);
+        }
+        if (isset($args['published_at'])) {
+            $args['published_at'] = $store->parse_time($args['published_at']);
+        }
+        $savedId = $store->save_post($args, $id, $note);
+        $post = $store->get_post($savedId);
+        if ($post) {
+            $post['url'] = $store->post_url($post);
+        }
+        return array('ok' => true, 'id' => $savedId, 'item' => $post);
+    }
+
+    private function toolBlogDelete(array $args)
+    {
+        $id = isset($args['id']) ? (int) $args['id'] : 0;
+        $store = $this->blogStore();
+        if ($id <= 0 || !$store->get_post($id)) {
+            throw new UserCmsMcpException('Статья блога не найдена: ' . $id);
+        }
+        $store->delete_post($id);
+        return array('ok' => true, 'deleted_id' => $id);
+    }
+
+    private function toolBlogImport(array $args)
+    {
+        if (empty($args['items']) || !is_array($args['items'])) {
+            throw new UserCmsMcpException('Поле items должно быть непустым массивом');
+        }
+        $store = $this->blogStore();
+        return $store->import_posts($args['items'], array(
+            'status' => isset($args['status']) ? (string) $args['status'] : 'draft',
+            'upsert' => !isset($args['upsert']) || !empty($args['upsert']),
+            'dry_run' => !empty($args['dry_run']),
+            'limit' => isset($args['limit']) ? (int) $args['limit'] : 500,
+        ));
+    }
+
+    private function toolBlogTaxonomyList(array $args)
+    {
+        $type = isset($args['type']) ? (string) $args['type'] : 'category';
+        $store = $this->blogStore();
+        $map = array(
+            'category' => 'get_categories',
+            'tag' => 'get_tags',
+            'author' => 'get_authors',
+            'series' => 'get_series_list',
+        );
+        if (!isset($map[$type])) {
+            throw new UserCmsMcpException('Неизвестный тип справочника: ' . $type);
+        }
+        $items = $store->{$map[$type]}();
+        return array('type' => $type, 'count' => count($items), 'items' => $items);
+    }
+
+    private function toolBlogTaxonomySave(array $args)
+    {
+        $type = isset($args['type']) ? (string) $args['type'] : '';
+        $id = isset($args['id']) ? (int) $args['id'] : 0;
+        $store = $this->blogStore();
+        $data = $args;
+        unset($data['type'], $data['id']);
+        if ($type === 'category') {
+            if (!isset($data['name']) && isset($data['title'])) {
+                $data['name'] = $data['title'];
+            }
+            $savedId = $store->save_category($data, $id);
+            return array('ok' => true, 'type' => $type, 'id' => $savedId, 'item' => $store->get_category($savedId));
+        }
+        if ($type === 'tag') {
+            $savedId = $store->save_tag($data, $id);
+            $stmt = $this->pdo()->prepare('SELECT * FROM blog_tags WHERE id = ?');
+            $stmt->execute(array($savedId));
+            $item = $stmt->fetch(PDO::FETCH_ASSOC);
+            return array('ok' => true, 'type' => $type, 'id' => $savedId, 'item' => $item ? $item : null);
+        }
+        if ($type === 'author') {
+            $savedId = $store->save_author($data, $id);
+            return array('ok' => true, 'type' => $type, 'id' => $savedId, 'item' => $store->find_author_by_id($savedId));
+        }
+        if ($type === 'series') {
+            $savedId = $store->save_series($data, $id);
+            $item = $store->find_series_by_id($savedId);
+            if ($item) {
+                $item['posts_count'] = 0;
+            }
+            return array('ok' => true, 'type' => $type, 'id' => $savedId, 'item' => $item);
+        }
+        throw new UserCmsMcpException('Неизвестный тип справочника: ' . $type);
+    }
+
+    private function toolBlogTaxonomyDelete(array $args)
+    {
+        $type = isset($args['type']) ? (string) $args['type'] : '';
+        $id = isset($args['id']) ? (int) $args['id'] : 0;
+        $store = $this->blogStore();
+        if ($id <= 0) {
+            throw new UserCmsMcpException('Некорректный id');
+        }
+        if ($type === 'category') {
+            $store->delete_category($id);
+        } elseif ($type === 'tag') {
+            $store->delete_tag($id);
+        } elseif ($type === 'author') {
+            $store->delete_author($id);
+        } elseif ($type === 'series') {
+            $store->delete_series($id);
+        } else {
+            throw new UserCmsMcpException('Неизвестный тип справочника: ' . $type);
+        }
+        return array('ok' => true, 'type' => $type, 'deleted_id' => $id);
     }
 
     private function toolComponentInfo(array $args)
@@ -3337,7 +4031,7 @@ final class UserCmsMcpServer
             ),
             'pages' => array(
                 'component_views' => $this->getPageTemplates(),
-                'known_handlers' => array('pages', 'news', 'gallery', 'sitemap', 'sitemap_xml'),
+                'known_handlers' => array('pages', 'news', 'blog', 'gallery', 'sitemap', 'sitemap_xml'),
                 'instructions_convention' => 'Положите mcp.md (или README.md) в корень компонента либо в back_end/front_end. '
                     . 'Он будет доступен через pages_list(include_instructions=true) и component_info.',
             ),
@@ -3693,14 +4387,25 @@ final class UserCmsMcpServer
         $previewInfo = array(
             'page_count' => count($preview['pages']),
             'feed_count' => count($preview['feeds']),
+            'news_count' => isset($preview['news']) ? count($preview['news']) : 0,
+            'blog_count' => isset($preview['blog']) ? count($preview['blog']) : 0,
         );
         if ($includeXml) {
             $previewInfo['sitemap_xml'] = $preview['sitemap_xml'];
             $previewInfo['feeds_xml'] = $preview['feeds_xml'];
+            if (isset($preview['news_xml'])) $previewInfo['news_xml'] = $preview['news_xml'];
+            if (isset($preview['blog_xml'])) $previewInfo['blog_xml'] = $preview['blog_xml'];
+            if (isset($preview['rss_news'])) $previewInfo['rss_news_xml'] = $preview['rss_news'];
+            if (isset($preview['rss_blog'])) $previewInfo['rss_blog_xml'] = $preview['rss_blog'];
         }
         if ($includeUrls) {
             $previewInfo['urls'] = $urls;
             $previewInfo['feeds'] = $feedUrls;
+        }
+
+        $extraFiles = array();
+        foreach (array('sitemap_news.xml', 'sitemap_blog.xml', 'rss_news.xml', 'rss_blog.xml') as $extraName) {
+            $extraFiles[$extraName] = $this->sitemapFileInfo($extraName, $includeXml);
         }
 
         $warnings = array();
@@ -3727,10 +4432,11 @@ final class UserCmsMcpServer
             'effective' => $static['exists'] ? 'static' : 'none',
             'static_file' => $static,
             'feeds_file' => $feedsFile,
+            'extra_files' => $extraFiles,
             'preview' => $previewInfo,
             'stale_entry_points' => $staleEntries,
             'warnings' => $warnings,
-            'note' => 'sitemap.xml и sitemap_feeds.xml создаются только из админки компонента sitemap_xml '
+            'note' => 'sitemap.xml, sitemap_news.xml, sitemap_blog.xml, RSS-ленты и sitemap_feeds.xml создаются только из админки компонента sitemap_xml '
                 . 'или инструментом sitemap_generate; ссылки Sitemap: в robots.txt обновляются при генерации. '
                 . 'Публичный /sitemap2.xml отключён и отдаёт 404. Предпросмотр в ответе — это XML по текущей БД, '
                 . 'файлы он не меняет.',
@@ -3749,6 +4455,17 @@ final class UserCmsMcpServer
         }
         if (!$result['feeds']['written'] && $result['feeds']['error'] !== '') {
             $errors[] = 'sitemap_feeds.xml: ' . $result['feeds']['error'];
+        }
+        $extraLabels = array(
+            'news' => 'sitemap_news.xml',
+            'blog' => 'sitemap_blog.xml',
+            'rss_news' => 'rss_news.xml',
+            'rss_blog' => 'rss_blog.xml',
+        );
+        foreach ($extraLabels as $key => $label) {
+            if (!$result[$key]['written'] && $result[$key]['error'] !== '') {
+                $errors[] = $label . ': ' . $result[$key]['error'];
+            }
         }
         if (!empty($result['robots']['error'])) {
             $errors[] = 'robots.txt: ' . $result['robots']['error'];
@@ -5072,6 +5789,303 @@ final class UserCmsMcpServer
             'rows_count' => count($data['rows']),
             'columns' => $data['columns'],
             'rows' => $data['rows'],
+            'raw' => $encoded,
+            'issues' => array(),
+        );
+    }
+
+    // ---------------------------------------------------------------------
+    // FAQ (pages.faq)
+    // ---------------------------------------------------------------------
+
+    private function mcpFaqColumnAvailable()
+    {
+        if ($this->faqColumnAvailable !== null) {
+            return $this->faqColumnAvailable;
+        }
+        $this->faqColumnAvailable = false;
+        try {
+            foreach ($this->fetchAll('PRAGMA table_info(pages)') as $column) {
+                if (isset($column['name']) && $column['name'] === 'faq') {
+                    $this->faqColumnAvailable = true;
+                    break;
+                }
+            }
+        } catch (Throwable $e) {
+            $this->faqColumnAvailable = false;
+        }
+        return $this->faqColumnAvailable;
+    }
+
+    private function mcpFaqRequireColumn()
+    {
+        if (!$this->mcpFaqColumnAvailable()) {
+            throw new UserCmsMcpException('В таблице pages нет столбца faq. Установите обновление CMS (миграция 20261217_pages_faq.sql).');
+        }
+        $this->mcpFaqHelper();
+    }
+
+    private function mcpFaqHelper()
+    {
+        if (!class_exists('helper_faq')) {
+            $candidates = array(
+                $this->root . '/user_cms/modules/helpers/helper_faq.php',
+                $this->root . '/modules/helpers/helper_faq.php',
+            );
+            foreach ($candidates as $file) {
+                if (is_file($file)) {
+                    require_once $file;
+                    break;
+                }
+            }
+        }
+        if (!class_exists('helper_faq')) {
+            throw new UserCmsMcpException('Не найден helper_faq.php. Установите обновление CMS с поддержкой FAQ.');
+        }
+    }
+
+    private function mcpFaqPayload($raw)
+    {
+        $this->mcpFaqHelper();
+        $raw = is_string($raw) ? trim($raw) : '';
+        $items = helper_faq::decode($raw);
+        $count = count($items);
+        return array(
+            'has_faq' => $count > 0,
+            'items_count' => $count,
+            'rows' => $items,
+            'raw' => $count > 0 ? helper_faq::encode($items) : '',
+            'issues' => helper_faq::issues($items),
+        );
+    }
+
+    private function mcpFaqIssueMessage(array $issues)
+    {
+        $parts = array();
+        foreach ($issues as $issue) {
+            $parts[] = 'строка ' . $issue['line'] . ': ' . $issue['message'];
+        }
+        return implode('; ', $parts);
+    }
+
+    private function mcpFaqRowsFromArg($rows)
+    {
+        if (!is_array($rows)) {
+            throw new UserCmsMcpException('Параметр rows должен быть массивом объектов {question, answer}.');
+        }
+        $allowed = array('question', 'answer');
+        $normalized = array();
+        foreach ($rows as $index => $row) {
+            if (!is_array($row)) {
+                throw new UserCmsMcpException('rows[' . $index . '] должен быть объектом {question, answer}.');
+            }
+            $out = array();
+            foreach ($row as $key => $value) {
+                $key = (string) $key;
+                if (!in_array($key, $allowed, true)) {
+                    throw new UserCmsMcpException(
+                        'rows[' . $index . ']: неизвестное поле "' . $key . '". Допустимы question и answer.'
+                    );
+                }
+                if ($value !== null && !is_scalar($value)) {
+                    throw new UserCmsMcpException('rows[' . $index . '].' . $key . ' должен быть строкой.');
+                }
+                $out[$key] = $value === null ? '' : (string) $value;
+            }
+            $normalized[] = $out;
+        }
+        return $normalized;
+    }
+
+    private function mcpFaqRawRows($raw)
+    {
+        if (!is_string($raw)) {
+            throw new UserCmsMcpException('Параметр raw должен быть JSON-строкой.');
+        }
+        $trim = trim($raw);
+        if ($trim === '') {
+            return array();
+        }
+        $decoded = json_decode($trim, true);
+        if (!is_array($decoded)) {
+            throw new UserCmsMcpException('raw должен быть корректным JSON-массивом [{"question":"...","answer":"..."}] или пустой строкой.');
+        }
+        if (!$this->isSequentialArray($decoded) && isset($decoded['items']) && is_array($decoded['items'])) {
+            $decoded = $decoded['items'];
+        }
+        if (!$this->isSequentialArray($decoded)) {
+            throw new UserCmsMcpException('raw должен быть JSON-массивом [{"question":"...","answer":"..."}].');
+        }
+        return $this->mcpFaqRowsFromArg($decoded);
+    }
+
+    private function mcpFaqShortcodes($id)
+    {
+        $id = (int) $id;
+        return array(
+            'accordion_current' => '{plugin:faq=0}',
+            'accordion_page' => '{plugin:faq=' . $id . '}',
+            'list_current' => '{plugin:faq=0|list}',
+            'list_page' => '{plugin:faq=' . $id . '|list}',
+        );
+    }
+
+    private function toolFaqsList(array $args)
+    {
+        $this->mcpFaqRequireColumn();
+        $includeEmpty = $this->optionalBool($args, 'include_empty', false);
+        $search = $this->optionalString($args, 'search', null);
+        $search = $search === null ? '' : trim($search);
+        $limit = $this->optionalInt($args, 'limit', MCP_DEFAULT_PAGE_LIMIT);
+        if ($limit === null || $limit < 1) {
+            throw new UserCmsMcpException('limit должен быть положительным целым.');
+        }
+        if ($limit > MCP_MAX_PAGE_LIMIT) {
+            $limit = MCP_MAX_PAGE_LIMIT;
+        }
+        $offset = $this->optionalInt($args, 'offset', 0);
+        if ($offset === null || $offset < 0) {
+            throw new UserCmsMcpException('offset не может быть отрицательным.');
+        }
+        $ctx = $this->loadPagesContext();
+        $faqMap = array();
+        foreach ($this->fetchAll('SELECT main_id, faq FROM pages') as $p) {
+            $faqMap[(int) $p['main_id']] = isset($p['faq']) ? (string) $p['faq'] : '';
+        }
+        $items = array();
+        foreach ($ctx['rows'] as $row) {
+            $id = (int) $row['id'];
+            $raw = isset($faqMap[$id]) ? trim($faqMap[$id]) : '';
+            $data = helper_faq::decode($raw);
+            $countRows = count($data);
+            if ($countRows === 0 && !$includeEmpty) {
+                continue;
+            }
+            $path = isset($ctx['paths'][$id]) ? $ctx['paths'][$id] : '/';
+            $name = isset($row['name']) ? (string) $row['name'] : '';
+            $url = $this->absolutePageUrl($path);
+            if ($search !== '') {
+                $matched = $this->textContains($name, $search)
+                    || $this->textContains($path, $search)
+                    || $this->textContains($url, $search);
+                if (!$matched) {
+                    continue;
+                }
+            }
+            $items[] = array(
+                'id' => $id,
+                'name' => $name,
+                'path' => $path,
+                'url' => $url,
+                'has_faq' => $countRows > 0,
+                'rows_count' => $countRows,
+                'rows' => $data,
+                'raw' => $countRows > 0 ? helper_faq::encode($data) : '',
+                'issues' => helper_faq::issues($data),
+            );
+        }
+        usort($items, function ($a, $b) {
+            $cmp = strcmp($a['path'], $b['path']);
+            if ($cmp === 0) {
+                return $a['id'] === $b['id'] ? 0 : ($a['id'] < $b['id'] ? -1 : 1);
+            }
+            return $cmp;
+        });
+        $total = count($items);
+        $items = array_slice($items, $offset, $limit);
+        return array(
+            'site_url' => $this->siteUrl(),
+            'total' => $total,
+            'count' => count($items),
+            'offset' => $offset,
+            'limit' => $limit,
+            'faqs' => $items,
+        );
+    }
+
+    private function toolFaqGet(array $args)
+    {
+        $this->mcpFaqRequireColumn();
+        $row = $this->locatePage($args, true);
+        $id = (int) $row['id'];
+        $ctx = $this->loadPagesContext();
+        $path = isset($ctx['paths'][$id]) ? $ctx['paths'][$id] : '/';
+        $raw = isset($row['faq']) ? trim((string) $row['faq']) : '';
+        $payload = $this->mcpFaqPayload($raw);
+        return array(
+            'page' => array(
+                'id' => $id,
+                'name' => isset($row['name']) ? (string) $row['name'] : '',
+                'path' => $path,
+                'url' => $this->absolutePageUrl($path),
+            ),
+            'shortcodes' => $this->mcpFaqShortcodes($id),
+            'has_faq' => $payload['has_faq'],
+            'items_count' => $payload['items_count'],
+            'rows' => $payload['rows'],
+            'raw' => $payload['raw'],
+            'issues' => $payload['issues'],
+        );
+    }
+
+    private function toolFaqSet(array $args)
+    {
+        $this->mcpFaqRequireColumn();
+        $row = $this->locatePage($args, true);
+        $id = (int) $row['id'];
+        $hasRows = array_key_exists('rows', $args) && $args['rows'] !== null;
+        $hasRaw = array_key_exists('raw', $args) && $args['raw'] !== null;
+        if (!$hasRows && !$hasRaw) {
+            throw new UserCmsMcpException('Укажите rows (массив строк) или raw (JSON-строка FAQ).');
+        }
+        if ($hasRows && $hasRaw) {
+            throw new UserCmsMcpException('Параметры rows и raw взаимоисключимы.');
+        }
+        if ($hasRaw) {
+            $rows = $this->mcpFaqRawRows($args['raw']);
+        } else {
+            $rows = $this->mcpFaqRowsFromArg($args['rows']);
+        }
+        $data = helper_faq::normalize($rows);
+        $issues = helper_faq::issues($data);
+        if (count($issues) > 0) {
+            throw new UserCmsMcpException('FAQ не сохранён — ' . $this->mcpFaqIssueMessage($issues));
+        }
+        $encoded = helper_faq::encode($data);
+        $pdo = $this->pdo();
+        $pdo->beginTransaction();
+        try {
+            $existing = $this->fetchOne('SELECT id FROM pages WHERE main_id = ? LIMIT 1', array($id));
+            if ($existing !== null) {
+                $stmt = $pdo->prepare('UPDATE pages SET faq = ? WHERE main_id = ?');
+                $stmt->execute(array($encoded, $id));
+            } else {
+                $stmt = $pdo->prepare('INSERT INTO pages (main_id, text, faq) VALUES (?, ?, ?)');
+                $stmt->execute(array($id, '', $encoded));
+            }
+            $stmt = $pdo->prepare('UPDATE main SET date_edit = ? WHERE id = ?');
+            $stmt->execute(array(time(), $id));
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw new UserCmsMcpException('Не удалось сохранить FAQ: ' . $e->getMessage());
+        }
+        $ctx = $this->loadPagesContext();
+        $path = isset($ctx['paths'][$id]) ? $ctx['paths'][$id] : '/';
+        return array(
+            'updated' => true,
+            'page' => array(
+                'id' => $id,
+                'name' => isset($row['name']) ? (string) $row['name'] : '',
+                'path' => $path,
+                'url' => $this->absolutePageUrl($path),
+            ),
+            'shortcodes' => $this->mcpFaqShortcodes($id),
+            'has_faq' => count($data) > 0,
+            'items_count' => count($data),
+            'rows' => $data,
             'raw' => $encoded,
             'issues' => array(),
         );

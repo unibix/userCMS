@@ -1,33 +1,55 @@
-<div id="content" class="content news">   
-    <h1><?=$page_header?></h1>
-    <?=$breadcrumbs?>
-    <?php if (isset($category['text'])) { ?>
-    <?=$category['text']?>
-    <?php } ?>
-    <?php if (!empty($items)) { ?>
-        <?php foreach ($items as $item) if ($item['is_category'] == 1) { ?>
-            <div class="category-preview">
-                <p class="date">Опубликовано: <?=date('d.m.Y H:i', (int)$item['date_publish'])?></p>
-                <h2><?=$item['header']?></h2>
-                <?=$item['overview']?> <a href="<?=$base_url?>/<?=$item['url']?>">Открыть категорию</a>
-            </div>
+<div id="content" class="content news">
+    <div class="news-container">
+        <?php include __DIR__ . '/partials/breadcrumbs.tpl'; ?>
+
+        <header class="news-header">
+            <p class="news-eyebrow">Лента событий</p>
+            <h1><?=htmlspecialchars($page_header, ENT_QUOTES, 'UTF-8')?></h1>
+            <?php if (!empty($category) && trim((string) $category['overview']) !== '') { ?>
+                <p class="news-lead"><?=htmlspecialchars($category['overview'], ENT_QUOTES, 'UTF-8')?></p>
+            <?php } ?>
+        </header>
+
+        <?php if (!empty($category) && trim((string) $category['text']) !== '') { ?>
+            <div class="news-intro"><?=$category['text']?></div>
         <?php } ?>
-        <?php foreach ($items as $item) if ($item['is_category'] == 0) { ?>
-            <div class="article-preview">
-                <p class="date">Опубликовано: <?=date('d.m.Y H:i', (int)$item['date_publish'])?></p>
-                <h2><?=$item['header']?></h2>
-                <div class="image">
-                <?php if (!empty($item['photo'])) { ?>
-                    <img src="/uploads/modules/<?=$img_folder?>/mini/<?=$item['photo']?>" alt="<?=$item['header']?>">
-                <?php } else { ?>
-                    <img src="/user_cms/modules/components/<?=$img_folder?>/no-photo.jpg" alt="нет фото">
+
+        <?php if (!empty($items)) { ?>
+            <div class="news-grid">
+                <?php foreach ($items as $item) { ?>
+                    <article class="news-card<?=((int) $item['is_category'] === 1 ? ' news-card--category' : '')?>">
+                        <?php if ((int) $item['is_category'] !== 1 && $item['thumb_url'] !== '') { ?>
+                            <a class="news-card__media" href="<?=htmlspecialchars($item['link'], ENT_QUOTES, 'UTF-8')?>" tabindex="-1" aria-hidden="true">
+                                <img src="<?=htmlspecialchars($item['thumb_url'], ENT_QUOTES, 'UTF-8')?>" alt="<?=htmlspecialchars($item['header'], ENT_QUOTES, 'UTF-8')?>" width="640" height="360" loading="lazy" decoding="async">
+                            </a>
+                        <?php } ?>
+                        <div class="news-card__body">
+                            <div class="news-meta">
+                                <?php if ((int) $item['is_category'] === 1) { ?>
+                                    <span class="news-badge">Раздел</span>
+                                <?php } else { ?>
+                                    <span class="news-badge">Новость</span>
+                                <?php } ?>
+                                <time datetime="<?=htmlspecialchars($item['date_iso'], ENT_QUOTES, 'UTF-8')?>"><?=$item['date_text']?></time>
+                            </div>
+                            <h2><a href="<?=htmlspecialchars($item['link'], ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($item['header'], ENT_QUOTES, 'UTF-8')?></a></h2>
+                            <?php if ($item['excerpt'] !== '') { ?>
+                                <p class="news-card__excerpt"><?=htmlspecialchars($item['excerpt'], ENT_QUOTES, 'UTF-8')?></p>
+                            <?php } ?>
+                            <a class="news-more" href="<?=htmlspecialchars($item['link'], ENT_QUOTES, 'UTF-8')?>">
+                                <?=((int) $item['is_category'] === 1 ? 'Перейти в раздел' : 'Читать новость')?>
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
                 <?php } ?>
-                </div>
-                <?=$item['overview']?> <a href="<?=$base_url?>/<?=$item['url']?>">Подробнее</a>
+            </div>
+
+            <?=$pagination?>
+        <?php } else { ?>
+            <div class="news-empty">
+                <p>Здесь пока нет новостей.</p>
             </div>
         <?php } ?>
-        <?=$pagination;?>
-    <?php } else { ?>
-        <p>Здесь пока нет новостей.</p>
-    <?php } ?>
+    </div>
 </div>
