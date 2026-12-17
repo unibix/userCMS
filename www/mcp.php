@@ -441,6 +441,8 @@ final class UserCmsMcpServer
                 return $this->toolTextFilesUpdate($args);
             case 'sitemap_get':
                 return $this->toolSitemapGet($args);
+            case 'sitemap_generate':
+                return $this->toolSitemapGenerate($args);
             default:
                 throw new UserCmsMcpException('Инструмент не найден: ' . $name, -32602);
         }
@@ -468,6 +470,7 @@ final class UserCmsMcpServer
             'menu_item_create',
             'menu_item_update',
             'menu_item_delete',
+            'sitemap_generate',
         ), true);
     }
 
@@ -1021,15 +1024,27 @@ final class UserCmsMcpServer
             ),
             $this->toolDef(
                 'sitemap_get',
-                'Получить sitemap.xml',
-                'Показывает статический sitemap.xml (если есть) и/или sitemap, генерируемый компонентом sitemap_xml. '
-                    . 'Встроенный компонент строит XML на лету из main (рекурсивно, кроме строки url=sitemap2.xml) без файла. '
-                    . 'В ответе: xml, urls, count, точки входа компонента, объяснение и предупреждения.',
+                'Получить sitemap.xml и sitemap_feeds.xml',
+                'Показывает физические файлы sitemap.xml и sitemap_feeds.xml в корне сайта (если есть) и предпросмотр XML, '
+                    . 'который будет записан при генерации. Предпросмотр строится по main и не меняет файлы. '
+                    . 'Генерация выполняется только из админки (sitemap_xml) или инструментом sitemap_generate; '
+                    . 'публичный /sitemap2.xml отключён и отдаёт 404. '
+                    . 'В ответе: файлы, XML, URL, фиды, предупреждения.',
                 $this->objectSchema(array(
-                    'include_xml' => array('type' => 'boolean', 'description' => 'Вернуть XML (по умолчанию true).', 'default' => true),
-                    'include_urls' => array('type' => 'boolean', 'description' => 'Вернуть список URL (по умолчанию true).', 'default' => true),
+                    'include_xml' => array('type' => 'boolean', 'description' => 'Вернуть XML файлов и предпросмотра (по умолчанию true).', 'default' => true),
+                    'include_urls' => array('type' => 'boolean', 'description' => 'Вернуть список URL и фидов (по умолчанию true).', 'default' => true),
                 ), array()),
                 array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'sitemap_generate',
+                'Создать/обновить sitemap.xml и sitemap_feeds.xml',
+                'Пересобирает в корне сайта sitemap.xml (страницы из main) и sitemap_feeds.xml (карта фидов/компонентов), '
+                    . 'затем проверяет и обновляет строки Sitemap: в robots.txt. Это та же операция, что кнопка в админке '
+                    . 'компонента sitemap_xml. Если фидов нет, устаревший sitemap_feeds.xml удаляется. '
+                    . 'Возвращает ok, отчёт (sitemap, feeds, robots), состояние файлов и ошибки.',
+                $this->objectSchema(array(), array()),
+                array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
             ),
         );
     }
@@ -2979,8 +2994,10 @@ final class UserCmsMcpServer
                     break;
                 case 'sitemap_xml':
                     $title = 'Sitemap XML';
-                    $structureHint = 'Компонент генерирует XML на лету из main. Отдельного файла нет. '
-                        . 'Встроенный обход исключает только строку main.url=sitemap2.xml.';
+                    $structureHint = 'Карта сайта создаётся и обновляется только из админки компонента sitemap_xml '
+                        . '(кнопка на странице) или через MCP sitemap_generate. В корень сайта пишутся sitemap.xml '
+                        . 'и sitemap_feeds.xml, строки Sitemap: в robots.txt обновляются автоматически. '
+                        . 'Публичный /sitemap2.xml отключён (404), строки main с component=sitemap_xml удаляются миграцией.';
                     break;
             }
 
@@ -3531,61 +3548,39 @@ final class UserCmsMcpServer
     // Sitemap
     // ---------------------------------------------------------------------
 
-    private function buildDynamicSitemapUrls(array $ctx)
+    private function sitemapModel()
     {
-        $children = array();
-        foreach ($ctx['rows'] as $row) {
-            $parent = (int) $row['parent_id'];
-            $children[$parent][] = $row;
+        $file = $this->root . '/user_cms/modules/components/sitemap_xml/back_end/model_component_core_sitemap_xml.php';
+        if (!is_file($file)) {
+            throw new UserCmsMcpException('Не найдена back_end-модель компонента sitemap_xml. Обновите UserCMS.');
         }
-
-        $urls = array();
-        $excluded = array();
-        $seen = array();
-        $walk = function ($parentId) use (&$walk, &$urls, &$excluded, &$seen, $children, $ctx) {
-            if (!isset($children[$parentId])) {
-                return;
-            }
-            foreach ($children[$parentId] as $row) {
-                $id = (int) $row['id'];
-                $url = isset($row['url']) ? (string) $row['url'] : '';
-                if ($url === 'sitemap2.xml') {
-                    $excluded[] = array(
-                        'id' => $id,
-                        'path' => isset($ctx['paths'][$id]) ? $ctx['paths'][$id] : '/' . $url,
-                        'reason' => 'Встроенный обход sitemap_xml исключает строку main.url=sitemap2.xml.',
-                    );
-                    continue;
-                }
-                $path = isset($ctx['paths'][$id]) ? $ctx['paths'][$id] : '/';
-                // Как в модель компонента sitemap: для главной SITE_URL без слеша,
-                // для остальных SITE_URL . путь (путь начинается с /).
-                $absolute = $path === '/' ? $this->siteUrl() : $this->siteUrl() . $path;
-                if (!isset($seen[$absolute])) {
-                    $seen[$absolute] = true;
-                    $urls[] = $absolute;
-                }
-                $walk($id);
-            }
-        };
-        $walk(0);
-
-        return array('urls' => $urls, 'excluded' => $excluded);
+        if (!class_exists('model_component_core_sitemap_xml', false)) {
+            require_once $file;
+        }
+        return new model_component_core_sitemap_xml($this->pdo(), $this->siteUrl());
     }
 
-    private function renderSitemapXml(array $urls)
+    private function sitemapFileInfo($name, $includeXml)
     {
-        $lines = array(
-            '<?xml version="1.0" encoding="UTF-8"?>',
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        $path = $this->root . '/' . $name;
+        $exists = is_file($path) && !is_link($path);
+        $info = array(
+            'path' => $name,
+            'exists' => $exists,
         );
-        foreach ($urls as $url) {
-            $lines[] = '  <url>';
-            $lines[] = '    <loc>' . htmlspecialchars((string) $url, ENT_QUOTES | ENT_XML1, 'UTF-8') . '</loc>';
-            $lines[] = '  </url>';
+        if ($exists) {
+            $truncated = false;
+            $content = $this->readFileLimited($path, MCP_MAX_READ_BYTES, $truncated);
+            $info['size'] = filesize($path);
+            $info['mtime'] = filemtime($path);
+            $info['mtime_iso'] = $this->fileMtimeIso(filemtime($path));
+            $info['sha256'] = $content !== null ? hash('sha256', $content) : null;
+            $info['truncated'] = $truncated;
+            if ($includeXml) {
+                $info['content'] = $content;
+            }
         }
-        $lines[] = '</urlset>';
-        return implode("\n", $lines) . "\n";
+        return $info;
     }
 
     private function toolSitemapGet(array $args)
@@ -3593,18 +3588,30 @@ final class UserCmsMcpServer
         $includeXml = $this->optionalBool($args, 'include_xml', true);
         $includeUrls = $this->optionalBool($args, 'include_urls', true);
 
-        $ctx = $this->loadPagesContext();
-        $dynamic = $this->buildDynamicSitemapUrls($ctx);
-        $xml = $this->renderSitemapXml($dynamic['urls']);
+        $model = $this->sitemapModel();
+        $preview = $model->preview();
 
-        $entryPoints = array();
-        $active = false;
+        $urls = array();
+        foreach ($preview['pages'] as $p) {
+            if (isset($p['url'])) {
+                $urls[] = (string) $p['url'];
+            }
+        }
+        $feedUrls = array();
+        foreach ($preview['feeds'] as $f) {
+            $feedUrls[] = is_array($f) ? (string) $f['url'] : (string) $f;
+        }
+
+        $static = $this->sitemapFileInfo('sitemap.xml', $includeXml);
+        $feedsFile = $this->sitemapFileInfo('sitemap_feeds.xml', $includeXml);
+
+        $ctx = $this->loadPagesContext();
+        $staleEntries = array();
         foreach ($ctx['rows'] as $row) {
             if ((string) $row['component'] === 'sitemap_xml') {
-                $active = true;
                 $id = (int) $row['id'];
                 $path = isset($ctx['paths'][$id]) ? $ctx['paths'][$id] : '/';
-                $entryPoints[] = array(
+                $staleEntries[] = array(
                     'id' => $id,
                     'name' => (string) $row['name'],
                     'url_component_value' => (string) $row['url'],
@@ -3614,76 +3621,77 @@ final class UserCmsMcpServer
             }
         }
 
-        $staticPath = $this->root . '/sitemap.xml';
-        $staticExists = is_file($staticPath) && !is_link($staticPath);
-        $static = array(
-            'path' => 'sitemap.xml',
-            'exists' => $staticExists,
-        );
-        if ($staticExists) {
-            $truncated = false;
-            $content = $this->readFileLimited($staticPath, MCP_MAX_READ_BYTES, $truncated);
-            $static['size'] = filesize($staticPath);
-            $static['mtime'] = filemtime($staticPath);
-            $static['mtime_iso'] = $this->fileMtimeIso(filemtime($staticPath));
-            $static['sha256'] = $content !== null ? hash('sha256', $content) : null;
-            $static['truncated'] = $truncated;
-            if ($includeXml) {
-                $static['content'] = $content;
-            }
-        }
-
-        $dynamicInfo = array(
-            'component' => 'sitemap_xml',
-            'active' => $active,
-            'preview_only' => !$active,
-            'entry_points' => $entryPoints,
-            'excluded' => $dynamic['excluded'],
-            'count' => count($dynamic['urls']),
-            'how_it_works' => 'Компонент sitemap_xml (front_end/controller_component_core_sitemap_xml.php) '
-                . 'генерирует XML на лету при каждом запросе и берёт данные из модели компонента sitemap '
-                . '(components/sitemap/front_end/model_component_core_sitemap.php, get_pages). '
-                . 'Файл sitemap.xml при этом не создаётся. Модель рекурсивно обходит main от parent_id=0, '
-                . 'строит полный URL как SITE_URL + путь по parent_id и исключает строку main.url=sitemap2.xml. '
-                . 'В коде была особенность со static-переменной в get_pages — результат мог формироваться некорректно '
-                . 'при повторном вызове в одном запросе; mcp.php повторяет алгоритм напрямую по main.',
+        $previewInfo = array(
+            'page_count' => count($preview['pages']),
+            'feed_count' => count($preview['feeds']),
         );
         if ($includeXml) {
-            $dynamicInfo['xml'] = $xml;
+            $previewInfo['sitemap_xml'] = $preview['sitemap_xml'];
+            $previewInfo['feeds_xml'] = $preview['feeds_xml'];
         }
         if ($includeUrls) {
-            $dynamicInfo['urls'] = $dynamic['urls'];
+            $previewInfo['urls'] = $urls;
+            $previewInfo['feeds'] = $feedUrls;
         }
 
         $warnings = array();
-        if (!$active) {
-            $warnings[] = 'Точка входа компонента sitemap_xml в main не найдена. XML ниже — только предпросмотр по main; '
-                . 'на сайте он может не отдаваться.';
+        if (!empty($staleEntries)) {
+            $warnings[] = 'В main остались строки компонента sitemap_xml (' . count($staleEntries)
+                . '). Публичный /sitemap2.xml отключён и отдаёт 404; примените миграцию или удалите эти строки.';
         }
-        if ($staticExists && $active) {
-            $warnings[] = 'Есть физический sitemap.xml и активный компонент sitemap_xml. Это разные источники; '
-                . 'если компонент отдаёт /sitemap2.xml, они не мешают друг другу и дополняют друг друга. '
-                . 'Проверьте, какой URL используется в robots.txt и Search Console.';
+        if (!$static['exists'] && !$feedsFile['exists']) {
+            $warnings[] = 'Файлы карты ещё не созданы. Вызовите sitemap_generate или кнопку в админке sitemap_xml.';
+        } elseif (!$static['exists']) {
+            $warnings[] = 'Файл sitemap.xml отсутствует; вызовите sitemap_generate или кнопку в админке.';
+        } elseif (!$feedsFile['exists']) {
+            $warnings[] = 'Файл sitemap_feeds.xml отсутствует. Он создаётся только при наличии фидов; это нормально, если фидов нет.';
         }
-        if ($staticExists) {
-            $warnings[] = 'Физический sitemap.xml существует; веб-сервер может отдавать именно его, а динамический sitemap — по другому URL.';
+        if ($static['exists'] && !empty($static['truncated'])) {
+            $warnings[] = 'sitemap.xml больше лимита чтения файла MCP и возвращён не полностью.';
         }
-
-        $effective = 'none';
-        if ($staticExists) {
-            $effective = 'static';
-        } elseif ($active) {
-            $effective = 'component';
+        if ($feedsFile['exists'] && !empty($feedsFile['truncated'])) {
+            $warnings[] = 'sitemap_feeds.xml больше лимита чтения файла MCP и возвращён не полностью.';
         }
 
         return array(
             'site_url' => $this->siteUrl(),
-            'effective' => $effective,
+            'effective' => $static['exists'] ? 'static' : 'none',
             'static_file' => $static,
-            'dynamic' => $dynamicInfo,
+            'feeds_file' => $feedsFile,
+            'preview' => $previewInfo,
+            'stale_entry_points' => $staleEntries,
             'warnings' => $warnings,
-            'note' => 'У UserCMS нет обязательного физического sitemap.xml: встроенный компонент генерирует XML на лету. '
-                . 'Динамический XML в ответе — повторение его алгоритма по текущей БД.',
+            'note' => 'sitemap.xml и sitemap_feeds.xml создаются только из админки компонента sitemap_xml '
+                . 'или инструментом sitemap_generate; ссылки Sitemap: в robots.txt обновляются при генерации. '
+                . 'Публичный /sitemap2.xml отключён и отдаёт 404. Предпросмотр в ответе — это XML по текущей БД, '
+                . 'файлы он не меняет.',
+        );
+    }
+
+    private function toolSitemapGenerate(array $args)
+    {
+        $model = $this->sitemapModel();
+        $result = $model->generate();
+        $files = $model->get_files_status();
+
+        $errors = array();
+        if (!$result['sitemap']['written']) {
+            $errors[] = 'sitemap.xml: ' . ($result['sitemap']['error'] !== '' ? $result['sitemap']['error'] : 'не записан');
+        }
+        if (!$result['feeds']['written'] && $result['feeds']['error'] !== '') {
+            $errors[] = 'sitemap_feeds.xml: ' . $result['feeds']['error'];
+        }
+        if (!empty($result['robots']['error'])) {
+            $errors[] = 'robots.txt: ' . $result['robots']['error'];
+        }
+
+        return array(
+            'ok' => empty($errors),
+            'result' => $result,
+            'files' => $files,
+            'errors' => $errors,
+            'note' => 'Операция та же, что кнопка в админке компонента sitemap_xml. '
+                . 'Публичный /sitemap2.xml отключён и отдаёт 404.',
         );
     }
 

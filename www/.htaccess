@@ -66,6 +66,10 @@ php_value post_max_size 10M
 <IfModule mod_rewrite.c>
 RewriteEngine on
 
+# The old public sitemap generator endpoint must never return 200.
+# Sitemap files are generated only from the admin panel (or MCP sitemap_generate).
+RewriteRule ^sitemap2\.xml$ - [R=404,L]
+
 
 # Canonical host: strip "www." while preserving the original scheme.
 # Do NOT force http -> https here. On most shared hosting / CDN setups TLS

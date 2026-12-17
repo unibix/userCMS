@@ -3,11 +3,12 @@
  * sitemap_xml — модель компонента.
  *
  * Генерирует физические файлы карты в корне сайта (ROOT_DIR):
- *   - sitemap.xml              — страницы сайта (<urlset>, <loc> + <lastmod>)
- *   - sitemap-feeds-<дата>.xml — фиды/карты компонентов (<sitemapindex>), создаётся только если фиды есть
+ *   - sitemap.xml        — страницы сайта (<urlset>, <loc> + <lastmod>)
+ *   - sitemap_feeds.xml  — фиды/карты компонентов (<sitemapindex>), создаётся только если фиды есть
  * и проверяет/добавляет ссылки Sitemap: в robots.txt.
  *
- * Обращение к компоненту больше НЕ отдаёт XML на лету — только пишет файлы.
+ * Генерация выполняется только из админки компонента (back_end) и через MCP-инструмент
+ * sitemap_generate. Публичный запрос /sitemap2.xml больше не генерирует карту и отдаёт 404.
  */
 
 class model_component_core_sitemap_xml {
@@ -16,25 +17,40 @@ class model_component_core_sitemap_xml {
 	public $root_dir;
 	public $site_url;
 
-	function __construct($dbh){
+	/**
+	 * @param PDO|object $dbh
+	 * @param string|null $site_url явный URL сайта (нужен при вызове из MCP без SITE_URL)
+	 */
+	function __construct($dbh, $site_url = null){
 		$this->dbh = $dbh;
 		$this->root_dir = defined('ROOT_DIR') ? ROOT_DIR : (defined('MCP_ROOT_DIR') ? MCP_ROOT_DIR : dirname(__DIR__, 4));
-		$this->site_url = defined('SITE_URL') ? SITE_URL : (isset($_SERVER['HTTP_HOST']) ? 'http://' . $_SERVER['HTTP_HOST'] : '');
+		if ($site_url !== null && $site_url !== '') {
+			$this->site_url = rtrim((string)$site_url, '/');
+		} elseif (defined('SITE_URL')) {
+			$this->site_url = rtrim(SITE_URL, '/');
+		} elseif (isset($_SERVER['HTTP_HOST'])) {
+			$this->site_url = 'http://' . $_SERVER['HTTP_HOST'];
+		} else {
+			$this->site_url = '';
+		}
 	}
 
 	/* ---------- страницы сайта ---------- */
 
 	/**
 	 * Дерево страниц из main: url + lastmod (unix timestamp).
-	 * Исключает служебные имена карт, чтобы карта не ссылалась сама на себя.
+	 * Исключает служебные имена карт и старую точку входа sitemap_xml,
+	 * чтобы карта не ссылалась сама на себя.
 	 */
 	public function get_pages($parent_id = 0, $parent_url = '/', $level = 0){
-		static $retval = array();
-		if ($parent_id == 0) $retval = array();
+		$retval = array();
+		$base = rtrim($this->site_url, '/');
 
 		$sql = "SELECT * FROM main
 				WHERE parent_id = '" . (int)$parent_id . "'
-					AND url NOT IN ('sitemap.xml', 'sitemap2.xml', 'sitemap-feeds.xml', 'sitemap-feeds')
+					AND component != 'sitemap_xml'
+					AND url NOT IN ('sitemap.xml', 'sitemap2.xml', 'sitemap_feeds.xml', 'sitemap-feeds.xml', 'sitemap-feeds')
+					AND url NOT LIKE 'sitemap-feeds-%'
 				ORDER BY id ASC";
 
 		$results = $this->dbh->query($sql);
@@ -43,12 +59,15 @@ class model_component_core_sitemap_xml {
 			$lastmod = !empty($result['date_edit']) ? $result['date_edit'] : $result['date_add'];
 			if ($result['url'] != '/') {
 				$retval[] = array(
-					'url'     => SITE_URL . $parent_url . $result['url'],
+					'url'     => $base . $parent_url . $result['url'],
 					'lastmod' => $lastmod,
 				);
-				$this->get_pages($result['id'], $parent_url . $result['url'] . '/', $level + 1);
+				$children = $this->get_pages($result['id'], $parent_url . $result['url'] . '/', $level + 1);
+				if (!empty($children)) {
+					$retval = array_merge($retval, $children);
+				}
 			} else {
-				$retval[] = array('url' => SITE_URL, 'lastmod' => $lastmod);
+				$retval[] = array('url' => $base, 'lastmod' => $lastmod);
 			}
 		}
 
@@ -56,13 +75,14 @@ class model_component_core_sitemap_xml {
 	}
 
 	/**
-	 * Фиды/карты компонентов для sitemap-feeds-<дата>.xml:
+	 * Фиды/карты компонентов для sitemap_feeds.xml:
 	 * 1) константа SITEMAP_FEEDS (массив URL) — задаётся в mcp.php/config при необходимости;
 	 * 2) точки входа компонентов (main.component != 'pages') — разделы вроде /news/, /gallery/.
-	 * Если фидов нет — sitemap-feeds.xml не создаётся и ссылка в robots.txt не добавляется.
+	 * Если фидов нет — sitemap_feeds.xml удаляется, а ссылка в robots.txt не добавляется.
 	 */
 	public function get_feeds(){
 		$feeds = array();
+		$base = rtrim($this->site_url, '/');
 
 		if (defined('SITEMAP_FEEDS') && is_array(SITEMAP_FEEDS)) {
 			foreach (SITEMAP_FEEDS as $f) {
@@ -71,10 +91,24 @@ class model_component_core_sitemap_xml {
 			}
 		}
 
-		$rows = $this->dbh->query("SELECT url, date_edit, date_add FROM main WHERE component != 'pages' AND url != '' AND url != '/' ORDER BY id ASC");
+		$rows = $this->dbh->query("SELECT url, date_edit, date_add FROM main
+			WHERE component != 'pages'
+				AND component != 'sitemap_xml'
+				AND url != ''
+				AND url != '/'
+				AND url NOT IN ('sitemap.xml', 'sitemap2.xml', 'sitemap_feeds.xml', 'sitemap-feeds.xml', 'sitemap-feeds')
+				AND url NOT LIKE 'sitemap-feeds-%'
+			ORDER BY id ASC");
 		foreach ($rows as $row) {
-			$u = SITE_URL . '/' . $row['url'];
-			if (!in_array($u, $feeds, true)) $feeds[] = array('url' => $u, 'lastmod' => (!empty($row['date_edit']) ? $row['date_edit'] : $row['date_add']));
+			$u = $base . '/' . $row['url'];
+			$exists = false;
+			foreach ($feeds as $f) {
+				$fu = is_array($f) ? (string)$f['url'] : (string)$f;
+				if ($fu === $u) { $exists = true; break; }
+			}
+			if (!$exists) {
+				$feeds[] = array('url' => $u, 'lastmod' => (!empty($row['date_edit']) ? $row['date_edit'] : $row['date_add']));
+			}
 		}
 
 		// нормализуем: строки превращаем в массив url+lastmod
@@ -92,18 +126,34 @@ class model_component_core_sitemap_xml {
 		return date('c', $ts);
 	}
 
-	/* ---------- генерация ---------- */
+	/* ---------- предпросмотр и генерация ---------- */
 
 	/**
-	 * Пишет sitemap.xml и (если есть фиды) sitemap-feeds-<дата>.xml в корень сайта,
+	 * Предпросмотр XML без записи файлов (используется MCP sitemap_get).
+	 */
+	public function preview(){
+		$pages = $this->get_pages();
+		$feeds = $this->get_feeds();
+		return array(
+			'pages' => $pages,
+			'feeds' => $feeds,
+			'sitemap_xml' => $this->build_sitemap_xml($pages),
+			'feeds_xml' => !empty($feeds) ? $this->build_feeds_xml($feeds) : '',
+		);
+	}
+
+	/**
+	 * Пишет sitemap.xml и (если есть фиды) sitemap_feeds.xml в корень сайта,
 	 * затем проверяет/вписывает ссылки Sitemap: в robots.txt.
-	 * Возвращает отчёт для админки/журнала.
+	 * Возвращает отчёт для админки/журнала/MCP.
 	 */
 	public function generate(){
 		$result = array(
 			'sitemap' => array('file' => 'sitemap.xml', 'written' => false, 'count' => 0, 'error' => ''),
-			'feeds'   => array('file' => '', 'written' => false, 'count' => 0, 'error' => ''),
+			'feeds'   => array('file' => 'sitemap_feeds.xml', 'written' => false, 'removed' => false, 'count' => 0, 'error' => ''),
 			'robots'  => array('updated' => false, 'error' => ''),
+			'site_url' => $this->site_url,
+			'root_dir' => $this->root_dir,
 		);
 
 		$pages = $this->get_pages();
@@ -113,16 +163,28 @@ class model_component_core_sitemap_xml {
 		if (!$result['sitemap']['written']) $result['sitemap']['error'] = 'Нет прав на запись в корень сайта';
 
 		$feeds = $this->get_feeds();
+		$feeds_written = false;
 		if (!empty($feeds)) {
-			$feeds_file = 'sitemap-feeds-' . date('Y-m-d') . '.xml';
+			$feeds_file = 'sitemap_feeds.xml';
 			$fx = $this->build_feeds_xml($feeds);
 			$result['feeds']['file'] = $feeds_file;
 			$result['feeds']['count'] = count($feeds);
 			$result['feeds']['written'] = $this->write_file($feeds_file, $fx);
+			$feeds_written = $result['feeds']['written'];
 			if (!$result['feeds']['written']) $result['feeds']['error'] = 'Нет прав на запись в корень сайта';
+		} else {
+			// Фидов нет — убираем устаревший файл, чтобы он не оставался доступным.
+			$stale = $this->root_dir . '/sitemap_feeds.xml';
+			if (file_exists($stale)) {
+				if (@unlink($stale)) {
+					$result['feeds']['removed'] = true;
+				} else {
+					$result['feeds']['error'] = 'Не удалось удалить устаревший sitemap_feeds.xml';
+				}
+			}
 		}
 
-		$result['robots'] = $this->ensure_robots_sitemap($feeds);
+		$result['robots'] = $this->ensure_robots_sitemap($feeds, $feeds_written);
 
 		return $result;
 	}
@@ -180,20 +242,22 @@ class model_component_core_sitemap_xml {
 	protected function write_file($name, $content){
 		$path = $this->root_dir . '/' . $name;
 		$dir = dirname($path);
-		if (!is_dir($dir) || !is_writable($dir)) return false;
+		if (!is_dir($dir)) return false;
 		$tmp = $dir . '/.' . $name . '.tmp';
-		if (file_put_contents($tmp, $content, LOCK_EX) === false) return false;
-		return @rename($tmp, $path);
+		if (@file_put_contents($tmp, $content, LOCK_EX) === false) return false;
+		if (!@rename($tmp, $path)) { @unlink($tmp); return false; }
+		return true;
 	}
 
 	/**
 	 * Проверяет robots.txt в корне сайта:
 	 * - оставляет все строки, кроме начинающихся с "Sitemap:" (и закомментированных "#Sitemap:");
-	 * - дописывает актуальные Sitemap: <site_url>/sitemap.xml и, если есть фиды, Sitemap: <site_url>/sitemap-feeds-<дата>.xml.
+	 * - дописывает актуальные Sitemap: <site_url>/sitemap.xml и, если sitemap_feeds.xml записан,
+	 *   Sitemap: <site_url>/sitemap_feeds.xml.
 	 * Если файла нет — создаёт его с шапкой User-agent: * и ссылками.
 	 * Возвращает ['updated' => bool, 'error' => string].
 	 */
-	protected function ensure_robots_sitemap(array $feeds){
+	protected function ensure_robots_sitemap(array $feeds, $feeds_written = null){
 		$robots_path = $this->root_dir . '/robots.txt';
 		$out = array('updated' => false, 'error' => '');
 
@@ -215,10 +279,11 @@ class model_component_core_sitemap_xml {
 			$kept[] = $line;
 		}
 
+		$add_feeds = ($feeds_written === null) ? !empty($feeds) : (bool)$feeds_written;
 		$sitemap_url = rtrim($this->site_url, '/') . '/sitemap.xml';
 		$add = array('Sitemap: ' . $sitemap_url);
-		if (!empty($feeds)) {
-			$feeds_url = rtrim($this->site_url, '/') . '/sitemap-feeds-' . date('Y-m-d') . '.xml';
+		if ($add_feeds) {
+			$feeds_url = rtrim($this->site_url, '/') . '/sitemap_feeds.xml';
 			$add[] = 'Sitemap: ' . $feeds_url;
 		}
 
@@ -234,12 +299,32 @@ class model_component_core_sitemap_xml {
 			return $out;
 		}
 
-		if (!is_writable($robots_path) && file_exists($robots_path)) {
-			$out['error'] = 'robots.txt не доступен для записи';
-			return $out;
-		}
+		// Не полагаемся на is_writable(): на Windows он может вернуть false для доступного файла.
+		// Пробуем записать и сообщаем об ошибке, только если запись действительно не удалась.
 		$out['updated'] = (@file_put_contents($robots_path, $final, LOCK_EX) !== false);
-		if (!$out['updated']) $out['error'] = 'Не удалось записать robots.txt';
+		if (!$out['updated']) {
+			$out['error'] = (file_exists($robots_path) && !is_writable($robots_path))
+				? 'robots.txt не доступен для записи'
+				: 'Не удалось записать robots.txt';
+		}
 		return $out;
+	}
+
+	/**
+	 * Состояние файлов для админки: sitemap.xml и sitemap_feeds.xml в корне сайта.
+	 */
+	public function get_files_status(){
+		$status = array();
+		foreach (array('sitemap.xml', 'sitemap_feeds.xml') as $name) {
+			$path = $this->root_dir . '/' . $name;
+			$exists = is_file($path);
+			$status[$name] = array(
+				'file' => $name,
+				'exists' => $exists,
+				'size' => $exists ? filesize($path) : 0,
+				'mtime' => $exists ? filemtime($path) : 0,
+			);
+		}
+		return $status;
 	}
 }

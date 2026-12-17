@@ -107,7 +107,8 @@ curl -s https://example.ru/mcp.php \
 | `text_files_list` | — | Доступные текстовые файлы в корне сайта и `.well-known` |
 | `text_files_get` | `name` | Прочитать файл, получить размер, mtime и sha256 |
 | `text_files_update` | `name`, `content`, `expected_sha256`, `create` | Создать или перезаписать разрешённый текстовый файл |
-| `sitemap_get` | `include_xml`, `include_urls` | Показать статический `sitemap.xml` и динамический sitemap компонента `sitemap_xml` |
+| `sitemap_get` | `include_xml`, `include_urls` | Показать файлы `sitemap.xml`/`sitemap_feeds.xml`, предпросмотр XML по текущей БД и устаревшие точки входа `sitemap_xml` |
+| `sitemap_generate` | — | Создать/обновить `sitemap.xml`, `sitemap_feeds.xml` и ссылки `Sitemap:` в `robots.txt` (как кнопка в админке) |
 | `redirects_list` | — | Показать статус аддона `redirect_301` и его правила |
 | `redirect_merge` | `old_path`, `new_path`, `overwrite`, `activate` | Добавить 301-редирект со старого URL на новый |
 | `menus_list` | `include_items`, `include_theme` | Показать меню БД и статические меню темы, блоки и позиции |
@@ -448,35 +449,24 @@ URL меняется только при передаче `slug` или `new_pat
 
 ## Sitemap
 
-В стандартной поставке UserCMS есть два разных компонента:
+В стандартной поставке UserCMS два разных компонента:
 
-- `sitemap_xml` — XML-карта для поисковиков; XML генерируется на лету из `main`, физического файла нет;
+- `sitemap_xml` — XML-карты для поисковиков: физические `/sitemap.xml` (страницы из `main`) и `/sitemap_feeds.xml` (лента фидов и точек входа компонентов). Файлы создаются **только из админки** (компонент «Карта сайта .xml», `/admin/sitemap_xml`, кнопка «Создать/обновить sitemap.xml и sitemap_feeds.xml») или через MCP `sitemap_generate`; публичный запрос генерацию не запускает.
 - `sitemap` — HTML-карта сайта, это не XML-фид.
 
-В демо-сайте XML-карта подключена как `/sitemap2.xml`. Модель `components/sitemap/front_end/model_component_core_sitemap.php` рекурсивно обходит `main` от `parent_id=0`, строит URL по `parent_id` и исключает строку `main.url='sitemap2.xml'` (чтобы карта не включала саму себя).
+Старый публичный `/sitemap2.xml` отключён и отдаёт **404**: правило в `.htaccess`, у компонента `sitemap_xml` удалена папка `front_end`, а ядро возвращает 404 для компонента из `main` без front-end контроллера. На nginx добавьте `location = /sitemap2.xml { return 404; }`. Не создавайте в `main` страницу с URL `sitemap.xml` или `sitemap_feeds.xml` — она перекроет физический файл.
 
 `sitemap_get`:
 
-- читает физический `sitemap.xml` в корне, если он есть, и отдаёт `content`, `size`, `mtime`, `sha256`;
-- показывает предпросмотр динамической карты по текущей БД: `dynamic.xml`, `dynamic.urls`, `dynamic.count`, `dynamic.entry_points`, `dynamic.how_it_works`;
-- возвращает `effective`: `static` (есть файл), `component` (файла нет, но активен `sitemap_xml`) или `none`;
-- выдаёт предупреждения, если есть и файл, и компонент, или если точка входа компонента не найдена.
+- проверяет физические `sitemap.xml` и `sitemap_feeds.xml` в корне: `exists`, `size`, `mtime`, `mtime_iso`, `sha256`, `truncated`, а с `include_xml=true` — `content`;
+- показывает предпросмотр по текущей БД через модель `sitemap_xml/back_end`: `preview.page_count`, `preview.feed_count`, `preview.sitemap_xml`, `preview.feeds_xml`, а с `include_urls=true` — `preview.urls` и `preview.feeds`;
+- возвращает `effective`: `static` (есть `sitemap.xml`) или `none`;
+- перечисляет `stale_entry_points` — оставшиеся в `main` строки с `component='sitemap_xml'` (их путь теперь должен отдавать 404; удалите строку из `main`);
+- выдаёт `warnings` об отсутствующих файлах, устаревших точках входа и усечённом чтении.
 
-`sitemap_get` только читает. Сгенерировать или обновить `sitemap.xml` автоматически он не умеет; статический файл можно записать через `text_files_update` с именем `sitemap.xml`. Динамическую карту компонент обновляет сам при каждом запросе.
+`sitemap_get` только читает и файлы не меняет. Для генерации вызовите `sitemap_generate` (мутирующий инструмент, автобэкап БД перед вызовом): он вызывает ту же модель, что кнопка в админке, возвращает `ok`, `result`, `files`, `errors`. При наличии фидов пишется `sitemap_feeds.xml`, а если фидов нет — устаревший файл удаляется и ссылка на него из `robots.txt` убирается. Строки `Sitemap:` в `robots.txt` обновляются на `sitemap.xml` и (только при реально записанном файле) `sitemap_feeds.xml`.
 
-Если физический `sitemap.xml` и компонент `sitemap_xml` включены одновременно, они не конфликтуют, только если отдают разные URL. Статический файл будет доступен по `/sitemap.xml`, а компонент — по своему пути (например, `/sitemap2.xml`).
-
-### План: две карты
-
-В `PROJECT.md` зафиксирован план развести карты:
-
-1. Физический `/sitemap.xml` — статические и ручные URL или снимок ключевых разделов.
-2. Динамический `/sitemap2.xml` — то, что компонент `sitemap_xml` строит из `main`.
-3. Не дублировать URL: статическая карта содержит только то, чего нет в динамической, либо является понятным снимком.
-4. Не создавать в `main` pages-страницу с URL `sitemap.xml`, чтобы не перекрыть физический файл.
-5. В `robots.txt` указать основной вход. Если нужен один канонический URL, сделать `/sitemap.xml` в виде `<sitemapindex>` со ссылками на статическую часть и `/sitemap2.xml`.
-
-Пока это план: MCP не генерирует две карты автоматически и не поддерживает их синхронизацию.
+Если `sitemap_generate` вернул ошибку записи, проверьте права на каталог сайта; `sitemap_get` при этом покажет, какие файлы всё же записались.
 
 ## Типовой сценарий для агента
 
@@ -530,7 +520,7 @@ URL меняется только при передаче `slug` или `new_pat
 - `pages_delete` удаляет только `component=pages` и не удаляет записи компонентов.
 - Меню БД меняются через `menu_*`; статические меню темы автоматически не находятся и не переписываются — для них нужен `file_update` по конкретному `*.tpl`.
 - `backup_restore` распаковывает архив поверх файлов; это не откат к чистой установке.
-- Статические и динамические sitemap не синхронизируются автоматически.
+- Sitemap-файлы не обновляются автоматически при изменении страниц: после правок вызовите `sitemap_generate` или кнопку в админке. Публичный `/sitemap2.xml` отключён и отдаёт 404.
 - Автобэкап делает только копию БД; полные архивы создаются через `backup_create` или штатным бэкапом админки. `backups_purge` автоматически не запускается.
 
 ## См. также
