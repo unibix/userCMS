@@ -74,6 +74,7 @@ class controller_component_core_pages extends component {
 			$this->data[$image_field] = isset($_POST[$image_field]) ? trim((string)$_POST[$image_field]) : (isset($result[$image_field]) ? (string)$result[$image_field] : '');
 		}
 		$this->validate_schema_data();
+		$this->process_price_data(isset($result['price']) ? $result['price'] : '');
 		if (isset($_POST['page_name'])) {
 			$this->data['name'] = $_POST['page_name'];
 			if (empty($this->data['name'])) {
@@ -222,6 +223,7 @@ class controller_component_core_pages extends component {
 			$this->data[$image_field] = isset($_POST[$image_field]) ? trim((string)$_POST[$image_field]) : '';
 		}
 		$this->validate_schema_data();
+		$this->process_price_data('');
 		if (isset($_POST['page_name'])) {
 			$this->data['name'] = $_POST['page_name'];
 			if (empty($this->data['name'])) {
@@ -363,6 +365,37 @@ class controller_component_core_pages extends component {
 		return $this->page;
 	}
 	
+	/**
+	 * Разбирает и проверяет данные вкладки «Прайс».
+	 * Результат: $this->data['price_data'] (канонический массив),
+	 * $this->data['price_issues'] (ошибки по строкам), $this->data['price'] (JSON для БД).
+	 */
+	protected function process_price_data($stored_price = '') {
+		$this->load_helper('price');
+		if (isset($_POST['price_titles']) || isset($_POST['price_rows'])) {
+			$titles = isset($_POST['price_titles']) && is_array($_POST['price_titles']) ? $_POST['price_titles'] : array();
+			$columns = array();
+			foreach (helper_price::keys() as $key) {
+				$columns[] = array(
+					'key' => $key,
+					'title' => isset($titles[$key]) && is_scalar($titles[$key]) ? trim((string)$titles[$key]) : '',
+				);
+			}
+			$rows = isset($_POST['price_rows']) && is_array($_POST['price_rows']) ? $_POST['price_rows'] : array();
+			$price_data = helper_price::normalize(array('columns' => $columns, 'rows' => $rows));
+		} else {
+			$price_data = helper_price::decode($stored_price);
+		}
+
+		$issues = helper_price::issues($price_data);
+		foreach ($issues as $issue) {
+			$this->data['errors'][] = 'Прайс, строка ' . $issue['line'] . ': ' . $issue['message'];
+		}
+		$this->data['price_data'] = $price_data;
+		$this->data['price_issues'] = helper_price::issues_map($price_data);
+		$this->data['price'] = helper_price::encode($price_data);
+	}
+
 	protected function validate_schema_data() {
 		$allowed = array('', 'WebPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'Article', 'NewsArticle', 'BlogPosting', 'Product', 'Service', 'FAQPage', 'HowTo', 'Event', 'Recipe', 'ItemList');
 		if (!in_array($this->data['schema_type'], $allowed, true)) {

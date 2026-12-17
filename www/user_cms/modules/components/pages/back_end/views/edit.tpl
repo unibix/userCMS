@@ -27,6 +27,7 @@
 			<li><a class="tab_main active">Основное</a></li>
 			<li><a class="tab_seo">SEO</a></li>
 			<li><a class="tab_schema">Микроразметка</a></li>
+			<li><a class="tab_price">Прайс</a></li>
 			<li><a class="tab_images">Изображения</a></li>
 			<li><a class="tab_view">Вид</a></li>
 		</ul>
@@ -108,7 +109,11 @@
 					<textarea name="page_schema_data" id="page_schema_data" rows="14" style="width:100%;font-family:monospace;"><?php echo htmlspecialchars(isset($schema_data) ? $schema_data : '', ENT_QUOTES, 'UTF-8'); ?></textarea>
 					<p class="hint">Пример: {"offers":{"price":"1000","priceCurrency":"RUB"},"faq":[{"question":"Вопрос","answer":"Ответ"}]}. Поле faq выводит блок «Частые вопросы» на странице и разметку FAQPage.</p>
 				</div>
-			</div>			<div id="tab_images">
+			</div>
+			<div id="tab_price">
+				<?php include __DIR__ . '/price_tab.tpl'; ?>
+			</div>
+			<div id="tab_images">
 				<?php if (!empty($main_image)) { ?>
 				<img src="<?php echo htmlspecialchars(SITE_URL . $main_image, ENT_QUOTES, 'UTF-8'); ?>" alt="" style="max-width:300px;display:block;margin-bottom:5px;">
 				<div class="form-group form-check">

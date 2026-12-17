@@ -106,6 +106,8 @@ final class UserCmsMcpServer
     private $autoBackupInfo = null;
     /** @var array */
     private $componentMetaCache = array();
+    /** @var bool|null */
+    private $priceColumnAvailable = null;
 
     public function __construct($root)
     {
@@ -317,6 +319,9 @@ final class UserCmsMcpServer
                         . 'следует менять по инструкции компонента: component_info. '
                         . 'Перед первым изменением в сессии сервер автоматически делает копию БД '
                         . 'db-YYYY-MM-DD-HH-MM-SS.sqlite в /temp/backups. '
+                        . 'Цены страниц хранятся в pages.price (JSON) и управляются price_get/price_set/prices_list; '
+                        . 'значение price — произвольный текст («1500», «от 1000», «1000руб», «1000\\2000», «1000 $»); '
+                        . 'на сайте выводятся шорткодом {plugin:price=0} (текущая страница) или {plugin:price=<id>}. '
                         . 'Перед восстановлением обязателен confirm=true; сервер сам создаёт safety-бэкап БД.',
                 );
             case 'ping':
@@ -399,6 +404,12 @@ final class UserCmsMcpServer
                 return $this->toolPagesUpdate($args);
             case 'pages_delete':
                 return $this->toolPagesDelete($args);
+            case 'prices_list':
+                return $this->toolPricesList($args);
+            case 'price_get':
+                return $this->toolPriceGet($args);
+            case 'price_set':
+                return $this->toolPriceSet($args);
             case 'file_read':
                 return $this->toolFileRead($args);
             case 'file_create':
@@ -458,6 +469,7 @@ final class UserCmsMcpServer
             'pages_create',
             'pages_update',
             'pages_delete',
+            'price_set',
             'text_files_update',
             'file_create',
             'file_update',
@@ -923,11 +935,13 @@ final class UserCmsMcpServer
             $this->toolDef(
                 'pages_get',
                 'Получить страницу',
-                'Вернуть одну страницу по id или path (например /about/team) со всеми полями main и текстом pages.',
+                'Вернуть одну страницу по id или path (например /about/team) со всеми полями main и текстом pages. '
+                    . 'Поле price содержит прайс страницы из pages.price (columns, rows, raw, issues).',
                 $this->objectSchema(array(
                     'id' => array('type' => 'integer', 'description' => 'ID строки main.'),
                     'path' => $this->strSchema('Полный путь (например /about/team) или полный URL сайта.'),
                     'include_content' => array('type' => 'boolean', 'description' => 'Вернуть текст страницы (по умолчанию true).', 'default' => true),
+                    'include_price' => array('type' => 'boolean', 'description' => 'Вернуть поле price (по умолчанию true).', 'default' => true),
                 ), array()),
                 array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
             ),
@@ -978,6 +992,57 @@ final class UserCmsMcpServer
                     'theme_view' => $this->strSchema('Новый шаблон темы.'),
                 ), array()),
                 array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false)
+            ),
+            $this->toolDef(
+                'prices_list',
+                'Все цены на сайте',
+                'Возвращает прайсы всех страниц из pages.price для перепроверки: id/name/path/url страницы, '
+                    . 'канонические columns и rows, raw JSON, найденные проблемы (issues) и количество строк. '
+                    . 'По умолчанию только страницы с непустым прайсом; include_empty=true добавляет и остальные страницы. '
+                    . 'search ищет по name, path и url.',
+                $this->objectSchema(array(
+                    'include_empty' => array('type' => 'boolean', 'description' => 'Включить страницы без прайса.', 'default' => false),
+                    'search' => $this->strSchema('Поиск по названию, пути и URL страницы.'),
+                    'limit' => array('type' => 'integer', 'description' => 'Максимум страниц (по умолчанию 200, максимум 1000).', 'default' => MCP_DEFAULT_PAGE_LIMIT),
+                    'offset' => array('type' => 'integer', 'description' => 'Смещение.', 'default' => 0),
+                ), array()),
+                array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'price_get',
+                'Получить прайс страницы',
+                'Возвращает pages.price страницы (id или path) в каноническом виде: columns '
+                    . '(name, extra, old_price, price с названиями), rows (name, extra, old_price, price), raw JSON и issues. '
+                    . 'Скрытие пустых столбцов и «цены без скидки» выполняется только при выводе плагином.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID строки main.'),
+                    'path' => $this->strSchema('Полный путь (например /price) или URL сайта.'),
+                ), array()),
+                array('readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true)
+            ),
+            $this->toolDef(
+                'price_set',
+                'Изменить прайс страницы',
+                'Записывает pages.price страницы (id или path). Передайте либо rows — массив объектов '
+                    . '{name, extra, old_price, price} (пустой массив очищает прайс), либо raw — JSON-строку того же формата. '
+                    . 'columns — необязательные названия столбцов: объект {"name": "...", "extra": "...", "old_price": "...", "price": "..."} '
+                    . 'или массив {"key": "...", "title": "..."}; по умолчанию сохраняются текущие названия. '
+                    . 'В каждой непустой строке обязательна price — произвольная строка с ценой: число («1500», «1500,50»), «от 1000», «от 1000 рублей за сеанс», «1000руб», «1000\\2000», «1000 $» и т. п. old_price, если указана, должна по наибольшему числу в тексте быть строго больше price (для двух значений «1000\\2000» сравнивается 2000); если чисел нет — не должна совпадать с price. '
+                    . 'Обновляет date_edit страницы.',
+                $this->objectSchema(array(
+                    'id' => array('type' => 'integer', 'description' => 'ID строки main.'),
+                    'path' => $this->strSchema('Полный путь (например /price) или URL сайта.'),
+                    'rows' => array(
+                        'type' => 'array',
+                        'description' => 'Строки прайса: [{"name":"...", "extra":"...", "old_price":"...", "price":"..."}]. Пустой массив очищает прайс.',
+                        'items' => array('type' => 'object'),
+                    ),
+                    'columns' => array(
+                        'description' => 'Названия столбцов прайса: объект key->title или массив {key,title}.',
+                    ),
+                    'raw' => $this->strSchema('Готовая JSON-строка прайса {"columns":[...],"rows":[...]}. Взаимоисключима с rows.'),
+                ), array()),
+                array('readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true)
             ),
             $this->toolDef(
                 'component_info',
@@ -2356,6 +2421,9 @@ final class UserCmsMcpServer
         if (!$includeContent) {
             unset($data['text']);
         }
+        if ($this->optionalBool($args, 'include_price', true)) {
+            $data['price'] = $this->mcpPricePayload(isset($row['price']) ? $row['price'] : '');
+        }
         $result = array('page' => $data);
         if ($data['handler'] !== 'pages') {
             $result['warnings'] = array(
@@ -2420,8 +2488,9 @@ final class UserCmsMcpServer
     private function fetchPageRow($id, $withText = true)
     {
         if ($withText) {
+            $priceSelect = $this->mcpPriceColumnAvailable() ? 'p.price' : "'' AS price";
             return $this->fetchOne(
-                'SELECT m.*, p.text, p.id AS page_id FROM main m LEFT JOIN pages p ON p.main_id = m.id WHERE m.id = ? LIMIT 1',
+                'SELECT m.*, p.text, ' . $priceSelect . ', p.id AS page_id FROM main m LEFT JOIN pages p ON p.main_id = m.id WHERE m.id = ? LIMIT 1',
                 array((int) $id)
             );
         }
@@ -4660,6 +4729,351 @@ final class UserCmsMcpServer
             ),
             'menu_references' => $menuRefs,
             'warnings' => $warnings,
+        );
+    }
+
+    // ---------------------------------------------------------------------
+    // Prices (pages.price)
+    // ---------------------------------------------------------------------
+
+    private function mcpPriceColumnAvailable()
+    {
+        if ($this->priceColumnAvailable !== null) {
+            return $this->priceColumnAvailable;
+        }
+        $this->priceColumnAvailable = false;
+        try {
+            foreach ($this->fetchAll('PRAGMA table_info(pages)') as $column) {
+                if (isset($column['name']) && $column['name'] === 'price') {
+                    $this->priceColumnAvailable = true;
+                    break;
+                }
+            }
+        } catch (Throwable $e) {
+            $this->priceColumnAvailable = false;
+        }
+        return $this->priceColumnAvailable;
+    }
+
+    private function mcpPriceRequireColumn()
+    {
+        if (!$this->mcpPriceColumnAvailable()) {
+            throw new UserCmsMcpException('В таблице pages нет столбца price. Установите обновление CMS (миграция 20261217_pages_price.sql).');
+        }
+    }
+
+    private function mcpPriceHelper()
+    {
+        if (!class_exists('helper_price')) {
+            $candidates = array(
+                $this->root . '/user_cms/modules/helpers/helper_price.php',
+                $this->root . '/modules/helpers/helper_price.php',
+            );
+            foreach ($candidates as $file) {
+                if (is_file($file)) {
+                    require_once $file;
+                    break;
+                }
+            }
+        }
+        if (!class_exists('helper_price')) {
+            throw new UserCmsMcpException('Не найден helper_price.php. Установите обновление CMS с поддержкой цен.');
+        }
+    }
+
+    private function mcpPricePayload($raw)
+    {
+        $this->mcpPriceHelper();
+        $raw = is_string($raw) ? trim($raw) : '';
+        $data = helper_price::decode($raw);
+        $count = count($data['rows']);
+        return array(
+            'has_price' => $count > 0,
+            'raw' => $count > 0 ? helper_price::encode($data) : '',
+            'columns' => $data['columns'],
+            'rows' => $data['rows'],
+            'rows_count' => $count,
+            'issues' => helper_price::issues($data),
+        );
+    }
+
+    private function mcpPriceMergeColumns(array $baseColumns, $input)
+    {
+        $allowed = array('name', 'extra', 'old_price', 'price');
+        $titles = array();
+        foreach ($baseColumns as $column) {
+            if (isset($column['key'])) {
+                $titles[$column['key']] = isset($column['title']) ? $column['title'] : '';
+            }
+        }
+        if ($input === null) {
+            $result = array();
+            foreach ($allowed as $key) {
+                if (isset($titles[$key])) {
+                    $result[] = array('key' => $key, 'title' => $titles[$key]);
+                }
+            }
+            return $result;
+        }
+        if (!is_array($input)) {
+            throw new UserCmsMcpException('Параметр columns должен быть объектом или массивом.');
+        }
+        if ($this->isSequentialArray($input)) {
+            foreach ($input as $index => $item) {
+                if (!is_array($item) || !isset($item['key']) || !is_string($item['key'])) {
+                    throw new UserCmsMcpException('columns[' . $index . '] должен быть объектом {"key":"...","title":"..."}.');
+                }
+                $key = $item['key'];
+                if (!in_array($key, $allowed, true)) {
+                    throw new UserCmsMcpException('columns[' . $index . ']: неизвестный ключ "' . $key . '". Допустимы name, extra, old_price, price.');
+                }
+                if (array_key_exists('title', $item) && $item['title'] !== null && !is_scalar($item['title'])) {
+                    throw new UserCmsMcpException('columns[' . $index . '].title должен быть строкой.');
+                }
+                $titles[$key] = isset($item['title']) ? trim((string) $item['title']) : '';
+            }
+        } else {
+            foreach ($input as $key => $title) {
+                $key = (string) $key;
+                if (!in_array($key, $allowed, true)) {
+                    throw new UserCmsMcpException('columns: неизвестный ключ "' . $key . '". Допустимы name, extra, old_price, price.');
+                }
+                if ($title !== null && !is_scalar($title)) {
+                    throw new UserCmsMcpException('columns.' . $key . ' должен быть строкой.');
+                }
+                $titles[$key] = trim((string) $title);
+            }
+        }
+        $result = array();
+        foreach ($allowed as $key) {
+            $result[] = array('key' => $key, 'title' => isset($titles[$key]) ? $titles[$key] : '');
+        }
+        return $result;
+    }
+
+    private function mcpPriceRowsFromArg($rows)
+    {
+        if (!is_array($rows)) {
+            throw new UserCmsMcpException('Параметр rows должен быть массивом объектов.');
+        }
+        $allowed = array('name', 'extra', 'old_price', 'price');
+        $normalizedRows = array();
+        foreach ($rows as $index => $row) {
+            if (!is_array($row)) {
+                throw new UserCmsMcpException('rows[' . $index . '] должен быть объектом.');
+            }
+            $out = array();
+            foreach ($row as $key => $value) {
+                $key = (string) $key;
+                if (!in_array($key, $allowed, true)) {
+                    throw new UserCmsMcpException('rows[' . $index . ']: неизвестное поле "' . $key . '". Допустимы name, extra, old_price, price.');
+                }
+                if ($value !== null && !is_scalar($value)) {
+                    throw new UserCmsMcpException('rows[' . $index . '].' . $key . ' должен быть строкой или числом.');
+                }
+                $out[$key] = $value === null ? '' : (string) $value;
+            }
+            $normalizedRows[] = $out;
+        }
+        return $normalizedRows;
+    }
+
+    private function mcpPriceIssueMessage(array $issues)
+    {
+        $parts = array();
+        foreach ($issues as $issue) {
+            $parts[] = 'строка ' . $issue['line'] . ': ' . $issue['message'];
+        }
+        return implode('; ', $parts);
+    }
+
+    private function mcpPriceValidateRaw($raw)
+    {
+        if (!is_string($raw)) {
+            throw new UserCmsMcpException('Параметр raw должен быть JSON-строкой.');
+        }
+        $trim = trim($raw);
+        if ($trim !== '') {
+            $decoded = json_decode($trim, true);
+            if (!is_array($decoded)) {
+                throw new UserCmsMcpException('raw должен быть корректным JSON-объектом ({"columns":[...],"rows":[...]}) или пустой строкой.');
+            }
+        }
+        return $trim;
+    }
+
+    private function toolPricesList(array $args)
+    {
+        $this->mcpPriceRequireColumn();
+        $this->mcpPriceHelper();
+        $includeEmpty = $this->optionalBool($args, 'include_empty', false);
+        $search = $this->optionalString($args, 'search', null);
+        $search = $search === null ? '' : trim($search);
+        $limit = $this->optionalInt($args, 'limit', MCP_DEFAULT_PAGE_LIMIT);
+        if ($limit === null || $limit < 1) {
+            throw new UserCmsMcpException('limit должен быть положительным целым.');
+        }
+        if ($limit > MCP_MAX_PAGE_LIMIT) {
+            $limit = MCP_MAX_PAGE_LIMIT;
+        }
+        $offset = $this->optionalInt($args, 'offset', 0);
+        if ($offset === null || $offset < 0) {
+            throw new UserCmsMcpException('offset не может быть отрицательным.');
+        }
+        $ctx = $this->loadPagesContext();
+        $priceMap = array();
+        foreach ($this->fetchAll('SELECT main_id, price FROM pages') as $p) {
+            $priceMap[(int) $p['main_id']] = isset($p['price']) ? (string) $p['price'] : '';
+        }
+        $items = array();
+        foreach ($ctx['rows'] as $row) {
+            $id = (int) $row['id'];
+            $raw = isset($priceMap[$id]) ? trim($priceMap[$id]) : '';
+            $data = helper_price::decode($raw);
+            $countRows = count($data['rows']);
+            if ($countRows === 0 && !$includeEmpty) {
+                continue;
+            }
+            $path = isset($ctx['paths'][$id]) ? $ctx['paths'][$id] : '/';
+            $name = isset($row['name']) ? (string) $row['name'] : '';
+            $url = $this->absolutePageUrl($path);
+            if ($search !== '') {
+                $matched = $this->textContains($name, $search)
+                    || $this->textContains($path, $search)
+                    || $this->textContains($url, $search);
+                if (!$matched) {
+                    continue;
+                }
+            }
+            $items[] = array(
+                'id' => $id,
+                'name' => $name,
+                'path' => $path,
+                'url' => $url,
+                'has_price' => $countRows > 0,
+                'rows_count' => $countRows,
+                'columns' => $data['columns'],
+                'rows' => $data['rows'],
+                'raw' => $raw,
+                'issues' => helper_price::issues($data),
+            );
+        }
+        usort($items, function ($a, $b) {
+            $cmp = strcmp($a['path'], $b['path']);
+            if ($cmp === 0) {
+                return $a['id'] === $b['id'] ? 0 : ($a['id'] < $b['id'] ? -1 : 1);
+            }
+            return $cmp;
+        });
+        $total = count($items);
+        $items = array_slice($items, $offset, $limit);
+        return array(
+            'site_url' => $this->siteUrl(),
+            'total' => $total,
+            'count' => count($items),
+            'offset' => $offset,
+            'limit' => $limit,
+            'prices' => $items,
+        );
+    }
+
+    private function toolPriceGet(array $args)
+    {
+        $this->mcpPriceRequireColumn();
+        $this->mcpPriceHelper();
+        $row = $this->locatePage($args, true);
+        $id = (int) $row['id'];
+        $ctx = $this->loadPagesContext();
+        $path = isset($ctx['paths'][$id]) ? $ctx['paths'][$id] : '/';
+        $raw = isset($row['price']) ? trim((string) $row['price']) : '';
+        $data = helper_price::decode($raw);
+        $countRows = count($data['rows']);
+        return array(
+            'page' => array(
+                'id' => $id,
+                'name' => isset($row['name']) ? (string) $row['name'] : '',
+                'path' => $path,
+                'url' => $this->absolutePageUrl($path),
+            ),
+            'has_price' => $countRows > 0,
+            'rows_count' => $countRows,
+            'columns' => $data['columns'],
+            'rows' => $data['rows'],
+            'raw' => $raw,
+            'issues' => helper_price::issues($data),
+        );
+    }
+
+    private function toolPriceSet(array $args)
+    {
+        $this->mcpPriceRequireColumn();
+        $this->mcpPriceHelper();
+        $row = $this->locatePage($args, true);
+        $id = (int) $row['id'];
+        $hasRows = array_key_exists('rows', $args) && $args['rows'] !== null;
+        $hasRaw = array_key_exists('raw', $args) && $args['raw'] !== null;
+        if (!$hasRows && !$hasRaw) {
+            throw new UserCmsMcpException('Укажите rows (массив строк) или raw (JSON-строка прайса).');
+        }
+        if ($hasRows && $hasRaw) {
+            throw new UserCmsMcpException('Параметры rows и raw взаимоисключимы.');
+        }
+        $hasColumns = array_key_exists('columns', $args);
+        $columnsArg = $hasColumns ? $args['columns'] : null;
+        $current = helper_price::decode(isset($row['price']) ? $row['price'] : '');
+        if ($hasRaw) {
+            $rawTrim = $this->mcpPriceValidateRaw($args['raw']);
+            $data = helper_price::normalize($rawTrim);
+            if ($hasColumns) {
+                $columns = $this->mcpPriceMergeColumns($data['columns'], $columnsArg);
+                $data = helper_price::normalize(array('columns' => $columns, 'rows' => $data['rows']));
+            }
+        } else {
+            $rows = $this->mcpPriceRowsFromArg($args['rows']);
+            $columns = $this->mcpPriceMergeColumns($current['columns'], $columnsArg);
+            $data = helper_price::normalize(array('columns' => $columns, 'rows' => $rows));
+        }
+        $issues = helper_price::issues($data);
+        if (count($issues) > 0) {
+            throw new UserCmsMcpException('Прайс не сохранён — ' . $this->mcpPriceIssueMessage($issues));
+        }
+        $encoded = helper_price::encode($data);
+        $pdo = $this->pdo();
+        $pdo->beginTransaction();
+        try {
+            $existing = $this->fetchOne('SELECT id FROM pages WHERE main_id = ? LIMIT 1', array($id));
+            if ($existing !== null) {
+                $stmt = $pdo->prepare('UPDATE pages SET price = ? WHERE main_id = ?');
+                $stmt->execute(array($encoded, $id));
+            } else {
+                $stmt = $pdo->prepare('INSERT INTO pages (main_id, text, price) VALUES (?, ?, ?)');
+                $stmt->execute(array($id, '', $encoded));
+            }
+            $stmt = $pdo->prepare('UPDATE main SET date_edit = ? WHERE id = ?');
+            $stmt->execute(array(time(), $id));
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw new UserCmsMcpException('Не удалось сохранить прайс: ' . $e->getMessage());
+        }
+        $ctx = $this->loadPagesContext();
+        $path = isset($ctx['paths'][$id]) ? $ctx['paths'][$id] : '/';
+        return array(
+            'updated' => true,
+            'page' => array(
+                'id' => $id,
+                'name' => isset($row['name']) ? (string) $row['name'] : '',
+                'path' => $path,
+                'url' => $this->absolutePageUrl($path),
+            ),
+            'has_price' => count($data['rows']) > 0,
+            'rows_count' => count($data['rows']),
+            'columns' => $data['columns'],
+            'rows' => $data['rows'],
+            'raw' => $encoded,
+            'issues' => array(),
         );
     }
 

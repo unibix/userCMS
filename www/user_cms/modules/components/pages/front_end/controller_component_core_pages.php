@@ -73,7 +73,7 @@ class controller_component_core_pages extends component {
 			$this->page = $this->action_404('404_not_found');
 			return $this->page;
 		} else {
-			$this->set_global_data('page_id', $page_info['id']);
+			$this->set_global_data('page_id', (int)$page_info['main_id']);
 			
 			$this->data['page_name'] = $page_info['name'];
 			$this->data['content'] = $page_info['text'];

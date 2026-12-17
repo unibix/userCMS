@@ -452,25 +452,42 @@ class user_cms_core {
    	function load_plugins() {
        	// загружаем плагины
 		$list_plugins_positions = $this->parse_html_for_plugins();
+		$plugins_count = isset($list_plugins_positions[0]) ? count($list_plugins_positions[0]) : 0;
 
-   		$i=0;
-   		foreach ($list_plugins_positions[1] as $plugin_position) {
+   		for ($i = 0; $i < $plugins_count; $i++) {
+   			$plugin_position = $list_plugins_positions[1][$i];
+   			$run_params = $list_plugins_positions[2][$i];
    			$html = '';
    			$sql = "SELECT * FROM activated_modules WHERE type='plugin' AND position = '" . $this->dbh->escape($plugin_position) . "' ORDER BY sort ASC";
    			$list_plugins = $this->dbh->query($sql);
    			
    			foreach($list_plugins as $plugin) {
 	   			if ($this->validate_sections($plugin['sections'])) {
-					$p = $this->load_plugin($plugin, $list_plugins_positions[2][$i]);
+					$p = $this->load_plugin($plugin, $run_params);
 					$this -> head .= isset($p['head']) ? $p['head'] : '';
 					$this -> body_end .= isset($p['body_end']) ? $p['body_end'] : '';
+					if (isset($p['json_ld']) && is_array($p['json_ld'])) {
+						if (!isset($this->page['json_ld']) || !is_array($this->page['json_ld'])) {
+							$this->page['json_ld'] = array();
+						}
+						$this->page['json_ld'] = array_merge($this->page['json_ld'], $p['json_ld']);
+					}
 					$html .= $p['html'];
 				}
    			}
    			
-   			$this->html = str_replace('{plugin:'.$plugin_position.'=' . $list_plugins_positions[2][$i] . '}', $html, $this->html);
-   			$this->page['html'] = str_replace('{plugin:'.$plugin_position.'=' . $list_plugins_positions[2][$i] . '}', $html, $this->page['html']);
-   			$i++;
+   			// Заменяем только одно вхождение шорткода за вызов плагина:
+   			// одинаковые шорткоды на странице должны получать собственные id/схемы.
+   			$needle = '{plugin:'.$plugin_position.'=' . $run_params . '}';
+   			$pos = strpos($this->html, $needle);
+   			if ($pos !== false) {
+   				$this->html = substr_replace($this->html, $html, $pos, strlen($needle));
+   			} else {
+   				$pos = strpos($this->page['html'], $needle);
+   				if ($pos !== false) {
+   					$this->page['html'] = substr_replace($this->page['html'], $html, $pos, strlen($needle));
+   				}
+   			}
    		}
    	}
 	

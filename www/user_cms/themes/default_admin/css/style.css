@@ -889,3 +889,24 @@ body.login-body, body.install-body {
 	.admin-content { padding: 0; max-width: none; }
 	#content { border: 0; box-shadow: none; padding: 0; }
 }
+
+/* Вкладка «Прайс» */
+.price-tab { padding-top: 4px; }
+.price-tab .hint { color: #6b7280; font-size: 12px; line-height: 1.5; margin: 0 0 10px; }
+.price-tab__wrap { overflow-x: auto; margin-bottom: 10px; }
+table.price-editor { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 640px; }
+table.price-editor th, table.price-editor td { padding: 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+table.price-editor th { text-align: left; font-weight: 600; }
+table.price-editor th.price-editor__th--price, table.price-editor th.price-editor__th--old_price { width: 22%; }
+table.price-editor th.price-editor__th--actions, table.price-editor td.price-editor__cell--actions { width: 44px; text-align: center; }
+.price-title-input, .price-tab .price-input { width: 100%; box-sizing: border-box; height: 32px; padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; font-size: 13px; }
+.price-title-input:focus, .price-tab .price-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+.price-tab .price-input--error { border-color: #dc2626; background: #fef2f2; }
+.price-tab .price-error { display: block; color: #dc2626; font-size: 11px; line-height: 1.35; margin-top: 4px; }
+.price-tab .price-remove { width: 28px; height: 28px; padding: 0; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; color: #dc2626; font-size: 18px; line-height: 1; cursor: pointer; }
+.price-tab .price-remove:hover { background: #fef2f2; border-color: #fca5a5; }
+.price-tab .price-add-row { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
+.price-tab .price-add-row:hover { background: #f3f4f6; }
+@media (max-width: 700px) {
+  .price-tab__wrap { margin-left: -8px; margin-right: -8px; padding: 0 8px; }
+}

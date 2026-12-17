@@ -24,6 +24,7 @@ INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (41,	'Текстовый редактор jodit',	'addon',	'after',	1,	6,	28,	'jodit',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (46,	'Боковое меню',	'block',	'aside',	'0',	4,	14,	'menu',	's:1:"7";',	'',	CAST(strftime('%s','now') AS INTEGER));
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (48,	'Быстрый доступ к админке',	'block',	'after_component',	'0',	1,	35,	'admin_quick',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (49,	'Прайс',	'plugin',	'price',	'0',	20,	36,	'price',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
 
 CREATE TABLE "gallery_categories" (
   "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -76,6 +77,7 @@ INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_a
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (33, 'Блок выполняемого кода',   'plugin',    'custom_script',  '1.0',  CAST(strftime('%s','now') AS INTEGER), 'Модуль позволяет добавлять на станицу пользовательский выполняемый код');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (34, 'Блок выполняемого кода',   'block',    'custom_script',  '1.0',  CAST(strftime('%s','now') AS INTEGER), 'Модуль позволяет добавлять на станицу пользовательский выполняемый код');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (35, 'Быстрый доступ к админке', 'block', 'admin_quick', '1.0.0', CAST(strftime('%s','now') AS INTEGER), 'Панель быстрого редактирования текущей страницы и перехода в админку для авторизованного администратора');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (36, 'Прайс', 'plugin', 'price', '1.0', CAST(strftime('%s','now') AS INTEGER), 'Вывод цен и прайс-таблицы по шорткоду {plugin:price=...}');
 
 
 CREATE TABLE "main" (
@@ -146,7 +148,8 @@ CREATE TABLE "news" (
 CREATE TABLE "pages" (
   "id" integer NULL PRIMARY KEY AUTOINCREMENT,
   "main_id" integer NOT NULL,
-  "text" text NOT NULL
+  "text" text NOT NULL,
+  "price" text NOT NULL DEFAULT ''
 );
 
 INSERT INTO "pages" ("id", "main_id", "text") VALUES (1,    1,  '<p>Далеко-далеко за словесными горами в стране гласных и согласных живут рыбные тексты. Вдали от всех живут они в буквенных домах на берегу Семантика большого языкового океана. Маленький ручеек Даль журчит по всей стране и обеспечивает ее всеми необходимыми правилами. Эта парадигматическая страна, в которой жаренные члены предложения залетают прямо в рот. Даже всемогущая пунктуация не имеет власти над рыбными текстами, ведущими безорфографичный образ жизни.</p><p>Однажды одна маленькая строчка рыбного текста по имени Lorem ipsum решила выйти в большой мир грамматики. Великий Оксмокс предупреждал ее о злых запятых, диких знаках вопроса и коварных точках с запятой, но текст не дал сбить себя с толку. Он собрал семь своих заглавных букв, подпоясал инициал за пояс и пустился в дорогу. Взобравшись на первую вершину курсивных гор, бросил он последний взгляд назад, на силуэт своего родного города Буквоград, на заголовок деревни Алфавит и на подзаголовок своего переулка Строчка. Грустный риторический вопрос скатился по его щеке и он продолжил свой путь.&nbsp;</p><p>По дороге встретил текст рукопись. Она предупредила его: «В моей стране все переписывается по несколько раз. Единственное, что от меня осталось, это приставка «и». Возвращайся ты лучше в свою безопасную страну». Не послушавшись рукописи, наш текст продолжил свой путь. Вскоре ему повстречался коварный составитель.</p>');
@@ -206,12 +209,12 @@ INSERT INTO "users" ("id", "login", "password", "email", "access_level", "date_a
 DELETE FROM "sqlite_sequence";
 
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('pages',  '58');
-INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('installed_modules',  '35');
+INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('installed_modules',  '36');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('users',  '2');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('menus_items',    '42');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('gallery_categories', '12');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('gallery_items',  '105');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('menus',  '7');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('main',   '66');
-INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('activated_modules',  '48');
+INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('activated_modules',  '49');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('news',   '14');
