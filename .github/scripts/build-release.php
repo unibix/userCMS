@@ -12,9 +12,10 @@
  *   manifest.json                    — манифест обновляемых файлов (sha256, размеры, миграции)
  *   delta-vX.Y.Z-from-vA.B.C.zip     — только изменённые обновляемые файлы относительно прошлого релиза (если известен)
  *
- * Полный архив дополнительно содержит install.php и config.ini, чтобы его можно
- * было распаковать на чистый сайт и запустить установщик. В манифест, список
- * preserve_always и delta эти файлы не входят: обновлятор их не трогает.
+ * Полный архив дополнительно содержит install.php, config.ini и пустые рабочие каталоги
+ * (uploads, themes, temp), чтобы его можно было распаковать на чистый сайт и запустить
+ * установщик. В манифест, список preserve_always и delta эти файлы и каталоги не входят:
+ * обновлятор их не трогает.
  *
  * Скрипт требует расширение ZipArchive (php-zip).
  */
@@ -125,6 +126,31 @@ function build_collect_install_files($wwwDir) {
     return $files;
 }
 
+/**
+ * Рабочие каталоги для установки на чистый сайт. Пустые каталоги в git не хранятся,
+ * поэтому добавляем их в полный архив явно. В манифест и delta они не входят.
+ */
+function build_collect_install_dirs($wwwDir) {
+    $wwwDir = rtrim(str_replace('\\', '/', $wwwDir), '/');
+    $dirs = array();
+    foreach (array(
+        'uploads',
+        'uploads/files',
+        'uploads/images',
+        'uploads/modules',
+        'themes',
+        'temp',
+        'temp/backups',
+        'temp/logs',
+    ) as $relative) {
+        if (!is_dir($wwwDir . '/' . $relative)) {
+            build_fail('В полном архиве для установки отсутствует каталог: ' . $relative);
+        }
+        $dirs[] = $relative;
+    }
+    return $dirs;
+}
+
 function build_normalize_relative($path) {
     $path = str_replace('\\', '/', $path);
     $path = preg_replace('#/+#', '/', $path);
@@ -167,7 +193,7 @@ function build_collect_files($wwwDir) {
 /**
  * Собирает zip из переданных файлов (relative => ['abs' => ...]).
  */
-function build_zip($files, $zipPath) {
+function build_zip($files, $zipPath, $dirs = array()) {
     if (file_exists($zipPath)) {
         unlink($zipPath);
     }
@@ -175,6 +201,16 @@ function build_zip($files, $zipPath) {
     $opened = $zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
     if ($opened !== true) {
         build_fail('Не удалось создать архив ' . $zipPath . ' (код ' . $opened . ')');
+    }
+    foreach ($dirs as $dir) {
+        $dir = trim(str_replace('\\', '/', $dir), '/');
+        if ($dir === '') {
+            continue;
+        }
+        if (!$zip->addEmptyDir($dir)) {
+            $zip->close();
+            build_fail('Не удалось добавить в архив каталог: ' . $dir);
+        }
     }
     foreach ($files as $relative => $info) {
         if (!$zip->addFile($info['abs'], $relative)) {
@@ -324,8 +360,9 @@ $files = build_collect_files($wwwDir);
 if (!count($files)) {
     build_fail('Не найдено ни одного файла для релиза');
 }
-// Файлы установщика: только в полном архиве, не в манифесте и не в delta
+// Файлы и каталоги установщика: только в полном архиве, не в манифесте и не в delta
 $installFiles = build_collect_install_files($wwwDir);
+$installDirs = build_collect_install_dirs($wwwDir);
 
 $preserve = array('.htaccess', 'robots.txt', 'modules/core.php');
 $preserve = array_values(array_filter($preserve, function ($path) use ($files) {
@@ -409,7 +446,7 @@ foreach ($installFiles as $relative => $info) {
 
 $archiveName = 'usercms-v' . $version . '.zip';
 $archivePath = $outDir . '/' . $archiveName;
-$archiveInfo = build_zip($zipFiles, $archivePath);
+$archiveInfo = build_zip($zipFiles, $archivePath, $installDirs);
 
 // Delta относительно предыдущего релиза
 $delta = null;

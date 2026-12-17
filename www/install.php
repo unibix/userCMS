@@ -56,6 +56,14 @@ if (function_exists('apache_get_modules')) {
     }
 }
 
+// В git и zip пустые папки не хранятся. Создаём рабочие каталоги сайта до проверки прав,
+// иначе установка из свежего архива может остановиться на "папка не доступна для записи".
+foreach (array('uploads', 'uploads/files', 'uploads/images', 'uploads/modules', 'themes', 'temp', 'temp/backups', 'temp/logs') as $dir) {
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+}
+
 $need_writable_files = array('install.php', '.htaccess', 'config.ini');
 foreach ($need_writable_files as $value) {
 	if (!is_writable($value)) {

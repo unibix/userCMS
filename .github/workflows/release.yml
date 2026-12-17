@@ -93,6 +93,9 @@ jobs:
               if ($zip->locateName($installFile) === false) { fwrite(STDERR, "в полном архиве нет файла установки: $installFile\n"); exit(1); }
               if (isset($m["files"][$installFile])) { fwrite(STDERR, "файл установки не должен быть в манифесте: $installFile\n"); exit(1); }
             }
+            foreach (array("uploads/", "uploads/files/", "uploads/images/", "uploads/modules/", "themes/", "temp/", "temp/backups/", "temp/logs/") as $installDir) {
+              if ($zip->locateName($installDir) === false) { fwrite(STDERR, "в полном архиве нет каталога установки: $installDir\n"); exit(1); }
+            }
             $zip->close();
             echo "Артефакты прошли проверку: " . count($m["files"]) . " файлов\n";
           '
