@@ -75,6 +75,7 @@ class controller_component_core_pages extends component {
 		}
 		$this->validate_schema_data();
 		$this->process_price_data(isset($result['price']) ? $result['price'] : '');
+		$this->process_faq_data(isset($result['faq']) ? $result['faq'] : '');
 		if (isset($_POST['page_name'])) {
 			$this->data['name'] = $_POST['page_name'];
 			if (empty($this->data['name'])) {
@@ -224,6 +225,7 @@ class controller_component_core_pages extends component {
 		}
 		$this->validate_schema_data();
 		$this->process_price_data('');
+		$this->process_faq_data('');
 		if (isset($_POST['page_name'])) {
 			$this->data['name'] = $_POST['page_name'];
 			if (empty($this->data['name'])) {
@@ -394,6 +396,34 @@ class controller_component_core_pages extends component {
 		$this->data['price_data'] = $price_data;
 		$this->data['price_issues'] = helper_price::issues_map($price_data);
 		$this->data['price'] = helper_price::encode($price_data);
+	}
+
+	/**
+	 * Разбирает и проверяет данные вкладки «FAQ».
+	 * Результат: $this->data['faq_rows'] (строки для формы),
+	 * $this->data['faq_issues'] (ошибки по строкам), $this->data['faq'] (JSON для БД).
+	 */
+	protected function process_faq_data($stored_faq = '') {
+		$this->load_helper('faq');
+		if (!class_exists('helper_faq')) {
+			$this->data['faq_rows'] = array();
+			$this->data['faq_issues'] = array();
+			$this->data['faq'] = '[]';
+			return;
+		}
+		if (isset($_POST['faq_rows']) && is_array($_POST['faq_rows'])) {
+			$faq_rows = helper_faq::normalize($_POST['faq_rows']);
+		} else {
+			$faq_rows = helper_faq::decode($stored_faq);
+		}
+
+		$issues = helper_faq::issues($faq_rows);
+		foreach ($issues as $issue) {
+			$this->data['errors'][] = 'FAQ, строка ' . $issue['line'] . ': ' . $issue['message'];
+		}
+		$this->data['faq_rows'] = $faq_rows;
+		$this->data['faq_issues'] = helper_faq::issues_map($faq_rows);
+		$this->data['faq'] = helper_faq::encode($faq_rows);
 	}
 
 	protected function validate_schema_data() {

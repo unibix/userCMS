@@ -5,7 +5,7 @@
 class model_component_core_pages extends model {
 	
 	public function get_page($main_id = 0){
-		$sql = "SELECT m.* , p.text, p.id AS page_id, p.price FROM main m LEFT JOIN pages p ON p.main_id = m.id WHERE m.id = '" . (int)$main_id . "' LIMIT 1";
+		$sql = "SELECT m.* , p.text, p.id AS page_id, p.price, p.faq FROM main m LEFT JOIN pages p ON p.main_id = m.id WHERE m.id = '" . (int)$main_id . "' LIMIT 1";
 		return $this->dbh->row($sql);
 	}
 	
@@ -117,11 +117,12 @@ class model_component_core_pages extends model {
 		$this->dbh->query($sql);
 		
 		$page_main_id = $this->dbh->lastInsertId();
-		$sql = "INSERT INTO pages (main_id, text, price)
+		$sql = "INSERT INTO pages (main_id, text, price, faq)
 					VALUES(
 					'" . $page_main_id . "',
 					'" . $this->dbh->escape($data['text']) . "',
-					'" . $this->dbh->escape(isset($data['price']) ? $data['price'] : '') . "'
+					'" . $this->dbh->escape(isset($data['price']) ? $data['price'] : '') . "',
+					'" . $this->dbh->escape(isset($data['faq']) ? $data['faq'] : '[]') . "'
 					)";
 					
 		$this->dbh->query($sql);
@@ -149,7 +150,7 @@ class model_component_core_pages extends model {
 				
 		$this->dbh->query($sql);
 		
-		$sql = "UPDATE pages SET text = '" . $this->dbh->escape($data['text']) . "', price = '" . $this->dbh->escape(isset($data['price']) ? $data['price'] : '') . "' WHERE main_id = '" . (int)$data['id'] . "'";
+		$sql = "UPDATE pages SET text = '" . $this->dbh->escape($data['text']) . "', price = '" . $this->dbh->escape(isset($data['price']) ? $data['price'] : '') . "', faq = '" . $this->dbh->escape(isset($data['faq']) ? $data['faq'] : '[]') . "' WHERE main_id = '" . (int)$data['id'] . "'";
 				
 		$this->dbh->query($sql);
 	}

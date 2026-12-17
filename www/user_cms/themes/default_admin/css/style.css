@@ -910,3 +910,29 @@ table.price-editor th.price-editor__th--actions, table.price-editor td.price-edi
 @media (max-width: 700px) {
   .price-tab__wrap { margin-left: -8px; margin-right: -8px; padding: 0 8px; }
 }
+
+/* Вкладка «FAQ» */
+.faq-tab { padding-top: 4px; }
+.faq-tab .hint { color: #6b7280; font-size: 12px; line-height: 1.5; margin: 0 0 10px; }
+.faq-tab__wrap { overflow-x: auto; margin-bottom: 10px; }
+table.faq-editor { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 680px; }
+table.faq-editor th, table.faq-editor td { padding: 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+table.faq-editor th { text-align: left; font-weight: 600; }
+table.faq-editor th.faq-editor__th--drag, table.faq-editor td.faq-editor__cell--drag { width: 34px; text-align: center; }
+table.faq-editor th.faq-editor__th--actions, table.faq-editor td.faq-editor__cell--actions { width: 44px; text-align: center; }
+table.faq-editor th.faq-editor__th--question, table.faq-editor th.faq-editor__th--answer { width: 42%; }
+.faq-drag { display: inline-block; padding: 4px 2px; color: #9ca3af; cursor: grab; user-select: none; line-height: 1; }
+.faq-drag:active { cursor: grabbing; }
+.faq-row--dragging { opacity: .55; background: #f9fafb; }
+.faq-tab .faq-input { width: 100%; box-sizing: border-box; min-height: 32px; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; font: inherit; font-size: 13px; }
+.faq-tab textarea.faq-input { resize: vertical; line-height: 1.45; }
+.faq-tab .faq-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+.faq-tab .faq-input--error { border-color: #dc2626; background: #fef2f2; }
+.faq-tab .faq-error { display: block; color: #dc2626; font-size: 11px; line-height: 1.35; margin-top: 4px; }
+.faq-tab .faq-remove { width: 28px; height: 28px; padding: 0; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; color: #dc2626; font-size: 18px; line-height: 1; cursor: pointer; }
+.faq-tab .faq-remove:hover { background: #fef2f2; border-color: #fca5a5; }
+.faq-tab .faq-add-row { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
+.faq-tab .faq-add-row:hover { background: #f3f4f6; }
+@media (max-width: 700px) {
+  .faq-tab__wrap { margin-left: -8px; margin-right: -8px; padding: 0 8px; }
+}

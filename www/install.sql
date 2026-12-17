@@ -25,6 +25,7 @@ INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (46,	'Боковое меню',	'block',	'aside',	'0',	4,	14,	'menu',	's:1:"7";',	'',	CAST(strftime('%s','now') AS INTEGER));
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (48,	'Быстрый доступ к админке',	'block',	'after_component',	'0',	1,	35,	'admin_quick',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (49,	'Прайс',	'plugin',	'price',	'0',	20,	36,	'price',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (50,	'FAQ',	'plugin',	'faq',	'0',	21,	37,	'faq',	'',	'',	CAST(strftime('%s','now') AS INTEGER));
 INSERT INTO "activated_modules" ("id", "name", "type", "position", "back_end", "sort", "module_id", "module_dir", "params", "sections", "date_edit") VALUES (51,	'Анонс новостей',	'block',	'home_news',	'0',	10,	30,	'news_announce',	'a:5:{s:10:"count_news";i:3;s:11:"category_id";i:-1;s:13:"show_overview";b:1;s:10:"show_photo";b:1;s:18:"show_all_news_link";b:1;}',	'a:2:{s:4:"type";s:7:"choosed";s:6:"values";a:1:{i:0;i:1;}}',	CAST(strftime('%s','now') AS INTEGER));
 
 CREATE TABLE "gallery_categories" (
@@ -79,6 +80,7 @@ INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_a
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (34, 'Блок выполняемого кода',   'block',    'custom_script',  '1.0',  CAST(strftime('%s','now') AS INTEGER), 'Модуль позволяет добавлять на станицу пользовательский выполняемый код');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (35, 'Быстрый доступ к админке', 'block', 'admin_quick', '1.0.0', CAST(strftime('%s','now') AS INTEGER), 'Панель быстрого редактирования текущей страницы и перехода в админку для авторизованного администратора');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (36, 'Прайс', 'plugin', 'price', '1.0', CAST(strftime('%s','now') AS INTEGER), 'Вывод цен и прайс-таблицы по шорткоду {plugin:price=...}');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (37, 'FAQ', 'plugin', 'faq', '1.0', CAST(strftime('%s','now') AS INTEGER), 'Вывод вопросов и ответов по шорткоду {plugin:faq=...}');
 
 
 CREATE TABLE "main" (
@@ -101,6 +103,10 @@ CREATE TABLE "main" (
 );
 
 INSERT INTO "main" ("id", "parent_id", "name", "title", "keywords", "description", "component", "url", "view", "theme_view", "date_add", "date_edit") VALUES (1,    '0',    'Главная страница', 'Сайт', 'Ключевые слова',   'Описание главной страницы',    'pages',    '/',    'no_breadcrumbs',   'index', CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER));
+
+-- Блог и карта сайта активированы всегда, независимо от установки демоданных
+INSERT INTO "main" ("id", "parent_id", "name", "title", "keywords", "description", "component", "url", "view", "theme_view", "date_add", "date_edit") VALUES (49,   '0',    'Карта сайта',  'Карта сайта',  'Карта сайта',  'Карта сайта',  'sitemap',  'map',  NULL,   NULL,   CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER));
+INSERT INTO "main" ("id", "parent_id", "name", "title", "keywords", "description", "component", "url", "view", "theme_view", "date_add", "date_edit") VALUES (67,   '0',    'Блог',    'Блог',    'блог, статьи, инструкции',  'Статьи, инструкции и обзоры сайта.',  'blog', 'blog', NULL,   NULL,   CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER));
 
 CREATE TABLE "menus" (
   "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -261,7 +267,8 @@ CREATE TABLE "pages" (
   "id" integer NULL PRIMARY KEY AUTOINCREMENT,
   "main_id" integer NOT NULL,
   "text" text NOT NULL,
-  "price" text NOT NULL DEFAULT ''
+  "price" text NOT NULL DEFAULT '',
+  "faq" text NOT NULL DEFAULT '[]'
 );
 
 INSERT INTO "pages" ("id", "main_id", "text") VALUES (1,    1,  '<p>Далеко-далеко за словесными горами в стране гласных и согласных живут рыбные тексты. Вдали от всех живут они в буквенных домах на берегу Семантика большого языкового океана. Маленький ручеек Даль журчит по всей стране и обеспечивает ее всеми необходимыми правилами. Эта парадигматическая страна, в которой жаренные члены предложения залетают прямо в рот. Даже всемогущая пунктуация не имеет власти над рыбными текстами, ведущими безорфографичный образ жизни.</p><p>Однажды одна маленькая строчка рыбного текста по имени Lorem ipsum решила выйти в большой мир грамматики. Великий Оксмокс предупреждал ее о злых запятых, диких знаках вопроса и коварных точках с запятой, но текст не дал сбить себя с толку. Он собрал семь своих заглавных букв, подпоясал инициал за пояс и пустился в дорогу. Взобравшись на первую вершину курсивных гор, бросил он последний взгляд назад, на силуэт своего родного города Буквоград, на заголовок деревни Алфавит и на подзаголовок своего переулка Строчка. Грустный риторический вопрос скатился по его щеке и он продолжил свой путь.&nbsp;</p><p>По дороге встретил текст рукопись. Она предупредила его: «В моей стране все переписывается по несколько раз. Единственное, что от меня осталось, это приставка «и». Возвращайся ты лучше в свою безопасную страну». Не послушавшись рукописи, наш текст продолжил свой путь. Вскоре ему повстречался коварный составитель.</p>');
@@ -321,7 +328,7 @@ INSERT INTO "users" ("id", "login", "password", "email", "access_level", "date_a
 DELETE FROM "sqlite_sequence";
 
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('pages',  '58');
-INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('installed_modules',  '36');
+INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('installed_modules',  '37');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('users',  '2');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('menus_items',    '43');
 INSERT INTO "sqlite_sequence" ("name", "seq") VALUES ('gallery_categories', '12');

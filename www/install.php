@@ -23,6 +23,8 @@ if (!file_exists('config.ini')) {
     exit('config.ini not found');
 }
 
+require_once __DIR__ . '/user_cms/install_functions.php';
+
 $errors  = array();
 $php_modules = get_loaded_extensions();
 
@@ -94,17 +96,22 @@ if (count($errors) == 0) {
         unlink('install.sql');
     }
 
-    if(isset($_POST['demo_data'])) {
-        if (file_exists('install_demo.sql')) {
+    if(isset($_POST['demo_data']) && file_exists('install_demo.sql')) {
+        // Демо-изображения не входят в дистрибутив: создаём их на лету,
+        // чтобы не занимать место, если демоданные не нужны.
+        try {
+            install_generate_demo_images(__DIR__ . '/uploads');
             $dbh->exec(file_get_contents('install_demo.sql'));
             unlink('install_demo.sql');
+        } catch (Throwable $e) {
+            $errors[] = 'Не удалось установить демоданные: ' . $e->getMessage();
         }
     }
 
     $show_form = TRUE;
 	$config = parse_ini_file('config.ini');
 
-    if(isset($_POST['site_name'])) {
+    if(isset($_POST['site_name']) && empty($errors)) {
         $config['site_name'] = $_POST['site_name'];
 
         // Протокол берём из реального запроса (с учётом X-Forwarded-Proto), а не угадываем по http://
@@ -133,10 +140,22 @@ if (count($errors) == 0) {
         // Обновляем htaccess
         update_htaccess();
 
-        //5. переносим install.php в user_cms/install.php_
-        rename("install.php", "user_cms/install" . rand(100000,200000) . ".php_");
-        //6. переадресация на сайт
-        header('Location: ' . $config['site_url']);
+        // Пароль для MCP (управление сайтом через нейросети)
+        $mcp_error = install_update_mcp_password(
+            __DIR__ . '/mcp.php',
+            isset($_POST['mcp_password']) ? $_POST['mcp_password'] : ''
+        );
+        if ($mcp_error !== '') {
+            $errors[] = $mcp_error;
+        }
+
+        if (empty($errors)) {
+            //5. переносим install.php в user_cms/install.php_
+            rename("install.php", "user_cms/install" . rand(100000,200000) . ".php_");
+            //6. переадресация на сайт
+            header('Location: ' . $config['site_url']);
+            exit;
+        }
     }
 
     if($show_form) {
@@ -149,6 +168,8 @@ if (count($errors) == 0) {
         $config['site_url'] = rtrim(install_detect_scheme() . $_SERVER['HTTP_HOST'] . $install_dir, '/');
 		$config['login'] = (isset($_POST['login'])) ? $_POST['login'] : 'admin';
         $config['password'] = (isset($_POST['password'])) ? $_POST['password'] : 'admin';
+        // Пароль MCP не подставляем обратно в форму: поле всегда пустое.
+        $config['mcp_password'] = '';
         require('user_cms/themes/default_admin/install.tpl');
     }
 

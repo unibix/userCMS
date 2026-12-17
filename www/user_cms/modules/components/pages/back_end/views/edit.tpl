@@ -28,6 +28,7 @@
 			<li><a class="tab_seo">SEO</a></li>
 			<li><a class="tab_schema">Микроразметка</a></li>
 			<li><a class="tab_price">Прайс</a></li>
+			<li><a class="tab_faq">FAQ</a></li>
 			<li><a class="tab_images">Изображения</a></li>
 			<li><a class="tab_view">Вид</a></li>
 		</ul>
@@ -112,6 +113,9 @@
 			</div>
 			<div id="tab_price">
 				<?php include __DIR__ . '/price_tab.tpl'; ?>
+			</div>
+			<div id="tab_faq">
+				<?php include __DIR__ . '/faq_tab.tpl'; ?>
 			</div>
 			<div id="tab_images">
 				<?php if (!empty($main_image)) { ?>

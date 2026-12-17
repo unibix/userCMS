@@ -276,11 +276,6 @@ class controller_component_core_gallery extends component {
 						
 						$data['image'] = $this->helper_image->img_upload('images', $this->component_config['item_full_width'], $upload_dir . '/', $mini_width, $mini_height, $this->component_config['item_full_height']);
 					
-						if (isset($_POST['stamp'])) { //Здесь ставится водяной знак
-							foreach ($data['image'] as $key => $value) {
-								$this->helper_image->stamp(ROOT_DIR . '/uploads/modules/gallery/' . $category['dir'], $data['image'][$key]);
-							}
-						}
 						$this->model->add_item($data);
 					}
 				}

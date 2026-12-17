@@ -10,6 +10,13 @@
 <main class="install-shell">
     <div id="wrapper" class="install-card">
         <h1>Установка UserCMS 2</h1>
+        <?php if (!empty($errors)): ?>
+            <div class="error">
+                <?php foreach ($errors as $error): ?>
+                    <p><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
         <form method="post" action="">
             <div class="form-group">
                 <label for="site_name">Название сайта:</label>
@@ -27,8 +34,13 @@
                 <label for="password">Пароль администратора:</label>
                 <input class="form-control" id="password" type="password" name="password" value="<?php echo htmlspecialchars($config['password'], ENT_QUOTES, 'UTF-8'); ?>" required />
             </div>
+            <div class="form-group">
+                <label for="mcp_password">Пароль MCP (управление сайтом через нейросети):</label>
+                <input class="form-control" id="mcp_password" type="password" name="mcp_password" value="" autocomplete="new-password" />
+                <small>Необязательно. Если оставить пустым, MCP будет отключён до указания пароля в mcp.php.</small>
+            </div>
             <div class="form-group form-check">
-                <input id="demo" type="checkbox" name="demo_data" value="1">
+                <input id="demo" type="checkbox" name="demo_data" value="1"<?php echo isset($_POST['demo_data']) ? ' checked' : ''; ?>>
                 <label for="demo">Установить демоданные</label>
             </div>
             <div class="form-group">
