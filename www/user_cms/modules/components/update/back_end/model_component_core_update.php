@@ -152,6 +152,7 @@ class model_component_core_update extends model {
 			'bootstrapped' => false,
 			'files' => array(),
 			'preserve_if_modified' => array(),
+			'preserve_always' => array(),
 			'applied_migrations' => array(),
 			'updated_at' => null,
 			'last_check' => null,
@@ -179,6 +180,9 @@ class model_component_core_update extends model {
 				}
 				if (!is_array($state['preserve_if_modified'])) {
 					$state['preserve_if_modified'] = array();
+				}
+				if (!is_array($state['preserve_always'])) {
+					$state['preserve_always'] = array();
 				}
 				if (!is_array($state['applied_migrations'])) {
 					$state['applied_migrations'] = array();
@@ -632,6 +636,16 @@ class model_component_core_update extends model {
 		if (isset($manifest['preserve_if_modified']) && !is_array($manifest['preserve_if_modified'])) {
 			return 'некорректный список preserve_if_modified';
 		}
+		if (isset($manifest['preserve_always'])) {
+			if (!is_array($manifest['preserve_always'])) {
+				return 'некорректный список preserve_always';
+			}
+			foreach ($manifest['preserve_always'] as $path) {
+				if (!is_string($path) || $this->sanitizeRelativePath($path) !== $path) {
+					return 'недопустимый путь в preserve_always: ' . (is_string($path) ? $path : '?');
+				}
+			}
+		}
 		if (isset($manifest['migrations']) && is_array($manifest['migrations'])) {
 			foreach ($manifest['migrations'] as $migration) {
 				if (!is_array($migration) || empty($migration['id']) || empty($migration['file'])) {
@@ -683,7 +697,7 @@ class model_component_core_update extends model {
 	}
 
 	private function isExcludedPath($relative) {
-		$exact = array('config.ini', 'db.sqlite', 'install.php', 'mcp.php', 'user_cms/install.php_');
+		$exact = array('config.ini', 'db.sqlite', 'install.php', 'mcp_pass.php', 'user_cms/install.php_');
 		if (in_array($relative, $exact, true)) {
 			return true;
 		}
@@ -896,6 +910,7 @@ class model_component_core_update extends model {
 		$root = $this->rootDir();
 		$targetFiles = isset($manifest['files']) && is_array($manifest['files']) ? $manifest['files'] : array();
 		$preserveList = isset($manifest['preserve_if_modified']) && is_array($manifest['preserve_if_modified']) ? $manifest['preserve_if_modified'] : array();
+		$preserveAlways = isset($manifest['preserve_always']) && is_array($manifest['preserve_always']) ? $manifest['preserve_always'] : array();
 		$stateFiles = isset($state['files']) && is_array($state['files']) ? $state['files'] : array();
 		$hasBaseline = (!empty($state['version']) && count($stateFiles) > 0);
 		$bootstrapped = !empty($state['bootstrapped']);
@@ -925,7 +940,8 @@ class model_component_core_update extends model {
 				}
 			}
 			$isPreserve = in_array($rel, $preserveList, true);
-			if ($localExists && $isPreserve && $locallyChanged) {
+			$isPreserveAlways = in_array($rel, $preserveAlways, true);
+			if ($localExists && ($isPreserveAlways || ($isPreserve && $locallyChanged))) {
 				$preserved[] = $rel;
 				continue;
 			}
@@ -943,7 +959,7 @@ class model_component_core_update extends model {
 		$delete = array();
 		$keptRemoved = array();
 		foreach ($stateFiles as $rel => $info) {
-			if (isset($targetFiles[$rel])) {
+			if (isset($targetFiles[$rel]) || in_array($rel, $preserveAlways, true)) {
 				continue;
 			}
 			$localPath = $root . '/' . $rel;
@@ -1015,6 +1031,7 @@ class model_component_core_update extends model {
 		$state['version'] = $this->getCurrentVersion();
 		$state['files'] = $files;
 		$state['preserve_if_modified'] = isset($manifest['preserve_if_modified']) && is_array($manifest['preserve_if_modified']) ? $manifest['preserve_if_modified'] : array();
+		$state['preserve_always'] = isset($manifest['preserve_always']) && is_array($manifest['preserve_always']) ? $manifest['preserve_always'] : array();
 		$state['applied_migrations'] = $applied;
 		$state['bootstrapped'] = true;
 		$this->state = $state;
@@ -1106,17 +1123,35 @@ class model_component_core_update extends model {
 				$extractDir = $prepared['extract_dir'];
 				$root = $this->rootDir();
 
+				// Совместимость со старыми установками: если mcp.php был с паролем в открытом виде,
+				// переносим его в mcp_pass.php (MD5-хеш) до перезаписи mcp.php.
+				$legacyMcpPassword = '';
+				$mcpPassCreated = false;
+				$mcpPassPath = $root . '/mcp_pass.php';
+				if (isset($plan['writes']['mcp.php']) && !is_file($mcpPassPath) && is_file($root . '/mcp.php')) {
+					$legacySource = @file_get_contents($root . '/mcp.php');
+					if ($legacySource === false) {
+						throw new RuntimeException('Не удалось прочитать mcp.php для переноса пароля MCP.');
+					}
+					$legacyMcpPassword = $this->extractLegacyMcpPassword($legacySource);
+					if ($legacyMcpPassword !== '') {
+						$this->writeMcpPassFile($mcpPassPath, $legacyMcpPassword);
+						$mcpPassCreated = true;
+						$this->log('Пароль MCP перенесён в mcp_pass.php в виде MD5-хеша.');
+					}
+				}
+
 				// Резервные копии файлов, которые будут перезаписаны или удалены.
 				foreach ($plan['writes'] as $rel => $type) {
 					$target = $root . '/' . $rel;
 					if (is_file($target)) {
-						$this->backupFile($target, $backupDir . '/' . $rel);
+						$this->backupFile($target, $backupDir . '/' . $rel, $rel === 'mcp.php');
 					}
 				}
 				foreach (array_keys($plan['delete']) as $rel) {
 					$target = $root . '/' . $rel;
 					if (is_file($target)) {
-						$this->backupFile($target, $backupDir . '/' . $rel);
+						$this->backupFile($target, $backupDir . '/' . $rel, $rel === 'mcp.php');
 					}
 				}
 
@@ -1176,6 +1211,7 @@ class model_component_core_update extends model {
 					);
 				}
 				$state['preserve_if_modified'] = isset($manifest['preserve_if_modified']) && is_array($manifest['preserve_if_modified']) ? array_values($manifest['preserve_if_modified']) : array();
+				$state['preserve_always'] = isset($manifest['preserve_always']) && is_array($manifest['preserve_always']) ? array_values($manifest['preserve_always']) : array();
 				$state['applied_migrations'] = array_values(array_unique(array_merge($state['applied_migrations'], $appliedMigrations)));
 				$state['bootstrapped'] = false;
 				$state['updated_at'] = date('c');
@@ -1233,6 +1269,17 @@ class model_component_core_update extends model {
 				$message = $e->getMessage();
 				$this->log('Ошибка установки обновления: ' . $message);
 				$rollbackErrors = $this->rollbackFiles($appliedWrites, $deleted, $backupDir);
+				if ($legacyMcpPassword !== '' && is_file($root . '/mcp.php')) {
+					$afterRollback = @file_get_contents($root . '/mcp.php');
+					if ($afterRollback !== false && $this->hasLegacyMcpPasswordConstant($afterRollback)) {
+						// Возвращаем старый mcp.php в рабочее состояние (пароль в открытом виде, как было до обновления),
+						// а созданный для нового mcp.php хеш удаляем.
+						$this->restoreLegacyMcpPassword($root . '/mcp.php', $legacyMcpPassword);
+						if ($mcpPassCreated && is_file($mcpPassPath)) {
+							@unlink($mcpPassPath);
+						}
+					}
+				}
 				$this->cleanupRunTemp($runId);
 				$resultMessage = 'Ошибка установки обновления: ' . $message;
 				if (count($rollbackErrors) > 0) {
@@ -1523,13 +1570,70 @@ class model_component_core_update extends model {
 		}
 	}
 
-	private function backupFile($source, $dest) {
+	private function backupFile($source, $dest, $stripMcpPassword = false) {
 		$dir = dirname($dest);
 		if (!is_dir($dir)) {
 			$this->ensureDir($dir);
 		}
+		if ($stripMcpPassword) {
+			$raw = @file_get_contents($source);
+			if ($raw === false) {
+				throw new RuntimeException('Не удалось прочитать файл для резервной копии: ' . $source);
+			}
+			if (@file_put_contents($dest, $this->sanitizeLegacyMcpPassword($raw), LOCK_EX) === false) {
+				throw new RuntimeException('Не удалось создать резервную копию файла: ' . $source);
+			}
+			return;
+		}
 		if (!@copy($source, $dest)) {
 			throw new RuntimeException('Не удалось создать резервную копию файла: ' . $source);
+		}
+	}
+
+	private function hasLegacyMcpPasswordConstant($source) {
+		return preg_match("/(define\\s*\\(\\s*'MCP_PASSWORD'\\s*,\\s*')((?:[^'\\\\]|\\\\.)*)('\\s*\\)\\s*;)/", $source) === 1;
+	}
+
+	private function extractLegacyMcpPassword($source) {
+		if (!preg_match("/(define\\s*\\(\\s*'MCP_PASSWORD'\\s*,\\s*')((?:[^'\\\\]|\\\\.)*)('\\s*\\)\\s*;)/", $source, $matches)) {
+			return '';
+		}
+		return str_replace(array('\\\\', "\\'"), array('\\', "'"), $matches[2]);
+	}
+
+	private function sanitizeLegacyMcpPassword($source) {
+		$updated = preg_replace_callback("/(define\\s*\\(\\s*'MCP_PASSWORD'\\s*,\\s*')((?:[^'\\\\]|\\\\.)*)('\\s*\\)\\s*;)/", function ($matches) {
+			return $matches[1] . $matches[3];
+		}, $source, 1, $count);
+		if ($updated === null || $count !== 1) {
+			return $source;
+		}
+		return $updated;
+	}
+
+	private function writeMcpPassFile($path, $password) {
+		$content = "<?php\n"
+			. "// Создано обновлением User CMS. Файл не обновляется автоматически.\n"
+			. "if (!defined('MCP_PASS_GUARD')) {\n"
+			. "    exit;\n"
+			. "}\n"
+			. "define('MCP_PASSWORD_HASH', '" . md5($password) . "');\n";
+		if (@file_put_contents($path, $content, LOCK_EX) === false) {
+			throw new RuntimeException('Не удалось записать пароль MCP в mcp_pass.php.');
+		}
+	}
+
+	private function restoreLegacyMcpPassword($path, $password) {
+		$source = @file_get_contents($path);
+		if ($source === false || $password === '') {
+			return;
+		}
+		$escaped = str_replace(array('\\', "'"), array('\\\\', "\\'"), $password);
+		$updated = preg_replace_callback("/(define\\s*\\(\\s*'MCP_PASSWORD'\\s*,\\s*')((?:[^'\\\\]|\\\\.)*)('\\s*\\)\\s*;)/", function ($matches) use ($escaped) {
+			return $matches[1] . $escaped . $matches[3];
+		}, $source, 1, $count);
+		if ($updated !== null && $count === 1) {
+			@file_put_contents($path, $updated);
 		}
 	}
 

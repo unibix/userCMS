@@ -6,16 +6,32 @@
  * Транспорт: JSON-RPC 2.0 поверх HTTP POST (stateless MCP).
  *
  * Настройка:
- *   1. Пропишите пароль в константе MCP_PASSWORD ниже.
- *   2. Передавайте его в заголовке: Authorization: Bearer <пароль>
+ *   1. Пароль задаётся в отдельном файле mcp_pass.php в корне сайта
+ *      (его создаёт install.php) в виде MD5-хеша константы
+ *      MCP_PASSWORD_HASH. Файл не входит в релиз и не обновляется.
+ *   2. Передавайте пароль в заголовке: Authorization: Bearer <пароль>
  *      (или X-MCP-Password / X-API-Key).
  *
  * Требования: PHP 7.0+ (рекомендуется 7.4/8.x), PDO SQLite.
  * Для резервных копий сайта нужно расширение ZipArchive.
  */
 
-if (!defined('MCP_PASSWORD')) {
-    define('MCP_PASSWORD', '');
+if (!defined('MCP_ROOT_DIR')) {
+    define('MCP_ROOT_DIR', __DIR__);
+}
+if (!defined('MCP_PASS_FILE')) {
+    define('MCP_PASS_FILE', rtrim(str_replace('\\', '/', MCP_ROOT_DIR), '/') . '/mcp_pass.php');
+}
+if (!defined('MCP_PASSWORD_HASH')) {
+    if (is_file(MCP_PASS_FILE)) {
+        if (!defined('MCP_PASS_GUARD')) {
+            define('MCP_PASS_GUARD', true);
+        }
+        require MCP_PASS_FILE;
+    }
+    if (!defined('MCP_PASSWORD_HASH')) {
+        define('MCP_PASSWORD_HASH', '');
+    }
 }
 
 // Разрешённые текстовые файлы в корне сайта. Можно дополнять.
@@ -30,9 +46,6 @@ if (!defined('MCP_TEXT_FILES')) {
     ));
 }
 
-if (!defined('MCP_ROOT_DIR')) {
-    define('MCP_ROOT_DIR', __DIR__);
-}
 if (!defined('MCP_MAX_BODY_BYTES')) {
     define('MCP_MAX_BODY_BYTES', 4 * 1024 * 1024);
 }
@@ -61,6 +74,7 @@ if (!defined('MCP_FILE_PROTECTED_WRITE')) {
         'db.sqlite-wal',
         'db.sqlite-shm',
         'db.sqlite-journal',
+        'mcp_pass.php',
     ));
 }
 if (!defined('MCP_FILE_PROTECTED_DELETE')) {
@@ -72,6 +86,7 @@ if (!defined('MCP_FILE_PROTECTED_DELETE')) {
         'config.ini',
         'index.php',
         'mcp.php',
+        'mcp_pass.php',
     ));
 }
 
@@ -149,13 +164,13 @@ final class UserCmsMcpServer
             return;
         }
 
-        if (trim((string) MCP_PASSWORD) === '') {
+        if ($this->passwordHash() === '') {
             $this->emitJson(array(
                 'jsonrpc' => '2.0',
                 'id' => null,
                 'error' => array(
                     'code' => -32001,
-                    'message' => 'Пароль пустой, установите пароль в файле mcp.php',
+                    'message' => 'Пароль пустой, укажите пароль в файле mcp_pass.php или через установщик',
                 ),
             ), 200);
             return;
@@ -617,11 +632,26 @@ final class UserCmsMcpServer
         if ($provided === null) {
             return false;
         }
-        $expected = (string) MCP_PASSWORD;
-        if (function_exists('hash_equals')) {
-            return hash_equals($expected, $provided);
+        $expected = $this->passwordHash();
+        if ($expected === '') {
+            return false;
         }
-        return $expected === $provided;
+        if (preg_match('/^[a-f0-9]{32}$/i', $expected)) {
+            $actual = md5($provided);
+            if (function_exists('hash_equals')) {
+                return hash_equals(strtolower($expected), $actual);
+            }
+            return strtolower($expected) === $actual;
+        }
+        if (strpos($expected, '$') === 0 && function_exists('password_verify')) {
+            return password_verify($provided, $expected);
+        }
+        return false;
+    }
+
+    private function passwordHash()
+    {
+        return defined('MCP_PASSWORD_HASH') ? trim((string) MCP_PASSWORD_HASH) : '';
     }
 
     private function headerValue($name)
@@ -695,7 +725,7 @@ final class UserCmsMcpServer
                 'backup_create',
                 'Создать резервную копию',
                 'Типы: db — только db.sqlite (db-ГГГГ-ММ-ДД-ЧЧ-ММ-СС.sqlite); '
-                    . 'full — весь сайт в zip, включая uploads и mcp.php; no_uploads — весь сайт без uploads (mcp.php входит). '
+                    . 'full — весь сайт в zip, включая uploads, mcp.php и mcp_pass.php; no_uploads — весь сайт без uploads (mcp.php и mcp_pass.php входят). '
                     . 'Каталог /temp в архив не попадает. zip-имена: backup-...-full.zip и backup-...-no-uploads.zip.',
                 $this->objectSchema(array(
                     'type' => $this->strSchema('Тип копии.', array(
@@ -710,7 +740,7 @@ final class UserCmsMcpServer
                 'Внимание: перезаписывает БД и/или файлы сайта. Обязателен confirm=true. '
                     . 'Перед восстановлением всегда создаётся safety-копия БД db-...sqlite. '
                     . 'Архив распаковывается поверх файлов (merge), это не откат к чистой установке; '
-                    . 'temp/, mcp.php и db.sqlite-wal/shm/journal пропускаются. '
+                    . 'temp/, mcp.php, mcp_pass.php и db.sqlite-wal/shm/journal пропускаются. '
                     . 'no_uploads не восстанавливает uploads. Перед восстановлением лучше вызвать backups_list.',
                 $this->objectSchema(array(
                     'type' => $this->strSchema('Тип копии.', array(
@@ -784,7 +814,7 @@ final class UserCmsMcpServer
                 'file_delete',
                 'Удалить произвольный файл',
                 'Удаляет файл внутри корня сайта. Каталоги не удаляются. Обязателен confirm=true. '
-                    . 'Критические файлы (db.sqlite*, config.ini, index.php, mcp.php) защищены от удаления.',
+                    . 'Критические файлы (db.sqlite*, config.ini, index.php, mcp.php, mcp_pass.php) защищены от удаления.',
                 $this->objectSchema(array(
                     'path' => $this->strSchema('Путь относительно корня сайта.'),
                     'confirm' => array('type' => 'boolean', 'description' => 'Обязательно true.'),
@@ -2067,7 +2097,7 @@ final class UserCmsMcpServer
             'extracted' => $entryPlan['extracted'],
             'extracted_count' => count($entryPlan['extracted']),
             'skipped' => $entryPlan['skipped'],
-            'note' => 'Файлы распакованы поверх текущих. temp/, mcp.php и WAL/SHM-файлы БД пропущены. '
+            'note' => 'Файлы распакованы поверх текущих. temp/, mcp.php, mcp_pass.php и WAL/SHM-файлы БД пропущены. '
                 . 'Если менялись PHP-файлы, при отключённой проверке timestamp может потребоваться перезапуск PHP/opcache.',
         );
     }
@@ -2182,7 +2212,7 @@ final class UserCmsMcpServer
                     $skipped[] = $name;
                     continue;
                 }
-                if ($lower === 'mcp.php') {
+                if ($lower === 'mcp.php' || $lower === 'mcp_pass.php') {
                     $skipped[] = $name;
                     continue;
                 }

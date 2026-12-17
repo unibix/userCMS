@@ -131,16 +131,20 @@ function install_generate_demo_images($uploads_dir)
 }
 
 /**
- * Записывает пароль MCP в mcp.php.
+ * Записывает MD5-хеш пароля MCP в отдельный файл mcp_pass.php.
+ *
+ * mcp_pass.php не входит в релизный архив и не обновляется автоматически,
+ * поэтому пароль сохраняется при обновлениях движка. В файле хранится
+ * только хеш, а не пароль в открытом виде.
  *
  * Пустой пароль означает «не менять» (MCP остаётся отключённым
- * на свежей установке, где MCP_PASSWORD пуст).
+ * на свежей установке, где файл mcp_pass.php ещё не создан).
  *
- * @param string $mcp_file абсолютный путь к mcp.php
+ * @param string $pass_file абсолютный путь к mcp_pass.php
  * @param string $password пароль из формы установки
  * @return string пустая строка при успехе, иначе текст ошибки
  */
-function install_update_mcp_password($mcp_file, $password)
+function install_update_mcp_password($pass_file, $password)
 {
     $password = trim((string) $password);
 
@@ -156,28 +160,16 @@ function install_update_mcp_password($mcp_file, $password)
         return 'Пароль MCP не должен содержать переводы строк и нулевые байты.';
     }
 
-    if (!is_file($mcp_file)) {
-        return 'Файл mcp.php не найден, пароль MCP не сохранён.';
-    }
+    $hash = md5($password);
+    $content = "<?php\n"
+        . "// Создано установщиком User CMS. Файл не обновляется автоматически.\n"
+        . "if (!defined('MCP_PASS_GUARD')) {\n"
+        . "    exit;\n"
+        . "}\n"
+        . "define('MCP_PASSWORD_HASH', '" . $hash . "');\n";
 
-    $source = file_get_contents($mcp_file);
-    if ($source === false) {
-        return 'Не удалось прочитать mcp.php, пароль MCP не сохранён.';
-    }
-
-    $escaped = str_replace(array('\\', "'"), array('\\\\', "\\'"), $password);
-    $pattern = "/(define\\s*\\(\\s*'MCP_PASSWORD'\\s*,\\s*')((?:[^'\\\\]|\\\\.)*)('\\s*\\)\\s*;)/";
-
-    $updated = preg_replace_callback($pattern, function ($matches) use ($escaped) {
-        return $matches[1] . $escaped . $matches[3];
-    }, $source, 1, $count);
-
-    if ($updated === null || $count !== 1) {
-        return 'В mcp.php не найдена настройка MCP_PASSWORD, пароль MCP не сохранён.';
-    }
-
-    if (file_put_contents($mcp_file, $updated) === false) {
-        return 'Не удалось записать пароль MCP в mcp.php.';
+    if (@file_put_contents($pass_file, $content, LOCK_EX) === false) {
+        return 'Не удалось записать пароль MCP в mcp_pass.php.';
     }
 
     return '';

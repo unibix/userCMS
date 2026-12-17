@@ -125,8 +125,6 @@ jobs:
           } > "$NOTES"
 
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/manifest.json dist/*.zip --clobber
-            gh release edit "$TAG" --notes-file "$NOTES"
-          else
-            gh release create "$TAG" dist/manifest.json dist/*.zip --title "User CMS $VERSION" --notes-file "$NOTES"
+            gh release delete "$TAG" -y
           fi
+          gh release create "$TAG" dist/manifest.json dist/*.zip --title "User CMS $VERSION" --notes-file "$NOTES"

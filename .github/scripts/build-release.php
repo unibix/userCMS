@@ -75,7 +75,7 @@ function build_is_excluded($relative) {
         'config.ini',
         'db.sqlite',
         'install.php',
-        'mcp.php',
+        'mcp_pass.php',
         'user_cms/install.php_',
     );
     if (in_array($relative, $exact, true)) {
@@ -301,6 +301,30 @@ $preserve = array_values(array_filter($preserve, function ($path) use ($files) {
     return isset($files[$path]);
 }));
 
+// Файлы, которые всегда остаются локальными (если уже есть) и никогда не
+// перезаписываются обновлением. Если файла нет, он добавляется из архива.
+$preserveAlways = array(
+    '.htaccess',
+    'robots.txt',
+    'modules/core.php',
+    'user_cms/user_cms_core_edition.php',
+    'favicon.ico',
+    'user_cms/modules/components/update/back_end/component.ini',
+    'llms.txt',
+    'llms-full.txt',
+    'sitemap.xml',
+    'sitemap_feeds.xml',
+    'sitemap_news.xml',
+    'sitemap_blog.xml',
+    'rss_news.xml',
+    'rss_blog.xml',
+    'mcp_pass.php',
+    'config.ini',
+    'db.sqlite',
+    'install.php',
+    'user_cms/install.php_',
+);
+
 // Миграции: www/user_cms/migrations/*.sql
 $migrations = array();
 $migrationsDir = $wwwDir . '/user_cms/migrations';
@@ -397,6 +421,7 @@ $manifest = array(
     ),
     'files' => $manifestFiles,
     'preserve_if_modified' => $preserve,
+    'preserve_always' => $preserveAlways,
     'migrations' => $migrations,
 );
 

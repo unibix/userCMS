@@ -140,9 +140,9 @@ if (count($errors) == 0) {
         // Обновляем htaccess
         update_htaccess();
 
-        // Пароль для MCP (управление сайтом через нейросети)
+        // Пароль для MCP (управление сайтом через нейросети) хранится отдельно в mcp_pass.php
         $mcp_error = install_update_mcp_password(
-            __DIR__ . '/mcp.php',
+            __DIR__ . '/mcp_pass.php',
             isset($_POST['mcp_password']) ? $_POST['mcp_password'] : ''
         );
         if ($mcp_error !== '') {
