@@ -88,6 +88,7 @@ class controller_component_core_theme_manager extends component
 
 		$page_name = 'Редактирование файла ' . $file . '. Тема ' . $theme['name'];
 		$this->data['page_name'] = $page_name;
+		$this->data['editor_file'] = $file;
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs(
 			htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
 			''

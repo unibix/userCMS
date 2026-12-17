@@ -534,7 +534,7 @@ input[type="text"] + br, input[type="password"] + br, input[type="email"] + br {
 .form-check-input { margin: 0; }
 
 .wysiwyg { min-height: 340px; }
-.code-editor { min-height: 380px; }
+.code_editor { min-height: 380px; }
 input[name="page_name"], input[name="page_title"] { max-width: 760px; }
 #tab_seo label { display: block; }
 #tab_seo label span { display: block; margin-top: 2px; color: var(--text-muted); font-size: 12px; font-weight: 400; }

@@ -37,7 +37,7 @@
 	<form method="POST" class="editor">
 		<h4>Редактор тектовых файлов</h4>
 		<p><?=$_GET['edit_item']?></p>
-		<textarea class="code-editor" id="code_editor" cols="100" rows="20" name="text"><?=$file_content;?></textarea>
+		<textarea class="code_editor" data-file="<?php echo htmlspecialchars((string)$_GET['edit_item'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" cols="100" rows="20" name="text"><?=$file_content;?></textarea>
 		<br><br><input type="submit" value="Сохранить" name="save_changes">
 		<input onclick="return confirm('Закрыть редактор?Несохраненные данные будут потеряны');" type="submit" value="Закрыть" name="discard_changes">
 	</form>
