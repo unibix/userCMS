@@ -115,6 +115,17 @@ class model_component_core_sitemap_xml {
 	}
 
 	/**
+	 * Все строки SELECT-запроса независимо от типа $dbh:
+	 * DB (CMS) возвращает из query() массив строк, PDO (MCP) — PDOStatement.
+	 */
+	protected function fetch_all($sql){
+		$result = $this->dbh->query($sql);
+		if (is_array($result)) return $result;
+		if ($result instanceof PDOStatement) return $result->fetchAll(PDO::FETCH_ASSOC);
+		return array();
+	}
+
+	/**
 	 * Пути для дерева записей (категории/новости/категории блога).
 	 * Возвращает map: id => относительный путь от корня компонента.
 	 */
@@ -148,7 +159,7 @@ class model_component_core_sitemap_xml {
 
 	public function get_news_entries(){
 		if (!$this->table_exists('news')) return array();
-		$rows = $this->dbh->query("SELECT id, parent_id, url, header, title, is_category, date_publish, date_create, date_edit FROM news ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
+		$rows = $this->fetch_all("SELECT id, parent_id, url, header, title, is_category, date_publish, date_create, date_edit FROM news ORDER BY id ASC");
 		if (empty($rows)) return array();
 		$base = $this->component_base('news', 'news');
 		$rel = $this->build_relative_paths($rows);
@@ -181,10 +192,10 @@ class model_component_core_sitemap_xml {
 		$base = $this->component_base('blog', 'blog');
 		$now = time();
 		$entries = array();
-		$posts = $this->dbh->query("SELECT id, slug, title, excerpt, category_id, status, published_at, updated_at, created_at FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC, id DESC")->fetchAll(PDO::FETCH_ASSOC);
+		$posts = $this->fetch_all("SELECT id, slug, title, excerpt, category_id, status, published_at, updated_at, created_at FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC, id DESC");
 		$cats = array();
 		if ($this->table_exists('blog_categories')) {
-			$cats = $this->dbh->query("SELECT id, parent_id, slug, name, updated_at, created_at FROM blog_categories ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
+			$cats = $this->fetch_all("SELECT id, parent_id, slug, name, updated_at, created_at FROM blog_categories ORDER BY id ASC");
 		}
 		$catRows = array();
 		foreach ($cats as $c) {
@@ -251,7 +262,7 @@ class model_component_core_sitemap_xml {
 			if (!$this->table_exists($tax['table'])) continue;
 			$hasUpdated = ($tax['table'] !== 'blog_tags');
 			$cols = $hasUpdated ? 'updated_at, created_at' : 'created_at';
-			$rows = $this->dbh->query("SELECT id, slug, {$tax['title']} AS title, {$cols} FROM {$tax['table']} ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
+			$rows = $this->fetch_all("SELECT id, slug, {$tax['title']} AS title, {$cols} FROM {$tax['table']} ORDER BY id ASC");
 			$countSql = array(
 				'tag' => "SELECT COUNT(DISTINCT p.id) FROM blog_post_tags pt INNER JOIN blog_posts p ON p.id = pt.post_id WHERE pt.tag_id = ? AND p.status = 'published' AND p.published_at <= ?",
 				'author' => "SELECT COUNT(*) FROM blog_posts p WHERE p.author_id = ? AND p.status = 'published' AND p.published_at <= ?",
