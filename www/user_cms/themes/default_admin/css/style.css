@@ -237,7 +237,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 
 /* Update status block in the sidebar */
 .sidebar-update {
-	margin: 0 10px 14px;
+	margin: 12px 10px 0;
 	padding: 10px 12px;
 	border: 1px solid var(--border);
 	border-radius: var(--radius-sm);

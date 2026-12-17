@@ -32,10 +32,6 @@
                 <span class="user-name"><?php echo $admin_login !== '' ? $admin_login : 'admin'; ?></span>
             </div>
         </div>
-        <div class="sidebar-update" id="sidebar-update" data-status-url="<?php echo SITE_URL; ?>/admin/update/status" data-csrf="<?php echo $update_csrf; ?>" data-current-version="<?php echo htmlspecialchars(USER_CMS_VERSION, ENT_QUOTES, 'UTF-8'); ?>" data-interval="86400" data-delay="10000" hidden>
-            <span class="sidebar-update-text" data-update-text></span>
-            <a class="sidebar-update-btn" data-update-button href="<?php echo SITE_URL; ?>/admin/update" hidden>Перейти к обновлению</a>
-        </div>
         <nav id="aside" class="sidebar-nav" aria-label="Главное меню">
             [position=main_menu]
         </nav>
@@ -64,6 +60,10 @@
                 <a href="https://unibix.github.io/userCMS/" target="_blank" rel="noopener">Документация</a>
             </nav>
             <p class="sidebar-copyright">User CMS <?php echo USER_CMS_VERSION; ?> / <?php echo USER_CMS_EDITION; ?> © 2010–<?php echo date('Y'); ?></p>
+        </div>
+        <div class="sidebar-update" id="sidebar-update" data-status-url="<?php echo SITE_URL; ?>/admin/update/status" data-csrf="<?php echo $update_csrf; ?>" data-current-version="<?php echo htmlspecialchars(USER_CMS_VERSION, ENT_QUOTES, 'UTF-8'); ?>" data-interval="86400" data-delay="10000" hidden>
+            <span class="sidebar-update-text" data-update-text></span>
+            <a class="sidebar-update-btn" data-update-button href="<?php echo SITE_URL; ?>/admin/update" hidden>Перейти к обновлению</a>
         </div>
     </aside>
     <div class="sidebar-overlay" data-sidebar-close></div>
