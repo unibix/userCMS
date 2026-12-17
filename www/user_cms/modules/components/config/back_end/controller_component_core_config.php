@@ -160,6 +160,12 @@ class controller_component_core_config extends component {
         }
         
         $this->data['config'] = $data;
+
+        // Предупреждаем после смены темы, если в её index.tpl нет обязательных шорткодов.
+        $this->load_helper('theme_shortcodes');
+        $this->data['theme_shortcode_warning'] = $this->theme_shortcodes_warning_for_theme(
+            isset($data['site_theme']) ? (string)$data['site_theme'] : ''
+        );
         
         $this->data['bread_crumbs'] = 'Вы на главной странице.';
         $this->data['page_name'] = 'Настройки';
@@ -170,5 +176,44 @@ class controller_component_core_config extends component {
         $page['html'] = $this->load_view();
 
         return $page;
+    }
+
+    /**
+     * Проверяет index.tpl темы на наличие [head], [body_end], [component].
+     * Возвращает HTML-безопасный текст предупреждения или пустую строку.
+     */
+    private function theme_shortcodes_warning_for_theme($theme_name) {
+        if ($theme_name === '' || strpos($theme_name, '/') !== false || strpos($theme_name, '\\') !== false
+            || $theme_name === '.' || $theme_name === '..') {
+            return '';
+        }
+        if (!function_exists('theme_shortcodes_scan')) {
+            return '';
+        }
+
+        $paths = array(
+            ROOT_DIR . '/themes/' . $theme_name . '/index.tpl',
+            ROOT_DIR . '/user_cms/themes/' . $theme_name . '/index.tpl',
+        );
+        $tpl_path = '';
+        foreach ($paths as $path) {
+            if (is_file($path)) {
+                $tpl_path = $path;
+                break;
+            }
+        }
+        if ($tpl_path === '') {
+            return '';
+        }
+
+        $content = @file_get_contents($tpl_path);
+        $scan = theme_shortcodes_scan($content === false ? '' : $content);
+        $missing = theme_shortcodes_missing_root($scan);
+        if (empty($missing)) {
+            return '';
+        }
+
+        return 'Тема «' . theme_shortcodes_escape_brackets($theme_name) . '»: '
+            . theme_shortcodes_warning_html('index.tpl', $missing);
     }
 }

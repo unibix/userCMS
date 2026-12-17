@@ -42,5 +42,6 @@
         </div>
     </div>
 </footer>
+[body_end]
 </body>
 </html>

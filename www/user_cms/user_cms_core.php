@@ -16,6 +16,7 @@ class user_cms_core {
 	public $theme; // массив с настройками темы
 	public $page; // массив с настройками темы (заголовок, тайтл, мета теги и пр)
 	public $head; // html код для тега head
+	public $body_end; // html код для шорткода [body_end] (скрипты/стили в конце body)
 	public $dbh; // db handle
 	public $profile = array(); // профиль организации (таблица site_profile)
 	
@@ -105,6 +106,7 @@ class user_cms_core {
 		$this -> page['json_ld']       = array();
 
 		$this -> head    		       = '';
+		$this -> body_end             = '';
 		
 		$this -> dbh = $this -> db_connect();
 
@@ -135,6 +137,7 @@ class user_cms_core {
 				$a = $this->load_addon($addon);
 				if (is_array($a)) {
 					$this->head .= isset($a['head']) ? $a['head'] : '';
+					$this->body_end .= isset($a['body_end']) ? $a['body_end'] : '';
 					$html .= isset($a['html']) ? $a['html'] : '';
 				}
 			}
@@ -172,9 +175,14 @@ class user_cms_core {
 					$this->component['view'] = $row['view'] ? $row['view'] : 'index';
 					$this->theme['file']     = $row['theme_view'] ? $row['theme_view'] : 'index';
 					
-		    		if ($row['component'] == 'pages') {
+		    		$front_component = $row['component'];
+					$front_controller_exists = is_file(ROOT_DIR . '/modules/components/' . $front_component . '/front_end/controller_component_' . $front_component . '.php')
+						|| is_file(ROOT_DIR . '/user_cms/modules/components/' . $front_component . '/front_end/controller_component_' . $front_component . '.php')
+						|| is_file(ROOT_DIR . '/modules/components/' . $front_component . '/front_end/controller_component_core_' . $front_component . '.php')
+						|| is_file(ROOT_DIR . '/user_cms/modules/components/' . $front_component . '/front_end/controller_component_core_' . $front_component . '.php');
+					if ($row['component'] == 'pages' || !$front_controller_exists) {
 		    			$this->component['name']   = 'pages';
-		    			$this->component['action'] = 'else';
+		    			$this->component['action'] = $front_controller_exists ? 'else' : '404';
 						
 						if ($this->url['actions'][0] != 'index') { // TODO : сделать нормальный сбор инфы о компоненте
 							$last_action = (count($this->url['actions'])-1);
@@ -279,6 +287,7 @@ class user_cms_core {
 		$page = $c -> $component_action_name();
 		
 		$this->head               .= isset($page['head']) ? $page['head'] : '';
+		$this->body_end           .= isset($page['body_end']) ? $page['body_end'] : '';
 		$this->page['title']       = (isset($page['title']) && !empty($page['title'])) ? $page['title'] : $this->page['title'];
 		$this->page['keywords']    = (isset($page['keywords']) && !empty($page['keywords'])) ? $page['keywords'] : $this->page['keywords'];
 		$this->page['description'] = (isset($page['description']) && !empty($page['description'])) ? $page['description'] : $this->page['description'];
@@ -343,14 +352,43 @@ class user_cms_core {
 			$conf = parse_ini_file($config_file);
 			foreach ($conf as $key => $value) {
 				if ($key == 'js') {
+					// JS темы по умолчанию выводится в [body_end] с defer — не блокирует
+					// разбор HTML и отрисовку (нужен шорткод [body_end], иначе скрипты
+					// будут добавлены ядром перед </body>).
 					$js = '';
 					$js_files = explode(',', $value);
 					foreach ($js_files as $filename) {
-						if(!empty($filename)) {
-							$js .= "\t\t" . '<script src="' . $theme_url . '/' . trim($filename) . '"></script>' . "\n";
+						if(trim($filename) !== '') {
+							$js .= "\t\t" . '<script src="' . $theme_url . '/' . trim($filename) . '" defer></script>' . "\n";
 						}
 					}
 					
+					$this->body_end .= $js;
+				}
+
+				if ($key == 'js_async') {
+					// Асинхронные скрипты темы (в [body_end], не блокируют загрузку).
+					$js = '';
+					$js_files = explode(',', $value);
+					foreach ($js_files as $filename) {
+						if(trim($filename) !== '') {
+							$js .= "\t\t" . '<script src="' . $theme_url . '/' . trim($filename) . '" async></script>' . "\n";
+						}
+					}
+
+					$this->body_end .= $js;
+				}
+
+				if ($key == 'js_head') {
+					// Скрипты, которым необходимо быть в <head> (блокирующие).
+					$js = '';
+					$js_files = explode(',', $value);
+					foreach ($js_files as $filename) {
+						if(trim($filename) !== '') {
+							$js .= "\t\t" . '<script src="' . $theme_url . '/' . trim($filename) . '"></script>' . "\n";
+						}
+					}
+
 					$this->head .= $js;
 				}
 				
@@ -359,12 +397,26 @@ class user_cms_core {
 					$css_files = explode(',', $value);
 
 					foreach ($css_files as $filename) {
-						if (!empty($filename)) {
+						if (trim($filename) !== '') {
 							$css .= "\t\t" . '<link href="' . $theme_url . '/' . trim($filename) . '" rel="stylesheet"  type="text/css" >' . "\n";
 						}
 					}
 					
 					$this->head .= $css; 
+				}
+
+				if ($key == 'css_footer') {
+					// Необязательные стили темы: выводятся в конце body (в [body_end]).
+					$css = '';
+					$css_files = explode(',', $value);
+
+					foreach ($css_files as $filename) {
+						if (trim($filename) !== '') {
+							$css .= "\t\t" . '<link href="' . $theme_url . '/' . trim($filename) . '" rel="stylesheet" type="text/css" >' . "\n";
+						}
+					}
+
+					$this->body_end .= $css;
 				}
 			}
 		}
@@ -382,6 +434,7 @@ class user_cms_core {
 				if ($this->validate_sections($block['sections'])) {
 					$b = $this->load_block($block);
 					$this -> head .= isset($b['head']) ? $b['head'] : '';
+					$this -> body_end .= isset($b['body_end']) ? $b['body_end'] : '';
 					$html .= $b['html'];
 				}
 		    }
@@ -410,6 +463,7 @@ class user_cms_core {
 	   			if ($this->validate_sections($plugin['sections'])) {
 					$p = $this->load_plugin($plugin, $list_plugins_positions[2][$i]);
 					$this -> head .= isset($p['head']) ? $p['head'] : '';
+					$this -> body_end .= isset($p['body_end']) ? $p['body_end'] : '';
 					$html .= $p['html'];
 				}
    			}
@@ -582,6 +636,19 @@ class user_cms_core {
 		}
 		$this->html = str_replace('[head]', $head, $this->html);
 		$this->html = str_replace('[component]', $this -> page['html'], $this->html);
+
+		// Шорткод [body_end] — отложенные/асинхронные скрипты и стили в конце body.
+		// Если шорткода в шаблоне нет, выводим их перед </body>, чтобы ничего не потерялось.
+		if (strpos($this->html, '[body_end]') !== false) {
+			$this->html = str_replace('[body_end]', $this -> body_end, $this->html);
+		} elseif ($this -> body_end !== '' && strpos($this->theme['file'], 'ajax') !== 0) {
+			$body_end_pos = stripos($this->html, '</body>');
+			if ($body_end_pos !== false) {
+				$this->html = substr($this->html, 0, $body_end_pos) . $this -> body_end . substr($this->html, $body_end_pos);
+			} else {
+				$this->html .= $this -> body_end;
+			}
+		}
 		if (strpos($this->theme['file'], 'ajax') !== 0) {
 			$this->html .= "\n<!-- UserCms " . USER_CMS_VERSION . " - " . date('d.m.Y H:i') . " -->";
 		}

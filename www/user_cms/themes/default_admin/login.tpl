@@ -8,5 +8,6 @@
     <main class="login-shell">
         [component]
     </main>
+[body_end]
 </body>
 </html>

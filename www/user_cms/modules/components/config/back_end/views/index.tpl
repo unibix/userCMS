@@ -6,6 +6,11 @@
         <?php echo $success; ?>
     </div>
     <?php } ?>
+    <?php if(!empty($theme_shortcode_warning)) { ?>
+    <div class="notice attention">
+        <?php echo $theme_shortcode_warning; ?>
+    </div>
+    <?php } ?>
     <?php if($errors) { ?>
     <div class="notice error">
     <?php foreach($errors as $error) { ?>

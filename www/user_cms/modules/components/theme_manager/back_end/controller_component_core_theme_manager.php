@@ -2,6 +2,7 @@
 class controller_component_core_theme_manager extends component
 {
 	public function action_index() {
+		$this->load_helper('theme_shortcodes');
 		$theme_name = isset($this->config['site_theme']) ? (string)$this->config['site_theme'] : '';
 
 		// Показываем только текущую тему сайта, остальные темы и их файлы скрыты.
@@ -30,6 +31,7 @@ class controller_component_core_theme_manager extends component
 	}
 
 	public function action_theme() {
+		$this->load_helper('theme_shortcodes');
 		$theme_name = isset($this->url['actions'][1]) ? rawurldecode($this->url['actions'][1]) : '';
 		$current_theme = isset($this->config['site_theme']) ? (string)$this->config['site_theme'] : '';
 
@@ -74,6 +76,15 @@ class controller_component_core_theme_manager extends component
 		}
 		$this->data['error'] = $error;
 		$this->data['success'] = ($error === '' && isset($this->url['params']['success']) && $this->url['params']['success'] === 'edited') ? 'Изменения сохранены.' : '';
+
+		// Предупреждаем, если в корневом *.tpl нет обязательных шорткодов.
+		$this->data['shortcode_warning'] = '';
+		if($error === '' && $folder === '' && strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'tpl'
+			&& function_exists('theme_shortcodes_scan')) {
+			$scan = theme_shortcodes_scan($this->data['theme_content']);
+			$missing = theme_shortcodes_missing_root($scan);
+			$this->data['shortcode_warning'] = theme_shortcodes_warning_html($file, $missing);
+		}
 
 		$page_name = 'Редактирование файла ' . $file . '. Тема ' . $theme['name'];
 		$this->data['page_name'] = $page_name;

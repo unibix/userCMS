@@ -5,10 +5,12 @@ class controller_block_core_cube_slider extends block {
 		$this->data['settings'] = unserialize($module_info['params']);
 
 		if (!defined('CUBE_SLIDER')) {
+			// Стили слайдера критичны для первой отрисовки — оставляем в head.
+			// Скрипты выносим в конец body ([body_end]) с defer, чтобы не мешать загрузке.
 			$this->page['head'] .= $this->add_css_file('/user_cms/modules/blocks/cube_slider/source/swiper-bundle.min.css');
 			$this->page['head'] .= $this->add_css_file('/user_cms/modules/blocks/cube_slider/source/cube-slider.css');
-			$this->page['head'] .= $this->add_js_file('/user_cms/modules/blocks/cube_slider/source/swiper-bundle.min.js');
-			$this->page['head'] .= $this->add_js_file('/user_cms/modules/blocks/cube_slider/source/cube-slider.js');
+			$this->page['body_end'] .= $this->add_js_defer_file('/user_cms/modules/blocks/cube_slider/source/swiper-bundle.min.js');
+			$this->page['body_end'] .= $this->add_js_defer_file('/user_cms/modules/blocks/cube_slider/source/cube-slider.js');
 			define('CUBE_SLIDER', true);
 		}
 		$this->page['html'] = $this->load_view();

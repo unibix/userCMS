@@ -1,9 +1,14 @@
 <style type="text/css">
-  .actions {width: 200px;}
+  .actions {width: 160px;}
+  .shortcodes {width: 45%; white-space: normal;}
   #content table tr td.folder {background: #F6EA9D;}
   #content table tr td.subfile {padding-left: 15px;}
   #content table tr td.file {}
   h3 {font-size: 1.3em; padding-bottom: 5px;}
+  #content .shortcode {display: inline-block; margin: 2px 6px 2px 0; font-family: monospace; white-space: nowrap;}
+  #content .shortcode-ok {color: #2e7d32;}
+  #content .shortcode-missing {color: #c62828; font-weight: bold;}
+  #content .shortcode-warning {color: #b8860b; font-weight: bold;}
 </style>
 <div id="content">
 	<h1><?php echo htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
@@ -20,13 +25,16 @@
       <th>
         Название
       </th>
+      <th class="shortcodes">
+        Шорткоды
+      </th>
       <th class="actions">
         Действие
       </th>
     </tr>
   <?php foreach ($themes as $theme) { ?>
     <tr>
-      <td colspan="2">
+      <td colspan="3">
         <div class="theme">
           <h3><?php echo htmlspecialchars($theme['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h3>
           <table style="width: 100%;">
@@ -36,6 +44,7 @@
               <td class="folder">
                 <?php echo htmlspecialchars($folder, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
               </td>
+              <td class="shortcodes"></td>
               <td class="actions">
               </td>
             </tr>
@@ -43,6 +52,15 @@
               <tr>
                 <td class="subfile">
                   <?php echo htmlspecialchars($subfile, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                </td>
+                <td class="shortcodes">
+                  <?php
+                  if (strtolower(pathinfo($subfile, PATHINFO_EXTENSION)) === 'tpl'
+                      && function_exists('theme_shortcodes_blocks_html')
+                      && isset($theme['shortcodes'][$folder . '/' . $subfile])) {
+                      echo theme_shortcodes_blocks_html($theme['shortcodes'][$folder . '/' . $subfile]);
+                  }
+                  ?>
                 </td>
                 <td class="actions">
                   <a href="<?php echo SITE_URL; ?>/admin/theme_manager/theme/<?php echo rawurlencode($theme['name']); ?>/folder=<?php echo rawurlencode($folder); ?>/file=<?php echo rawurlencode($subfile); ?>">Изменить</a>
@@ -55,6 +73,15 @@
             <tr>
               <td class="file">
                 <?php echo htmlspecialchars($file, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+              </td>
+              <td class="shortcodes">
+                <?php
+                if (strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'tpl'
+                    && function_exists('theme_shortcodes_root_html')
+                    && isset($theme['shortcodes'][$file])) {
+                    echo theme_shortcodes_root_html($theme['shortcodes'][$file]);
+                }
+                ?>
               </td>
               <td class="actions">
                 <a href="<?php echo SITE_URL; ?>/admin/theme_manager/theme/<?php echo rawurlencode($theme['name']); ?>/file=<?php echo rawurlencode($file); ?>">Изменить</a>

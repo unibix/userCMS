@@ -23,6 +23,7 @@ class plugin extends module
   		$this -> view_dir_core    = ROOT_DIR . '/user_cms/modules/plugins/'.$plugin_name.'/views';
   		$this -> page['html']             = '';
 		$this -> page['head']             = '';
+		$this -> page['body_end']         = '';
 		$this -> plugin_dir            = ROOT_DIR . '/modules/components/'.$plugin_name.'/'.END_NAME;
 		$this -> plugin_dir_core       = ROOT_DIR . '/user_cms/modules/components/'.$plugin_name.'/'.END_NAME;
 		$this -> plugin_name           = $plugin_name;

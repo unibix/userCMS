@@ -21,6 +21,7 @@ class addon extends module
   		$this -> view_dir_core    = ROOT_DIR . '/user_cms/modules/addons/'.$addon_name.'/views';
   		$this -> page['html']             = '';
 		$this -> page['head']             = '';
+		$this -> page['body_end']         = '';
 		$this -> addon_dir            = ROOT_DIR . '/modules/components/'.$addon_name.'/'.END_NAME;
 		$this -> addon_dir_core       = ROOT_DIR . '/user_cms/modules/components/'.$addon_name.'/'.END_NAME;
 		$this -> addon_name           = $addon_name;

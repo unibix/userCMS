@@ -21,6 +21,7 @@ class block extends module
   		$this -> view_dir_core    = ROOT_DIR . '/user_cms/modules/blocks/'.$block_name.'/views';
   		$this -> page['html']             = '';
 		$this -> page['head']             = '';
+		$this -> page['body_end']         = '';
 		$this -> block_dir            = ROOT_DIR . '/modules/blocks/'.$block_name;
 		$this -> block_dir_core       = ROOT_DIR . '/user_cms/modules/blocks/'.$block_name;
 		$this -> block_name           = $block_name;

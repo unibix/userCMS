@@ -14,6 +14,9 @@
 	<?php if (!empty($error)) { ?>
 	<div class="notice error"><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
 	<?php } ?>
+	<?php if (!empty($shortcode_warning)) { ?>
+	<div class="notice attention"><?php echo $shortcode_warning; ?></div>
+	<?php } ?>
 <form method="post" action="">
   <textarea class="code-editor" id="code_editor" style="min-height: 900px;" rows="50" name="theme_content" spellcheck="false" wrap="off"><?php echo htmlspecialchars((string)$theme_content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
   <input type="submit" name="submit_theme" value="Сохранить изменения">

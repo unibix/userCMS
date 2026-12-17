@@ -71,6 +71,7 @@ class model_component_core_theme_manager extends model
 			'name' => $theme_name,
 			'files' => array(),
 			'folders' => array(),
+			'shortcodes' => array(),
 			'is_core_theme' => (bool)$is_core
 		);
 
@@ -90,6 +91,9 @@ class model_component_core_theme_manager extends model
 				$theme['folders'][$item] = array();
 			} elseif(is_file($item_path) && $this->is_editable_file($item)) {
 				$theme['files'][] = $item;
+				if($this->is_tpl_file($item)) {
+					$theme['shortcodes'][$item] = $this->scan_tpl_shortcodes($item_path);
+				}
 			}
 		}
 
@@ -114,6 +118,9 @@ class model_component_core_theme_manager extends model
 				$subitem_path = $folder_path . '/' . $subitem;
 				if(is_file($subitem_path) && $this->is_editable_file($subitem)) {
 					$theme['folders'][$folder][] = $subitem;
+					if($this->is_tpl_file($subitem)) {
+						$theme['shortcodes'][$folder . '/' . $subitem] = $this->scan_tpl_shortcodes($subitem_path);
+					}
 				}
 			}
 		}
@@ -167,6 +174,41 @@ class model_component_core_theme_manager extends model
 	private function is_editable_file($file_name) {
 		$extension = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
 		return in_array($extension, $this->file_extensions, true);
+	}
+
+	private function is_tpl_file($file_name) {
+		return strtolower(pathinfo($file_name, PATHINFO_EXTENSION)) === 'tpl';
+	}
+
+	/**
+	 * Разбирает *.tpl на предмет шорткодов [head], [body_end], [component], [block=...].
+	 */
+	private function scan_tpl_shortcodes($path) {
+		$this->load_shortcodes_helper();
+
+		if(!function_exists('theme_shortcodes_scan')) {
+			return array('head' => false, 'body_end' => false, 'component' => false, 'blocks' => array());
+		}
+
+		$content = @file_get_contents($path);
+		return theme_shortcodes_scan($content === false ? '' : $content);
+	}
+
+	private function load_shortcodes_helper() {
+		if(function_exists('theme_shortcodes_scan')) {
+			return;
+		}
+
+		$paths = array(
+			ROOT_DIR . '/modules/helpers/helper_theme_shortcodes.php',
+			ROOT_DIR . '/user_cms/modules/helpers/helper_theme_shortcodes.php',
+		);
+		foreach($paths as $helper_path) {
+			if(file_exists($helper_path)) {
+				require_once($helper_path);
+				return;
+			}
+		}
 	}
 
 	private function has_forbidden_chars($name) {

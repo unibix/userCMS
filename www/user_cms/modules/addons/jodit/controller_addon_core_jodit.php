@@ -1,10 +1,13 @@
 <?php
 class controller_addon_core_jodit extends addon {
 	function action_index() {
-    $this->page['head']  = '<!-- START jodit editor  -->' . "\n\t";
-    $this->page['head'] .= $this->add_css_file(SITE_URL . '/user_cms/modules/addons/jodit/jodit.min.css'). "\n\t";
-    $this->page['head'] .= $this->add_js_file(SITE_URL . '/user_cms/modules/addons/jodit/jodit.min.js'). "\n\t";
-    $this->page['head'] .= $this->add_js(
+    // Редактор не нужен для первой отрисовки: стили и скрипты выводим
+    // в конце body ([body_end]), скрипт — с defer.
+    $this->page['head'] = '';
+    $this->page['body_end']  = '<!-- START jodit editor  -->' . "\n\t";
+    $this->page['body_end'] .= $this->add_css_file(SITE_URL . '/user_cms/modules/addons/jodit/jodit.min.css'). "\n\t";
+    $this->page['body_end'] .= $this->add_js_defer_file(SITE_URL . '/user_cms/modules/addons/jodit/jodit.min.js'). "\n\t";
+    $this->page['body_end'] .= $this->add_js(
     "(function () {
 		function initJodit() {
 			if (typeof Jodit === 'undefined') {
@@ -36,7 +39,7 @@ class controller_addon_core_jodit extends addon {
 
     . "\n\t";
    
-    $this->page['head'] .= '<!-- END jodit editor -->' . "\n\t";
+    $this->page['body_end'] .= '<!-- END jodit editor -->' . "\n\t";
 		return $this->page;
 	}
 

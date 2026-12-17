@@ -28,6 +28,7 @@ class controller_block_core_admin_quick extends block
     {
         $this->page['html'] = '';
         $this->page['head'] = '';
+        $this->page['body_end'] = '';
 
         // Модуль предназначен только для публичной части.
         if (defined('END_NAME') && END_NAME === 'back_end') {
@@ -72,10 +73,12 @@ class controller_block_core_admin_quick extends block
 
         $this->page['head'] = $this->add_css_file(
                 $assets_url . '/admin_quick.css?v=' . self::VERSION
-            )
-            . "\t\t" . '<script src="'
-            . htmlspecialchars($assets_url . '/admin_quick.js?v=' . self::VERSION, ENT_QUOTES, 'UTF-8')
-            . '" defer></script>' . "\n";
+            );
+        // Скрипт панели не должен мешать загрузке сайта: выводим его в конце body
+        // (шорткод [body_end]) с async. Панель к этому моменту уже в DOM.
+        $this->page['body_end'] = $this->add_js_async_file(
+            htmlspecialchars($assets_url . '/admin_quick.js?v=' . self::VERSION, ENT_QUOTES, 'UTF-8')
+        );
         $this->page['html'] = $this->load_view('index');
 
         return $this->page;

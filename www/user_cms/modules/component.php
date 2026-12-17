@@ -31,6 +31,7 @@ class component extends module {
   		$this->page['description']      = '';
   		$this->page['html']             = '';
 		$this->page['head']             = '';
+		$this->page['body_end']         = '';
 		$this->component_dir_core       = ROOT_DIR . '/user_cms/modules/components/'.$component['name'].'/'.END_NAME;
 		$this->component_dir            = ROOT_DIR . '/modules/components/'.$component['name'].'/'.END_NAME;
 		//$this->component_dir = is_dir($this->component_dir) ? $this->component_dir : $this->component_dir_core;

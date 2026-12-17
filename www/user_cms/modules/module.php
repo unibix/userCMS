@@ -32,14 +32,29 @@ class module {
 	public function add_js($html) {
 		return "\t\t<script>" . $html . "</script>\n";
 	}
-	public function add_js_file($name) {
-		return "\t\t<script src=\"" . $name . "\"></script>\n";
+	public function add_js_file($name, $attrs = '') {
+		$attrs = trim((string)$attrs);
+		return "\t\t<script src=\"" . $name . "\"" . ($attrs !== '' ? ' ' . $attrs : '') . "></script>\n";
+	}
+	/**
+	 * Скрипт с defer: скачивается параллельно, выполняется после разбора HTML.
+	 * Удобно выводить в $this->page['body_end'].
+	 */
+	public function add_js_defer_file($name) {
+		return $this->add_js_file($name, 'defer');
+	}
+	/**
+	 * Асинхронный скрипт: скачивается параллельно и не блокирует разбор HTML.
+	 */
+	public function add_js_async_file($name) {
+		return $this->add_js_file($name, 'async');
 	}
 	public function add_css($html) {
 		return "\t\t<style>" . $html . "</style>\n";
 	}
-	public function add_css_file($name) {
-		return "\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"" . $name . "\">\n";
+	public function add_css_file($name, $attrs = '') {
+		$attrs = trim((string)$attrs);
+		return "\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"" . $name . "\"" . ($attrs !== '' ? ' ' . $attrs : '') . ">\n";
 	}
 	
 	protected function load_helper($name) {
