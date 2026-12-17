@@ -69,7 +69,7 @@ INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_a
 /old_url.html|/ne_url.html
 /catalog|/katalog
 /contacts.html|/kontakty.html');
-INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (28, 'Текстовый редактор jodit',  'addon',    'jodit', '3.1.95',  CAST(strftime('%s','now') AS INTEGER), '');
+INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (28, 'Текстовый редактор jodit',  'addon',    'jodit', '4.22.3',  CAST(strftime('%s','now') AS INTEGER), '');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (30, 'Анонс новостей',   'block',    'news_announce',    '2.0',  CAST(strftime('%s','now') AS INTEGER), 'Анонс новостей');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (31, 'Слайдер CUBE', 'block',    'cube_slider',  '1.4',  CAST(strftime('%s','now') AS INTEGER), 'Слайдер в виде вращающегося куба.');
 INSERT INTO "installed_modules" ("id", "name", "type", "dir", "version", "date_add", "description") VALUES (32, 'Блок HTML кода',   'plugin',    'custom_html',  '1.0',  CAST(strftime('%s','now') AS INTEGER), 'Модуль позволяет добавлять на станицу пользовательский html код');
