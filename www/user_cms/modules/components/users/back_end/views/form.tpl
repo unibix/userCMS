@@ -10,19 +10,27 @@
 	</div>
 	<?php } ?>
 	<form method="post" action="">
-		<label for="login">Имя пользователя:</label><br>
-		<input type="text" name="login" value="<?php echo $user['login']; ?>" >
+		<div class="form-group">
+			<label for="login">Имя пользователя:</label>
+			<input id="login" type="text" name="login" value="<?php echo $user['login']; ?>" >
+		</div>
 		
-		<label for="password">Пароль:</label><br>
-		<input type="text" name="password" value="">
+		<div class="form-group">
+			<label for="password">Пароль:</label>
+			<input id="password" type="text" name="password" value="">
+		</div>
 		
-		<label for="email">E-mail</label><br>
-		<input type="text" name="email" value="<?php echo $user['email']; ?>" >
+		<div class="form-group">
+			<label for="email">E-mail</label>
+			<input id="email" type="text" name="email" value="<?php echo $user['email']; ?>" >
+		</div>
 		
-		<label for="email">Admin</label>
-		<input type="checkbox" name="access_level" <?php if($user['access_level'] > 0) { ?> checked <?php } ?> >
+		<div class="form-group form-check">
+			<input id="access_level" type="checkbox" name="access_level" <?php if($user['access_level'] > 0) { ?> checked <?php } ?> >
+			<label for="access_level">Admin</label>
+		</div>
 		
 		<input type="submit" value="<?php echo $text_submit; ?>" name="<?php echo $name_submit; ?>">
-	<form>
+	</form>
 	<?php } ?>
 </div>

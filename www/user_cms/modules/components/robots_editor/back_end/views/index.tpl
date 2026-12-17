@@ -6,7 +6,10 @@
 <?php } ?>
 <?php if ($robots !== false) { ?>
 <form method="POST" action="">
-<textarea class="code_editor" style="min-height: 900px;" data-mode="text/plain" rows="50" name="robots_content"><?php echo $robots; ?></textarea>
+<div class="form-group">
+<label for="robots_content">Содержимое robots.txt</label>
+<textarea class="code_editor" id="robots_content" style="min-height: 900px;" data-mode="text/plain" rows="50" name="robots_content"><?php echo $robots; ?></textarea>
+</div>
 <input type="submit" name="edit_robots" value="Сохранить изменения">
 </form>
 <?php } else { ?>

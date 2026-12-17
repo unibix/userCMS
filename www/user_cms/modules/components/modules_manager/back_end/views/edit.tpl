@@ -20,27 +20,41 @@
 	<form method="post" action="<?php echo SITE_URL;?>/admin/pages/edit/<?php echo $id;?>">
 		<div id="tabs_content">
 			<div id="tab_main" style="display: block;">
-				<label for="page_name">Название страницы</label>
-				<input type="text"  name="page_name" value="<?php echo $name; ?>">
-				<label for="page_text">Текст</label>
-				<textarea id="imperator" name="page_text" ><?php echo $text; ?></textarea>
-				<label for="page_parent_id">Категория</label>
-				<select name="page_parent_id">
-					<option value="0" <?php if(!$parent_id) { ?> selected <?php } ?>>Нет родительской страницы</option>
-					<?php foreach($categories as $category) { ?>
-					<option value="<?php echo $category['id'];?>" <?php if($parent_id==$category['id']) { ?> selected <?php } ?> ><?php echo $category['name'];?></option>
-					<?php } ?>
-				</select>
+				<div class="form-group">
+					<label for="page_name_input">Название страницы</label>
+					<input type="text" id="page_name_input" name="page_name" value="<?php echo $name; ?>">
+				</div>
+				<div class="form-group">
+					<label for="imperator">Текст</label>
+					<textarea id="imperator" name="page_text" ><?php echo $text; ?></textarea>
+				</div>
+				<div class="form-group">
+					<label for="page_parent_id">Категория</label>
+					<select id="page_parent_id" name="page_parent_id">
+						<option value="0" <?php if(!$parent_id) { ?> selected <?php } ?>>Нет родительской страницы</option>
+						<?php foreach($categories as $category) { ?>
+						<option value="<?php echo $category['id'];?>" <?php if($parent_id==$category['id']) { ?> selected <?php } ?> ><?php echo $category['name'];?></option>
+						<?php } ?>
+					</select>
+				</div>
 			</div>
 			<div id="tab_seo">
-				<label for="page_title">Заголовок (title)</label>
-				<input type="text"  name="page_title" value="<?php echo $title; ?>">
-				<label for="page_keywords">Ключевые слова(keywords)</label>
-				<input type="text"  name="page_keywords" value="<?php echo $keywords; ?>">
-				<label for="page_description">Описание (description)</label>
-				<input type="text"  name="page_description" value="<?php echo $description; ?>">
-				<label for="page_url">URL</label>
-				<input type="text"  name="page_url" value="<?php echo $url; ?>">
+				<div class="form-group">
+					<label for="page_title">Заголовок (title)</label>
+					<input type="text" id="page_title" name="page_title" value="<?php echo $title; ?>">
+				</div>
+				<div class="form-group">
+					<label for="page_keywords">Ключевые слова(keywords)</label>
+					<input type="text" id="page_keywords" name="page_keywords" value="<?php echo $keywords; ?>">
+				</div>
+				<div class="form-group">
+					<label for="page_description">Описание (description)</label>
+					<input type="text" id="page_description" name="page_description" value="<?php echo $description; ?>">
+				</div>
+				<div class="form-group">
+					<label for="page_url">URL</label>
+					<input type="text" id="page_url" name="page_url" value="<?php echo $url; ?>">
+				</div>
 			</div>
 			<div id="tab_view">
 				view

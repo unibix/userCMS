@@ -16,8 +16,10 @@
   </div>
   <?php } ?>
   <form method="post" action="" enctype="multipart/form-data">
-    <label>Выберите архив(.zip) для загрузки:</label>
-    <input type="file" name="theme">
+    <div class="form-group">
+      <label for="theme_archive">Выберите архив(.zip) для загрузки:</label>
+      <input id="theme_archive" type="file" name="theme">
+    </div>
     <input type="submit" name="upload_theme" value="Загрузить">
   </form>
 </div>

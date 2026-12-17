@@ -30,30 +30,57 @@
 		<div id="tabs_content">
 			<div id="tab_main" style="display: block;">
         <input type="hidden" name="type" value="<?php echo $module_type; ?>">
-				<label for="name">Название</label>
-				<input type="text" name="name" >
+        <div class="form-group">
+          <label for="name">Название</label>
+          <input type="text" id="name" name="name" >
+        </div>
         <?php if ($module_type == 'addon') { ?>
+        <div class="form-group">
           <label for="position">Позиция</label>
-          <select name="position">
+          <select id="position" name="position">
             <option value="before">before</option>
             <option value="after">after</option>
           </select>
+        </div>
         <?php } elseif ($module_type == 'plugin') { ?>
           <input type="hidden" name="position" value="<?php echo $module_dir; ?>">
         <?php } else { ?>
+        <div class="form-group">
           <label for="position">Позиция</label>
-          <input type="text" name="position">
+          <input type="text" id="position" name="position">
+        </div>
         <?php } ?>
-				<label for="back_end">Использовать в админке:</label>
-				<input type="radio" name="back_end" value="1" > Да  <input type="radio" name="back_end" value="0" checked > Нет
-		     	<br>
+        <div class="form-group">
+          <label>Использовать в админке:</label>
+          <div class="form-options">
+            <div class="form-check">
+              <input id="back_end_yes" type="radio" name="back_end" value="1" >
+              <label for="back_end_yes">Да</label>
+            </div>
+            <div class="form-check">
+              <input id="back_end_no" type="radio" name="back_end" value="0" checked >
+              <label for="back_end_no">Нет</label>
+            </div>
+          </div>
+        </div>
 		    </div>
 		    <div id="tab_pages">
           <div class="backend-note" style="display: none">Настройка разделов для админки не требуется</div>
           <div id="module_section_types">
-            <input id="section_type_all" checked type="radio" name="section_type" value="all"> <label for="section_type_all">На всех</label>
-            <input id="section_type_choosed" type="radio" name="section_type" value="choosed"> <label for="section_type_choosed">На выбранных</label>
-            <input id="section_type_except" type="radio" name="section_type" value="except"> <label for="section_type_except">На всех, кроме выбранных</label>
+            <div class="form-options">
+              <div class="form-check">
+                <input id="section_type_all" checked type="radio" name="section_type" value="all">
+                <label for="section_type_all">На всех</label>
+              </div>
+              <div class="form-check">
+                <input id="section_type_choosed" type="radio" name="section_type" value="choosed">
+                <label for="section_type_choosed">На выбранных</label>
+              </div>
+              <div class="form-check">
+                <input id="section_type_except" type="radio" name="section_type" value="except">
+                <label for="section_type_except">На всех, кроме выбранных</label>
+              </div>
+            </div>
           </div>
           <div id="module_sections" style="display: none;">
             <div class="list">
@@ -67,8 +94,10 @@
               <fieldset>
                 <legend>Компоненты</legend>
                 <?php } ?>
-                <input checked id="module_section_<?php echo $section['main_id']; ?>" type="checkbox" name="sections[]" value="<?php echo $section['main_id']; ?>">
-                <label for="module_section_<?php echo $section['main_id']; ?>"><?php echo $section['name']; ?></label> </br>
+                <div class="form-check">
+                  <input checked id="module_section_<?php echo $section['main_id']; ?>" type="checkbox" name="sections[]" value="<?php echo $section['main_id']; ?>">
+                  <label for="module_section_<?php echo $section['main_id']; ?>"><?php echo $section['name']; ?></label>
+                </div>
                 <?php } ?>
               </fieldset>
             </div>

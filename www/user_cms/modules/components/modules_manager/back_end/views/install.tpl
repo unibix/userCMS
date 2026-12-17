@@ -20,8 +20,10 @@
 		<a href="<?php echo SITE_URL;?>/admin/modules_manager/manual_install" class="button">Ручная установка</a> 
 	</p>
 	<form method="post" action="" enctype="multipart/form-data" >
-		<label for="page_name">Выберите архив (.zip) для установки</label>
-		<input type="file"  name="file" >
+		<div class="form-group">
+			<label for="module_archive">Выберите архив (.zip) для установки</label>
+			<input type="file" id="module_archive" name="file" >
+		</div>
 		<input type="submit" name="install" value="Установить"> 
 	</form>
 </div>

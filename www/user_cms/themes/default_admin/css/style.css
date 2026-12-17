@@ -481,7 +481,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 /* ------------------------------------------------------------------ */
 
 #content label, .install-card label, .login-shell label {
-	display: inline-block;
+	display: block;
 	margin: 0 0 6px;
 	font-size: 13px;
 	font-weight: 600;
@@ -529,8 +529,11 @@ input[type="text"] + br, input[type="password"] + br, input[type="email"] + br {
 
 .form-group { margin-bottom: 16px; }
 .form-group > label { display: block; margin-bottom: 6px; }
+.form-group > input:not([type="checkbox"]):not([type="radio"]), .form-group > select, .form-group > textarea, .form-group > .form-control { margin-bottom: 0; }
+.form-group > .hint { margin: 6px 0 0; }
+.form-group > .form-options { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
 .form-check { display: flex; align-items: center; gap: 4px; }
-.form-check > label { margin: 0; font-weight: 500; }
+#content .form-check > label, .install-card .form-check > label, .login-shell .form-check > label { margin: 0; font-weight: 500; }
 .form-check-input { margin: 0; }
 
 .wysiwyg { min-height: 340px; }
@@ -765,8 +768,9 @@ legend { padding: 0 8px; font-size: 13px; font-weight: 600; color: #374151; }
 #form_selected_fields .field-content { padding-top: 8px; }
 #form_selected_fields input[type="text"], #form_selected_fields textarea, #form_selected_fields select { margin-bottom: 10px; }
 #form_selected_fields .field-content.is-open { display: block; }
-#form_selected_fields label { display: flex; align-items: center; gap: 6px; }
-#form_selected_fields label input[type="radio"] { flex: 0 0 auto; }
+#form_selected_fields label { display: block; }
+#form_selected_fields .form-check > label { margin: 0; font-weight: 500; }
+#form_selected_fields .form-check { gap: 6px; }
 
 /* Module sections */
 #module_sections { padding: 6px 0 0; }
@@ -779,7 +783,9 @@ legend { padding: 0 8px; font-size: 13px; font-weight: 600; color: #374151; }
 	border-radius: 12px;
 	background: #fff;
 }
-#module_sections label, .module-sections-list label { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+#module_sections label, .module-sections-list label { display: block; font-weight: 500; }
+#module_sections .form-check > label, .module-sections-list .form-check > label { margin: 0; }
+#module_sections .form-check, .module-sections-list .form-check { gap: 8px; }
 .backend-note { margin-top: 8px; color: var(--text-muted); font-size: 12px; }
 
 /* Loading overlay */

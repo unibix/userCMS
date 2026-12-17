@@ -17,11 +17,18 @@
 	<?php 
 	} ?>
 	<form method="post" action="" enctype="multipart/form-data" >
-		<label for="image_text">Описание:</label>
-		<input type="text" name="text">
-		<label for="page_name">Выберите файл(ы) загрузки (максимальный размер файла: <b><?=$max_file_size?>МБ</b>)</label>
-		<input type="file"  name="images[]" multiple>
-		<input type="checkbox" name="stamp" /><label for="image_stamp">Применить водяной знак</label><br>
+		<div class="form-group">
+			<label for="image_text">Описание:</label>
+			<input type="text" id="image_text" name="text">
+		</div>
+		<div class="form-group">
+			<label for="images">Выберите файл(ы) загрузки (максимальный размер файла: <b><?=$max_file_size?>МБ</b>)</label>
+			<input type="file" id="images" name="images[]" multiple>
+		</div>
+		<div class="form-group form-check">
+			<input id="image_stamp" type="checkbox" name="stamp" />
+			<label for="image_stamp">Применить водяной знак</label>
+		</div>
 		<input type="submit" name="submit" value="Закачать">
 	</form>
   <?php if($items) { ?>

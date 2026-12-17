@@ -8,10 +8,14 @@
 		</div>
 		<?php } ?>
         <form method="post" action="<?php echo SITE_URL . '/admin/users/login' ; ?>">
-            <label for="username">Логин:</label><br>
-            <input type="text" name="username" value="" placeholder="Например: usermaster" />
-            <label for="password">Пароль:</label><br>
-            <input type="password" name="password" value="" placeholder="Например: dgbfdghcxhgchfg" />
-            <input type="submit" name="login" value="Войти" /><br>
+            <div class="form-group">
+                <label for="username">Логин:</label>
+                <input id="username" type="text" name="username" value="" placeholder="Например: usermaster" />
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль:</label>
+                <input id="password" type="password" name="password" value="" placeholder="Например: dgbfdghcxhgchfg" />
+            </div>
+            <input type="submit" name="login" value="Войти" />
         </form>
     </div>

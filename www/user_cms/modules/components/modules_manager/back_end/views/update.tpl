@@ -18,8 +18,10 @@
 	} ?>
 
 	<form method="post" action="" enctype="multipart/form-data" >
-		<label for="page_name">Выберите архив (.zip) для обновления</label>
-		<input type="file"  name="file" >
+		<div class="form-group">
+			<label for="update_archive">Выберите архив (.zip) для обновления</label>
+			<input type="file" id="update_archive" name="file" >
+		</div>
 		<input type="submit" name="update" value="Обновить"> 
 	</form>
 </div>

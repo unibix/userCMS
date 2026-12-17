@@ -34,89 +34,118 @@
 	<form method="post" enctype="multipart/form-data" action="<?php echo SITE_URL;?>/admin/pages/add">
 		<div id="tabs_content">
 			<div id="tab_main" style="display: block;">
-				<label for="page_name">Название страницы</label>
-				<input type="text"  name="page_name" value="<?php echo $name; ?>">
-				<label for="page_text">Текст</label>
-				<textarea class="wysiwyg ckeditor" name="page_text" ><?php echo $text; ?></textarea>
-				<label for="page_parent_id">Родительская страница</label>
-				<select name="page_parent_id">
-					<option value="0">Нет родительской страницы</option>
-					<?php echo $categories_options; ?>
-				</select>
+				<div class="form-group">
+					<label for="page_name_input">Название страницы</label>
+					<input type="text" id="page_name_input" name="page_name" value="<?php echo $name; ?>">
+				</div>
+				<div class="form-group">
+					<label for="page_text">Текст</label>
+					<textarea class="wysiwyg ckeditor" id="page_text" name="page_text" ><?php echo $text; ?></textarea>
+				</div>
+				<div class="form-group">
+					<label for="page_parent_id">Родительская страница</label>
+					<select id="page_parent_id" name="page_parent_id">
+						<option value="0">Нет родительской страницы</option>
+						<?php echo $categories_options; ?>
+					</select>
+				</div>
 			</div>
 			<div id="tab_seo">
-				<label for="page_title">Заголовок (title)</label>
-				<input type="text"  name="page_title" value="<?php echo $title; ?>">
-				<label for="page_keywords">Ключевые слова(keywords)</label>
-				<input type="text"  name="page_keywords" value="<?php echo $keywords; ?>">
-				<label for="page_description">Описание (description)</label>
-				<input type="text"  name="page_description" value="<?php echo $description; ?>">
-				<label for="page_url">URL</label>
-				<input type="text"  name="page_url" value="<?php echo $url; ?>">
+				<div class="form-group">
+					<label for="page_title">Заголовок (title)</label>
+					<input type="text" id="page_title" name="page_title" value="<?php echo $title; ?>">
+				</div>
+				<div class="form-group">
+					<label for="page_keywords">Ключевые слова(keywords)</label>
+					<input type="text" id="page_keywords" name="page_keywords" value="<?php echo $keywords; ?>">
+				</div>
+				<div class="form-group">
+					<label for="page_description">Описание (description)</label>
+					<input type="text" id="page_description" name="page_description" value="<?php echo $description; ?>">
+				</div>
+				<div class="form-group">
+					<label for="page_url">URL</label>
+					<input type="text" id="page_url" name="page_url" value="<?php echo $url; ?>">
+				</div>
 			</div>
 			<div id="tab_schema">
-				<label for="page_schema_type">Тип микроразметки (Schema.org)</label>
-				<select name="page_schema_type" id="page_schema_type">
-					<?php
-					$schema_types = array(
-						'' => 'Не использовать',
-						'WebPage' => 'WebPage',
-						'AboutPage' => 'AboutPage',
-						'ContactPage' => 'ContactPage',
-						'CollectionPage' => 'CollectionPage',
-						'Article' => 'Article',
-						'NewsArticle' => 'NewsArticle',
-						'BlogPosting' => 'BlogPosting',
-						'Product' => 'Product',
-						'Service' => 'Service',
-						'FAQPage' => 'FAQPage',
-						'HowTo' => 'HowTo',
-						'Event' => 'Event',
-						'Recipe' => 'Recipe',
-						'ItemList' => 'ItemList'
-					);
-					$current_schema_type = isset($schema_type) ? $schema_type : '';
-					foreach ($schema_types as $schema_value => $schema_label) {
-						echo '<option value="' . htmlspecialchars($schema_value, ENT_QUOTES, 'UTF-8') . '"' . ($current_schema_type === $schema_value ? ' selected' : '') . '>' . htmlspecialchars($schema_label, ENT_QUOTES, 'UTF-8') . '</option>';
-					}
-					?>
-				</select>
-				<label for="page_schema_data">Дополнительные поля (JSON)</label>
-				<textarea name="page_schema_data" id="page_schema_data" rows="14" style="width:100%;font-family:monospace;"><?php echo htmlspecialchars(isset($schema_data) ? $schema_data : '', ENT_QUOTES, 'UTF-8'); ?></textarea>
-				<p class="hint">Пример: {"offers":{"price":"1000","priceCurrency":"RUB"},"faq":[{"question":"Вопрос","answer":"Ответ"}]}. Поле faq выводит блок «Частые вопросы» на странице и разметку FAQPage.</p>
-			</div>
-			<div id="tab_images">
-				<label for="main_image">Основное изображение (main_image)</label>
-				<input type="file" name="main_image" id="main_image" accept="image/jpeg,image/png,image/gif">
-				<label for="main_image_alt">Alt основного изображения</label>
-				<input type="text" name="main_image_alt" value="<?php echo htmlspecialchars(isset($main_image_alt) ? $main_image_alt : '', ENT_QUOTES, 'UTF-8'); ?>">
-				<label for="preview_image">Preview-изображение (preview_image)</label>
-				<input type="file" name="preview_image" id="preview_image" accept="image/jpeg,image/png,image/gif">
-				<label for="preview_image_alt">Alt preview-изображения</label>
-				<input type="text" name="preview_image_alt" value="<?php echo htmlspecialchars(isset($preview_image_alt) ? $preview_image_alt : '', ENT_QUOTES, 'UTF-8'); ?>">
-				<p class="hint">Если preview не выбран, при загрузке основного изображения автоматически создаётся превью 1200×630 в mini/.</p>
+				<div class="form-group">
+					<label for="page_schema_type">Тип микроразметки (Schema.org)</label>
+					<select name="page_schema_type" id="page_schema_type">
+						<?php
+						$schema_types = array(
+							'' => 'Не использовать',
+							'WebPage' => 'WebPage',
+							'AboutPage' => 'AboutPage',
+							'ContactPage' => 'ContactPage',
+							'CollectionPage' => 'CollectionPage',
+							'Article' => 'Article',
+							'NewsArticle' => 'NewsArticle',
+							'BlogPosting' => 'BlogPosting',
+							'Product' => 'Product',
+							'Service' => 'Service',
+							'FAQPage' => 'FAQPage',
+							'HowTo' => 'HowTo',
+							'Event' => 'Event',
+							'Recipe' => 'Recipe',
+							'ItemList' => 'ItemList'
+						);
+						$current_schema_type = isset($schema_type) ? $schema_type : '';
+						foreach ($schema_types as $schema_value => $schema_label) {
+							echo '<option value="' . htmlspecialchars($schema_value, ENT_QUOTES, 'UTF-8') . '"' . ($current_schema_type === $schema_value ? ' selected' : '') . '>' . htmlspecialchars($schema_label, ENT_QUOTES, 'UTF-8') . '</option>';
+						}
+						?>
+					</select>
+				</div>
+				<div class="form-group">
+					<label for="page_schema_data">Дополнительные поля (JSON)</label>
+					<textarea name="page_schema_data" id="page_schema_data" rows="14" style="width:100%;font-family:monospace;"><?php echo htmlspecialchars(isset($schema_data) ? $schema_data : '', ENT_QUOTES, 'UTF-8'); ?></textarea>
+					<p class="hint">Пример: {"offers":{"price":"1000","priceCurrency":"RUB"},"faq":[{"question":"Вопрос","answer":"Ответ"}]}. Поле faq выводит блок «Частые вопросы» на странице и разметку FAQPage.</p>
+				</div>
+			</div>			<div id="tab_images">
+				<div class="form-group">
+					<label for="main_image">Основное изображение (main_image)</label>
+					<input type="file" name="main_image" id="main_image" accept="image/jpeg,image/png,image/gif">
+				</div>
+				<div class="form-group">
+					<label for="main_image_alt">Alt основного изображения</label>
+					<input type="text" id="main_image_alt" name="main_image_alt" value="<?php echo htmlspecialchars(isset($main_image_alt) ? $main_image_alt : '', ENT_QUOTES, 'UTF-8'); ?>">
+				</div>
+				<div class="form-group">
+					<label for="preview_image">Preview-изображение (preview_image)</label>
+					<input type="file" name="preview_image" id="preview_image" accept="image/jpeg,image/png,image/gif">
+				</div>
+				<div class="form-group">
+					<label for="preview_image_alt">Alt preview-изображения</label>
+					<input type="text" id="preview_image_alt" name="preview_image_alt" value="<?php echo htmlspecialchars(isset($preview_image_alt) ? $preview_image_alt : '', ENT_QUOTES, 'UTF-8'); ?>">
+					<p class="hint">Если preview не выбран, при загрузке основного изображения автоматически создаётся превью 1200×630 в mini/.</p>
+				</div>
 			</div>
 			<div id="tab_view">
-        <label>Вид контента (по умолч. index)</label>
-				<select name="page_view">
-          <?php foreach ($page_views as $filename) { ?>
-            <?php if ($filename == $page_view) { ?>
-            <option selected value="<?php echo $filename; ?>"><?php echo $filename; ?></option>
-            <?php } else { ?>
-            <option value="<?php echo $filename; ?>"><?php echo $filename; ?></option>            
-            <?php } ?>
-          <?php } ?>
-        </select>
-        <label>Файл темы (по умолч. index)</label>
-				<select name="theme_view">
-          <?php foreach ($theme_views as $filename) { ?>
-            <?php if ($filename == $theme_view) { ?>
-            <option selected value="<?php echo $filename; ?>"><?php echo $filename; ?></option>
-            <?php } else { ?>
-            <option value="<?php echo $filename; ?>"><?php echo $filename; ?></option>            
-            <?php } ?>
-          <?php } ?>
-        </select>
+				<div class="form-group">
+					<label for="page_view">Вид контента (по умолч. index)</label>
+					<select id="page_view" name="page_view">
+						<?php foreach ($page_views as $filename) { ?>
+							<?php if ($filename == $page_view) { ?>
+							<option selected value="<?php echo $filename; ?>"><?php echo $filename; ?></option>
+							<?php } else { ?>
+							<option value="<?php echo $filename; ?>"><?php echo $filename; ?></option>            
+							<?php } ?>
+						<?php } ?>
+					</select>
+				</div>
+				<div class="form-group">
+					<label for="theme_view">Файл темы (по умолч. index)</label>
+					<select id="theme_view" name="theme_view">
+						<?php foreach ($theme_views as $filename) { ?>
+							<?php if ($filename == $theme_view) { ?>
+							<option selected value="<?php echo $filename; ?>"><?php echo $filename; ?></option>
+							<?php } else { ?>
+							<option value="<?php echo $filename; ?>"><?php echo $filename; ?></option>            
+							<?php } ?>
+						<?php } ?>
+					</select>
+				</div>
 			</div>
 			<p class="buttons"><input type="submit" name="add" value="Добавить"> <input type="submit" name="add_exit" value="Добавить и выйти"> </p>
 		</div>

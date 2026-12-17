@@ -14,20 +14,26 @@
 	</div>
 	<?php } ?>
 	<form method="post" action="">
-		<label for="menu_name">Название:</label><br>
-		<input id="menu_name" type="text" name="menu_name" value="<?php echo $menu['name']; ?>" >
+		<div class="form-group">
+			<label for="menu_name">Название:</label>
+			<input id="menu_name" type="text" name="menu_name" value="<?php echo $menu['name']; ?>" >
+		</div>
 		
-		<label for="menu_class">Класс:</label><br>
-		<input id="menu_class" type="text" name="menu_class" value="<?php echo $menu['class']; ?>">
+		<div class="form-group">
+			<label for="menu_class">Класс:</label>
+			<input id="menu_class" type="text" name="menu_class" value="<?php echo $menu['class']; ?>">
+		</div>
     
     <?php if($this->url['actions'][0]=='add') { ?>
 		<input type="hidden" name="menu_act" value="1" >
     
-		<label for="menu_pos">Позиция:</label><br>
-		<input id="menu_pos" type="text" name="menu_pos" value="<?php echo $menu['position']; ?>" >	
+		<div class="form-group">
+			<label for="menu_pos">Позиция:</label>
+			<input id="menu_pos" type="text" name="menu_pos" value="<?php echo $menu['position']; ?>" >	
+		</div>
 
     <?php } ?>
     
 		<input type="submit" value="<?php echo $text_submit; ?>" name="submit">
-	<form>
+	</form>
 </div>

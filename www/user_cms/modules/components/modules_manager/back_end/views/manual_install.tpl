@@ -2,24 +2,35 @@
   <h1>Ручная установка</h1>
   <?=$breadcrumbs;?>
   <form action="" method="POST">
-  <label>Название</label>
-  <input type="text" name="name" value="">
+  <div class="form-group">
+    <label for="manual_name">Название</label>
+    <input id="manual_name" type="text" name="name" value="">
+  </div>
   
-  <label>Тип</label>
-  <select name="type">
-    <?php foreach ($module_types as $type) { ?>
-    <option value="<?php echo $type; ?>"><?php echo $type; ?></option>
-    <?php } ?>
-  </select>
+  <div class="form-group">
+    <label for="manual_type">Тип</label>
+    <select id="manual_type" name="type">
+      <?php foreach ($module_types as $type) { ?>
+      <option value="<?php echo $type; ?>"><?php echo $type; ?></option>
+      <?php } ?>
+    </select>
+  </div>
   
-  <label>Папка</label>
-  <input type="text" name="dir">
+  <div class="form-group">
+    <label for="manual_dir">Папка</label>
+    <input id="manual_dir" type="text" name="dir">
+  </div>
   
-  <label>Версия</label>
-  <input type="text" name="version" value="1.0">
+  <div class="form-group">
+    <label for="manual_version">Версия</label>
+    <input id="manual_version" type="text" name="version" value="1.0">
+  </div>
   
-  <label>Описание</label>
-  <input type="text" name="description" value="">
+  <div class="form-group">
+    <label for="manual_description">Описание</label>
+    <input id="manual_description" type="text" name="description" value="">
+  </div>
   
   <input type="submit" name="install" value="Установить">
+  </form>
 </div>

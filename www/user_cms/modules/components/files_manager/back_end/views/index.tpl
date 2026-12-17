@@ -35,22 +35,29 @@
 	<?php if(isset($_GET['edit_item']) && !empty($_GET['edit_item'])){ ?>
 	<hr>
 	<form method="POST" class="editor">
-		<h4>Редактор тектовых файлов</h4>
-		<p><?=$_GET['edit_item']?></p>
-		<textarea class="code_editor" data-file="<?php echo htmlspecialchars((string)$_GET['edit_item'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" cols="100" rows="20" name="text"><?=$file_content;?></textarea>
-		<br><br><input type="submit" value="Сохранить" name="save_changes">
+		<h4>Редактор текстовых файлов</h4>
+		<div class="form-group">
+			<label for="file_text">Содержимое файла: <?=$_GET['edit_item']?></label>
+			<textarea class="code_editor" id="file_text" data-file="<?php echo htmlspecialchars((string)$_GET['edit_item'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" cols="100" rows="20" name="text"><?=$file_content;?></textarea>
+		</div>
+		<input type="submit" value="Сохранить" name="save_changes">
 		<input onclick="return confirm('Закрыть редактор?Несохраненные данные будут потеряны');" type="submit" value="Закрыть" name="discard_changes">
 	</form>
 	<hr>
 	<?php } ?>
-	<form method="POST" enctype="multipart/form-data" class="add-file">
-		<input type="file" multiple name="files[]">
-		<input type="submit" value="Загрузить файлы в текущую папку" name="upload">
+	<form method="POST" enctype="multipart/form-data" class="upload-files">
+		<div class="form-group">
+			<label for="upload_files">Загрузить файлы в текущую папку</label>
+			<div class="add-file">
+				<input type="file" id="upload_files" multiple name="files[]">
+				<input type="submit" value="Загрузить файлы" name="upload">
+			</div>
+		</div>
 	</form>
 	<p id="breadcrumbs_generated"><?=str_replace(['. /', './'], '', str_replace(['\\', '/'], ' / ', $this->model->win_to_utf($path) ));?></p>
 	<table class="main-table">
 		<tr>
-			<th class="text-center p-1" align="center"><input type="checkbox" id="all_check"></th>
+			<th class="text-center p-1" align="center"><input type="checkbox" id="all_check" aria-label="Выбрать все"></th>
 			<th>Имя файла или папки</th>
 			<th>Размер</th>
 			<th>Действия</th>
@@ -59,7 +66,7 @@
 		<?php foreach ($dir as $key => $item) {?>
 			<?php if($item != '.' || $path != ROOT_DIR){?>
 			<tr>
-			<td class="text-center p-1" align="center"><?php if($item != '.') { ?> <input type="checkbox" name="files_to_archiving[<?=$key;?>]" value="<?=$item;?>" <?=isset($_POST['files_to_archiving'][$key])?'checked':'';?>> <?php } ?></td>
+			<td class="text-center p-1" align="center"><?php if($item != '.') { ?> <input type="checkbox" aria-label="Выбрать <?=htmlspecialchars($item, ENT_QUOTES, 'UTF-8');?>" name="files_to_archiving[<?=$key;?>]" value="<?=$item;?>" <?=isset($_POST['files_to_archiving'][$key])?'checked':'';?>> <?php } ?></td>
 				<td>
 					<?php if(isset($_GET['rename_item']) && $_GET['rename_item'] == $item && !isset($_POST['cancel'])){?>
 						<form>
@@ -107,14 +114,16 @@
 		<?php } 
 			}?>
 	</table>
-	<label for="select_action">Действия</label>
-	<select class="w-50 mt-3" id="select_action">
-		<option value="">Выберите</option>
-		<option value="archivate">Архивировать</option>
-		<option value="delete">Удалить</option>
-		<option value="download">Скачать</option>
-	</select>
-	<input id="do_submit" class="archivate py-1 px-2" type="submit" value="Применить" name="">
+	<div class="form-group">
+		<label for="select_action">Действия</label>
+		<select class="w-50 mt-3" id="select_action">
+			<option value="">Выберите</option>
+			<option value="archivate">Архивировать</option>
+			<option value="delete">Удалить</option>
+			<option value="download">Скачать</option>
+		</select>
+		<input id="do_submit" class="archivate py-1 px-2" type="submit" value="Применить" name="">
+	</div>
 	</form>
 	</div>
 	</div>

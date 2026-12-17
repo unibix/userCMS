@@ -23,8 +23,10 @@
 		<?php if ($stamp) { ?>
 			<img src="/uploads/modules/gallery/stamp/stamp.png" alt="Водяной знак"/><br>
 		<?php } ?>
-		<label>Выберите изображение:</label><br>
-		<input type="file"  name="image" /><br>
+		<div class="form-group">
+			<label for="stamp_image">Выберите изображение:</label>
+			<input type="file" id="stamp_image" name="image" />
+		</div>
 		<input type="submit" name="submit" value="<?php echo $text_submit;?>" />
 	</form>
  </div>

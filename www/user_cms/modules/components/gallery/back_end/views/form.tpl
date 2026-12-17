@@ -31,11 +31,12 @@
 	<form method="post" action="" enctype="multipart/form-data">
 		<div id="tabs_content">
 			<div id="tab_main" style="display: block;">
+				<div class="form-group">
+					<label for="name">Заголовок категории:</label>
+					<input type="text" id="name" name="name" value="<?php echo $name; ?>">
+				</div>
       
-				<label for="page_name">Заголовок категории:</label>
-				<input type="text"  name="name" value="<?php echo $name; ?>">
-      
-      <div class="image-box">  
+      <div class="image-box form-group">  
         <?php if($image) { ?>
         <img width="120" src="<?php echo SITE_URL . '/uploads/modules/gallery/' . $dir . '/mini/' . $image; ?>">
         <style type="text/css">
@@ -49,38 +50,54 @@
 }
 </style>
         <?php } ?>
-        <label for="page_name">Изображение:</label><br>
-				<input type="file"  name="image">
+        <label for="image">Изображение:</label>
+				<input type="file" id="image" name="image">
       </div>
       
-				<label for="page_text">Родительская категория:</label>
-				<select name="parent">
-					<option value="0">Галерея</option>
-					<?php if (!empty($parents)) foreach($parents as $prt) { ?>
-					<option value="<?php echo $prt['id']; ?>"<?php if ($prt['id']==$parent) { ?> selected<?php } ?>><?php echo $prt['name']; ?></option>
-					<?php } ?>
-				</select>
+				<div class="form-group">
+					<label for="parent">Родительская категория:</label>
+					<select id="parent" name="parent">
+						<option value="0">Галерея</option>
+						<?php if (!empty($parents)) foreach($parents as $prt) { ?>
+						<option value="<?php echo $prt['id']; ?>"<?php if ($prt['id']==$parent) { ?> selected<?php } ?>><?php echo $prt['name']; ?></option>
+						<?php } ?>
+					</select>
+				</div>
 				
-				<label for="page_text">Краткое описание (можно оставить пустым):</label>
-				<textarea name="preview" ><?php echo $preview; ?></textarea>
+				<div class="form-group">
+					<label for="preview">Краткое описание (можно оставить пустым):</label>
+					<textarea id="preview" name="preview" ><?php echo $preview; ?></textarea>
+				</div>
         
-				<label for="page_text">Текст:</label>
-				<textarea class="wysiwyg" name="text" ><?php echo $text; ?></textarea>
+				<div class="form-group">
+					<label for="text">Текст:</label>
+					<textarea class="wysiwyg" id="text" name="text" ><?php echo $text; ?></textarea>
+				</div>
         
         <?php if($this->url['actions'][0] != 'edit') { ?>
-        <label for="page_name">Название папки для изображений:</label>
-				<input type="text"  name="dir" value="<?php echo $dir; ?>">
+				<div class="form-group">
+					<label for="dir">Название папки для изображений:</label>
+					<input type="text" id="dir" name="dir" value="<?php echo $dir; ?>">
+				</div>
         <?php } ?>
 			</div>
 			<div id="tab_seo">
-				<label for="page_title">Заголовок (title):</label>
-				<input type="text"  name="title" value="<?php echo $title; ?>">
-				<label for="page_keywords">Ключевые слова(keywords):</label>
-				<input type="text"  name="keywords" value="<?php echo $keywords; ?>">
-				<label for="page_description">Описание (description):</label>
-				<input type="text"  name="description" value="<?php echo $description; ?>">
-				<label for="page_url">URL:</label>
-				<input type="text"  name="url" value="<?php echo $url; ?>">
+				<div class="form-group">
+					<label for="title">Заголовок (title):</label>
+					<input type="text" id="title" name="title" value="<?php echo $title; ?>">
+				</div>
+				<div class="form-group">
+					<label for="keywords">Ключевые слова(keywords):</label>
+					<input type="text" id="keywords" name="keywords" value="<?php echo $keywords; ?>">
+				</div>
+				<div class="form-group">
+					<label for="description">Описание (description):</label>
+					<input type="text" id="description" name="description" value="<?php echo $description; ?>">
+				</div>
+				<div class="form-group">
+					<label for="url">URL:</label>
+					<input type="text" id="url" name="url" value="<?php echo $url; ?>">
+				</div>
 			</div>
 			<p class="buttons"><input type="submit" name="submit_gallery" value="<?php echo $text_submit; ?>"></p>
 		</div>

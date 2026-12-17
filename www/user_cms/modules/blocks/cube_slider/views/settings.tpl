@@ -11,78 +11,97 @@
     	background-size: cover;
 	}
 	.slide > input {box-sizing: border-box;}
-	.with_image > label {color: #000000; text-shadow: 0px 0px 5px #ffffff;}
-	.with_image > label, .with_image > input {opacity: 0.3; transition: opacity 0.3s ease;}
-	.with_image:hover > label, .with_image:hover > input {opacity: 1;} 
+	.with_image .form-group > label {color: #000000; text-shadow: 0px 0px 5px #ffffff;}
+	.with_image .form-group > label, .with_image .form-group > input {opacity: 0.3; transition: opacity 0.3s ease;}
+	.with_image:hover .form-group > label, .with_image:hover .form-group > input {opacity: 1;}
 </style>
 
 <div id="content">
 	<?php if (!empty($errors)) echo '<div class="error">'.implode('<br>', $errors).'</div>' ?>
 	<h2>Настройки слайдера CUBE</h2>
-	<p>
-		<label>Отношение ширина/высота слайда</label>
-		<input type="text" name="aspect_ratio" value="<?=$settings['aspect_ratio']?>">
-		<label>Длительность анимации смены слайда, мс</label>
-		<input type="text" name="speed" value="<?=$settings['speed']?>">
-		<label>Период смены слайдов, мс (должен быть больше длительности анимации)</label>
-		<input type="text" name="frequency" value="<?=$settings['frequency']?>">
-        <label><input type="checkbox" name="has_shadow" value="true" <?=($settings['has_shadow']) ? 'checked' : ''?>> Добавить тень под слайдером</label>
-	</p>
+	<div class="form-group">
+		<label for="slider_aspect_ratio">Отношение ширина/высота слайда</label>
+		<input id="slider_aspect_ratio" type="text" name="aspect_ratio" value="<?=$settings['aspect_ratio']?>">
+	</div>
+	<div class="form-group">
+		<label for="slider_speed">Длительность анимации смены слайда, мс</label>
+		<input id="slider_speed" type="text" name="speed" value="<?=$settings['speed']?>">
+	</div>
+	<div class="form-group">
+		<label for="slider_frequency">Период смены слайдов, мс (должен быть больше длительности анимации)</label>
+		<input id="slider_frequency" type="text" name="frequency" value="<?=$settings['frequency']?>">
+	</div>
+	<div class="form-group form-check">
+		<input id="slider_has_shadow" type="checkbox" name="has_shadow" value="true" <?=($settings['has_shadow']) ? 'checked' : ''?>>
+		<label for="slider_has_shadow">Добавить тень под слайдером</label>
+	</div>
 	<h2>Слайды</h2>
 	<p class="buttons">
 		<input type="button" value="Добавить слайд" onclick="addSlide()">
 	</p>
 	<div id="slides">
-	<?php foreach($settings['slides'] as $slide) {
+	<?php $slide_index = 0; foreach($settings['slides'] as $slide) {
 		if ($slide['image'] != '') {
 			$image = ' style="background-image: url(\''.SITE_URL.$slide['image'].'\')"';
 			$class = ' with_image';
 		} else {
 			$image = '';
 			$class = '';
-		}
-		echo
-		'<div class="slide'.$class.'"'.$image.'>
-			<label>Файл</label>
-			<input type="file" name="files[]">
-			<input type="hidden" name="images[]" value="'.$slide['image'].'">
-			<label>Текст на картинке</label>
-			<input type="text" name="texts[]" value="'.$slide['text'].'">
-			<label>Текст на кнопке (ссылке)</label>
-			<input type="text" name="btn_texts[]" value="'.$slide['btn_text'].'">
-			<label>Адрес ссылки</label>
-			<input type="text" name="hrefs[]" value="'.$slide['href'].'">
-			<input type="button" value="Поднять" onclick="moveSlideUp(this)">
-			<input type="button" value="Опустить" onclick="moveSlideDown(this)">
-			<input type="button" value="Удалить" onclick="deleteSlide(this)">
-		</div>';
-	} ?>
+		} ?>
+		<div class="slide<?=$class?>"<?=$image?>>
+			<input type="hidden" name="images[]" value="<?=$slide['image']?>">
+			<div class="form-group">
+				<label for="slide_file_<?=$slide_index?>">Файл</label>
+				<input id="slide_file_<?=$slide_index?>" type="file" name="files[]">
+			</div>
+			<div class="form-group">
+				<label for="slide_text_<?=$slide_index?>">Текст на картинке</label>
+				<input id="slide_text_<?=$slide_index?>" type="text" name="texts[]" value="<?=$slide['text']?>">
+			</div>
+			<div class="form-group">
+				<label for="slide_btn_text_<?=$slide_index?>">Текст на кнопке (ссылке)</label>
+				<input id="slide_btn_text_<?=$slide_index?>" type="text" name="btn_texts[]" value="<?=$slide['btn_text']?>">
+			</div>
+			<div class="form-group">
+				<label for="slide_href_<?=$slide_index?>">Адрес ссылки</label>
+				<input id="slide_href_<?=$slide_index?>" type="text" name="hrefs[]" value="<?=$slide['href']?>">
+			</div>
+			<div class="form-actions">
+				<input type="button" value="Поднять" onclick="moveSlideUp(this)">
+				<input type="button" value="Опустить" onclick="moveSlideDown(this)">
+				<input type="button" value="Удалить" onclick="deleteSlide(this)">
+			</div>
+		</div>
+	<?php $slide_index++; } ?>
 	</div>
 </div>
 
 <script>
+	var slideIndex = <?php echo (int)count($settings['slides']); ?>;
+
 	function addSlide() {
+		var index = slideIndex++;
 		var div = document.createElement('DIV');
 		div.className = 'slide';
-		div.innerHTML = 
-			'<label>Файл</label>\
-			<input type="file" name="files[]">\
-			<input type="hidden" name="images[]" value="">\
-			<label>Текст на картинке</label>\
-			<input type="text" name="texts[]">\
-			<label>Текст на кнопке (ссылке)</label>\
-			<input type="text" name="btn_texts[]">\
-			<label>Адрес ссылки</label>\
-			<input type="text" name="hrefs[]">\
-			<input type="button" value="Поднять" onclick="moveSlideUp(this)">\
-			<input type="button" value="Опустить" onclick="moveSlideDown(this)">\
-			<input type="button" value="Удалить" onclick="deleteSlide(this)">';
+		div.innerHTML =
+			'<input type="hidden" name="images[]" value="">' +
+			'<div class="form-group"><label for="slide_file_' + index + '">Файл</label><input id="slide_file_' + index + '" type="file" name="files[]"></div>' +
+			'<div class="form-group"><label for="slide_text_' + index + '">Текст на картинке</label><input id="slide_text_' + index + '" type="text" name="texts[]"></div>' +
+			'<div class="form-group"><label for="slide_btn_text_' + index + '">Текст на кнопке (ссылке)</label><input id="slide_btn_text_' + index + '" type="text" name="btn_texts[]"></div>' +
+			'<div class="form-group"><label for="slide_href_' + index + '">Адрес ссылки</label><input id="slide_href_' + index + '" type="text" name="hrefs[]"></div>' +
+			'<div class="form-actions">' +
+			'<input type="button" value="Поднять" onclick="moveSlideUp(this)">' +
+			'<input type="button" value="Опустить" onclick="moveSlideDown(this)">' +
+			'<input type="button" value="Удалить" onclick="deleteSlide(this)">' +
+			'</div>';
 		document.getElementById('slides').appendChild(div);
 	}
 
 	function deleteSlide(btn) {
-		var slide = btn.parentNode;
-		slide.parentNode.removeChild(slide);
+		var slide = btn.closest('.slide');
+		if (slide) {
+			slide.parentNode.removeChild(slide);
+		}
 	}
 
 	function moveSlideUp(btn) {

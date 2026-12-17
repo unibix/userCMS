@@ -16,8 +16,6 @@
 	</div>
 	<?php } ?>
 
-	
-
 	<div id="add_tabs" class="tabs">
 		<ul>
 			<li><a class="tab_main">Основное</a></li>
@@ -31,11 +29,14 @@
 		<div id="tabs_content">
 			<div id="tab_main">
 
-				<label for="name">Название</label>
-				<input type="text" name="name" value="<?php echo $module_info['name']; ?>" >
+        <div class="form-group">
+          <label for="name">Название</label>
+          <input type="text" id="name" name="name" value="<?php echo $module_info['name']; ?>" >
+        </div>
         <?php if ($module_info['type'] == 'addon') { ?>
+        <div class="form-group">
           <label for="position">Позиция</label>
-          <select name="position">
+          <select id="position" name="position">
             <?php if ($module_info['position'] == 'before') { ?>
             <option selected value="before">before</option>
             <option value="after">after</option>
@@ -44,26 +45,46 @@
             <option selected value="after">after</option>
             <?php } ?>
           </select>
+        </div>
         <?php } elseif ($module_info['type'] == 'plugin') { ?>
           <input type="hidden" name="position" value="<?php echo $module_info['module_dir']; ?>">
         <?php } else { ?>
+        <div class="form-group">
           <label for="position">Позиция</label>
-          <input type="text" name="position" value="<?php echo $module_info['position']; ?>">
+          <input type="text" id="position" name="position" value="<?php echo $module_info['position']; ?>">
+        </div>
         <?php } ?>
-				<label for="back_end">Использовать в админке:</label>
-        <?php if($module_info['back_end']) { ?>
-				<input type="radio" name="back_end" value="1" checked > Да  <input type="radio" name="back_end" value="0"> Нет
-        <?php } else { ?>
-				<input type="radio" name="back_end" value="1" > Да  <input type="radio" name="back_end" value="0" checked > Нет
-        <?php } ?>
-		     	<br>
+        <div class="form-group">
+          <label>Использовать в админке:</label>
+          <div class="form-options">
+            <div class="form-check">
+              <input id="back_end_yes" type="radio" name="back_end" value="1" <?php if($module_info['back_end']) { ?>checked<?php } ?> >
+              <label for="back_end_yes">Да</label>
+            </div>
+            <div class="form-check">
+              <input id="back_end_no" type="radio" name="back_end" value="0" <?php if(!$module_info['back_end']) { ?>checked<?php } ?> >
+              <label for="back_end_no">Нет</label>
+            </div>
+          </div>
+        </div>
 		    </div>
 		    <div id="tab_pages">
           <div class="backend-note" <?php if (!$module_info['back_end']) { ?>style="display: none"<?php } ?>>Настройка разделов для админки не требуется</div>
           <div id="module_section_types">
-            <input <?php if ($section_type == 'all') { ?>checked<?php } ?> id="section_type_all" type="radio" name="section_type" value="all"> <label for="section_type_all">На всех</label>
-            <input <?php if ($section_type == 'choosed') { ?>checked<?php } ?> id="section_type_choosed" type="radio" name="section_type" value="choosed"> <label for="section_type_choosed">На выбранных</label>
-            <input <?php if ($section_type == 'except') { ?>checked<?php } ?> id="section_type_except" type="radio" name="section_type" value="except"> <label for="section_type_except">На всех, кроме выбранных</label>
+            <div class="form-options">
+              <div class="form-check">
+                <input <?php if ($section_type == 'all') { ?>checked<?php } ?> id="section_type_all" type="radio" name="section_type" value="all">
+                <label for="section_type_all">На всех</label>
+              </div>
+              <div class="form-check">
+                <input <?php if ($section_type == 'choosed') { ?>checked<?php } ?> id="section_type_choosed" type="radio" name="section_type" value="choosed">
+                <label for="section_type_choosed">На выбранных</label>
+              </div>
+              <div class="form-check">
+                <input <?php if ($section_type == 'except') { ?>checked<?php } ?> id="section_type_except" type="radio" name="section_type" value="except">
+                <label for="section_type_except">На всех, кроме выбранных</label>
+              </div>
+            </div>
           </div>
           <div id="module_sections" <?php if ($section_type == 'all') { ?>style="display: none;"<?php } ?>>
             <div class="list">
@@ -77,13 +98,15 @@
               <fieldset>
                 <legend>Компоненты</legend>
                 <?php } ?>
-                <?php if ($module_info['sections'] && in_array($section['main_id'], $module_info['sections']['values'])) { ?>
-                <input checked id="module_section_<?php echo $section['main_id']; ?>" type="checkbox" name="sections[]" value="<?php echo $section['main_id']; ?>">
-                <?php } else { ?>
-                <input id="module_section_<?php echo $section['main_id']; ?>" type="checkbox" name="sections[]" value="<?php echo $section['main_id']; ?>">
+                <div class="form-check">
+                  <?php if ($module_info['sections'] && in_array($section['main_id'], $module_info['sections']['values'])) { ?>
+                  <input checked id="module_section_<?php echo $section['main_id']; ?>" type="checkbox" name="sections[]" value="<?php echo $section['main_id']; ?>">
+                  <?php } else { ?>
+                  <input id="module_section_<?php echo $section['main_id']; ?>" type="checkbox" name="sections[]" value="<?php echo $section['main_id']; ?>">
+                  <?php } ?>
+                  <label for="module_section_<?php echo $section['main_id']; ?>"><?php echo $section['name']; ?></label>
+                </div>
                 <?php } ?>
-              <label for="module_section_<?php echo $section['main_id']; ?>"><?php echo $section['name']; ?></label> </br>
-              <?php } ?>
               </fieldset>
             </div>
             <div class="buttons">
@@ -96,9 +119,6 @@
 		    	<?php echo $params; ?>
 
 		    </div>
-		    
-
-
     </div>
 		<input type="submit" name="edit_settings" value="Сохранить изменения"> 
 	</form>

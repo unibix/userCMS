@@ -14,26 +14,34 @@
 	</div>
 	<?php } ?>
 	<form method="post" action="">
-		<label for="item_name">Название:</label><br>
-		<input id="item_name" type="text" name="item_name" value="<?php echo $item['name']; ?>" >
+		<div class="form-group">
+			<label for="item_name">Название:</label>
+			<input id="item_name" type="text" name="item_name" value="<?php echo $item['name']; ?>" >
+		</div>
 		
-		<label for="item_url">Ссылка:</label><br>
-		<input id="item_url" type="text" name="item_url" value="<?php echo $item['url']; ?>">
+		<div class="form-group">
+			<label for="item_url">Ссылка:</label>
+			<input id="item_url" type="text" name="item_url" value="<?php echo $item['url']; ?>">
+		</div>
 
-		<label for="item_class">Класс:</label><br>
-		<input id="item_class" type="text" name="item_class" value="<?php echo $item['class']; ?>">
+		<div class="form-group">
+			<label for="item_class">Класс:</label>
+			<input id="item_class" type="text" name="item_class" value="<?php echo $item['class']; ?>">
+		</div>
 		
-    <label for="items_list">Родительская ссылка</label>
-    <select name="parent_id">
-      <option value="0">Нет</option>
-    <?php foreach ($items as $parent_item) { ?>
-      <?php if (isset($item['parent_id']) && $parent_item['id'] == $item['parent_id']) { ?>
-      <option selected value="<?php echo $parent_item['id']; ?>"><?php echo $parent_item['name']; ?></option>
-      <?php } else { ?>
-      <option value="<?php echo $parent_item['id']; ?>"><?php echo $parent_item['name']; ?></option>
+    <div class="form-group">
+      <label for="items_list">Родительская ссылка</label>
+      <select name="parent_id" id="items_list">
+        <option value="0">Нет</option>
+      <?php foreach ($items as $parent_item) { ?>
+        <?php if (isset($item['parent_id']) && $parent_item['id'] == $item['parent_id']) { ?>
+        <option selected value="<?php echo $parent_item['id']; ?>"><?php echo $parent_item['name']; ?></option>
+        <?php } else { ?>
+        <option value="<?php echo $parent_item['id']; ?>"><?php echo $parent_item['name']; ?></option>
+        <?php } ?>
       <?php } ?>
-    <?php } ?>
-    </select>
+      </select>
+    </div>
 		<input type="submit" value="<?php echo $text_submit; ?>" name="submit">
-	<form>
+	</form>
 </div>

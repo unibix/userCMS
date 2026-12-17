@@ -17,9 +17,17 @@
     <div id="error" class="notice error" style="display:none"></div>
     <div id="success" class="notice success" style="display:none">Бэкап создан! <a href="<?=SITE_URL?>/admin/backup">Список резервных копий</a></div>
 
-    <div id="form"" style="display:none">
-        <input id="isFull" type="radio" name="isFull" value="1" checked> Полный бэкап<br>
-        <input type="radio" name="isFull" value="0"> Без папки uploads <br>
+    <div id="form" style="display:none">
+        <div class="form-group">
+            <div class="form-check">
+                <input id="isFull" type="radio" name="isFull" value="1" checked>
+                <label for="isFull">Полный бэкап</label>
+            </div>
+            <div class="form-check">
+                <input id="isNoUploads" type="radio" name="isFull" value="0">
+                <label for="isNoUploads">Без папки uploads</label>
+            </div>
+        </div>
         <input type="button" onclick="createBackupClick()" value="Создать">
     </div>
 

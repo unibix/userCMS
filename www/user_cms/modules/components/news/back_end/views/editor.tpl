@@ -1,16 +1,3 @@
-<style>
-    #wrapper label {
-        display: block;
-        box-sizing: border-box;
-    }
-    input, textarea, select {
-        box-sizing: border-box;
-    }
-    #wrapper select {
-        width: 100%;
-    }
-</style>
-
 <div id="content">
     <h1><?=$page_header?></h1><br>
     <?=$breadcrumbs;?>  
@@ -40,56 +27,64 @@
     <form action="<?=$_SERVER['REQUEST_URI']?>" method="POST" enctype="multipart/form-data">
         <div id="tabs_content">
             <div id="tab_main" style="display: block;">
-                <label>
-                    Заголовок<br>
-                    <input type="text" name="item[header]" value="<?=$item['header']?>">
-                </label>
+                <div class="form-group">
+                    <label for="item_header">Заголовок</label>
+                    <input id="item_header" type="text" name="item[header]" value="<?=$item['header']?>">
+                </div>
                 <?php if ($item['is_category'] == 0) { ?>
-                <label>
-                    Главное фото. <?php if (!empty($item['photo'])) { ?><label><input type="checkbox" name="remove_photo"> Удалить фото</label><?php } ?><br>
-                    <input type="file" name="photo">
-                </label>
+                <div class="form-group">
+                    <label for="item_photo">Главное фото.</label>
+                    <?php if (!empty($item['photo'])) { ?>
+                    <div class="form-options">
+                        <div class="form-check">
+                            <input id="item_remove_photo" type="checkbox" name="remove_photo">
+                            <label for="item_remove_photo">Удалить фото</label>
+                        </div>
+                    </div>
+                    <?php } ?>
+                    <input id="item_photo" type="file" name="photo">
+                </div>
                 <?php } ?>
-                <label>
-                    Краткий обзор<br>
-                    <textarea name="item[overview]"><?=$item['overview']?></textarea>
-                </label>
-                <label>
-                    Текст<br>
-                    <textarea class="wysiwyg" name="item[text]" rows="40"><?=$item['text']?></textarea>
-                </label>
-                <label>
-                    Дата публикации (до этой даты посетители сайта не будут видеть эту информацию)<br>
-                    <input type="text" name="item[date_publish]" value="<?=date('d.m.Y H:i', (int)$item['date_publish'])?>">
-                </label>
-                <label>
-                    Поместить в категорию<br>
-                    <select name="item[parent_id]">
+                <div class="form-group">
+                    <label for="item_overview">Краткий обзор</label>
+                    <textarea id="item_overview" name="item[overview]"><?=$item['overview']?></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="item_text">Текст</label>
+                    <textarea class="wysiwyg" id="item_text" name="item[text]" rows="40"><?=$item['text']?></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="item_date_publish">Дата публикации (до этой даты посетители сайта не будут видеть эту информацию)</label>
+                    <input id="item_date_publish" type="text" name="item[date_publish]" value="<?=date('d.m.Y H:i', (int)$item['date_publish'])?>">
+                </div>
+                <div class="form-group">
+                    <label for="item_parent_id">Поместить в категорию</label>
+                    <select id="item_parent_id" name="item[parent_id]">
                     <?php foreach ($available_parents as $parent) {
                         echo '<option';
                         if ($parent['id'] == $item['parent_id']) echo ' selected';
                         echo ' value="'.$parent['id'].'">'.$parent['header'].'</option>';
                     } ?>
                     </select>
-                </label>
+                </div>
             </div>
             <div id="tab_seo">
-                <label>
-                    URL (не должен совпадать с уже имеющимися URL в этой категории)<br>
-                    <input type="text" name="item[url]" value="<?=$item['url']?>">
-                </label>
-                <label>
-                    Title<br>
-                    <input type="text" name="item[title]" value="<?=$item['title']?>">
-                </label>
-                <label>
-                    Keywords<br>
-                    <input type="text" name="item[keywords]" value="<?=$item['keywords']?>">
-                </label>
-                <label>
-                    Description<br>
-                    <input type="text" name="item[description]" value="<?=$item['description']?>">
-                </label>
+                <div class="form-group">
+                    <label for="item_url">URL (не должен совпадать с уже имеющимися URL в этой категории)</label>
+                    <input id="item_url" type="text" name="item[url]" value="<?=$item['url']?>">
+                </div>
+                <div class="form-group">
+                    <label for="item_title">Title</label>
+                    <input id="item_title" type="text" name="item[title]" value="<?=$item['title']?>">
+                </div>
+                <div class="form-group">
+                    <label for="item_keywords">Keywords</label>
+                    <input id="item_keywords" type="text" name="item[keywords]" value="<?=$item['keywords']?>">
+                </div>
+                <div class="form-group">
+                    <label for="item_description">Description</label>
+                    <input id="item_description" type="text" name="item[description]" value="<?=$item['description']?>">
+                </div>
             </div>
         </div>
         <p class="buttons">

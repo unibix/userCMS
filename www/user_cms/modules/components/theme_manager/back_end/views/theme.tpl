@@ -18,7 +18,10 @@
 	<div class="notice attention"><?php echo $shortcode_warning; ?></div>
 	<?php } ?>
 <form method="post" action="">
-  <textarea class="code_editor" style="min-height: 900px;" data-file="<?php echo htmlspecialchars((string)$editor_file, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" rows="50" name="theme_content" spellcheck="false" wrap="off"><?php echo htmlspecialchars((string)$theme_content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
+  <div class="form-group">
+    <label for="theme_content">Содержимое файла</label>
+    <textarea class="code_editor" id="theme_content" style="min-height: 900px;" data-file="<?php echo htmlspecialchars((string)$editor_file, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" rows="50" name="theme_content" spellcheck="false" wrap="off"><?php echo htmlspecialchars((string)$theme_content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
+  </div>
   <input type="submit" name="submit_theme" value="Сохранить изменения">
 </form>
 </div>
