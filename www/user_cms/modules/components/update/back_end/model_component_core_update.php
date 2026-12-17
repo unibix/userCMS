@@ -8,8 +8,10 @@
  *   - delta-vX.Y.Z-from-vA.B.C.zip (необязательно) — только изменённые файлы.
  *
  * Состояние установки, журнал и резервные копии хранятся в ROOT_DIR/temp/updates.
- * Данные конкретной установки (config.ini, db.sqlite, uploads, temp, themes, install.php, mcp.php)
- * в архивы не входят и при обновлении не затрагиваются.
+ * Данные конкретной установки и служебные файлы (config.ini, db.sqlite, uploads, temp, themes,
+ * mcp.php, mcp_pass.php, install.php) в манифест и delta не входят и при обновлении не затрагиваются.
+ * Полный архив может содержать install.php и config.ini для установки на чистый сайт;
+ * обновлятор пропускает эти два файла.
  */
 class model_component_core_update extends model {
 
@@ -1372,6 +1374,12 @@ class model_component_core_update extends model {
 				$zip->close();
 				@unlink($archivePath);
 				return array('ok' => false, 'error' => 'архив содержит недопустимый путь: ' . $rawName);
+			}
+			// Полный релизный архив содержит установщик и config.ini, чтобы его можно было
+			// распаковать на чистый сайт. В обновляемом сайте эти файлы не меняем.
+			// В delta-архиве их быть не должно: там действует строгая сверка с манифестом.
+			if (!$isDelta && ($name === 'install.php' || $name === 'config.ini')) {
+				continue;
 			}
 			if (!isset($targetFiles[$name])) {
 				$zip->close();

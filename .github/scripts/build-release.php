@@ -8,9 +8,13 @@
  *   php .github/scripts/build-release.php v2.9.2 --prev-manifest=build/manifest.json
  *
  * Что создаётся в --out (по умолчанию ./dist):
- *   usercms-vX.Y.Z.zip               — архив движка (относительно корня сайта)
- *   manifest.json                    — манифест файлов (sha256, размеры, миграции)
- *   delta-vX.Y.Z-from-vA.B.C.zip     — только изменённые файлы относительно прошлого релиза (если известен)
+ *   usercms-vX.Y.Z.zip               — полный архив для установки и обновления (относительно корня сайта)
+ *   manifest.json                    — манифест обновляемых файлов (sha256, размеры, миграции)
+ *   delta-vX.Y.Z-from-vA.B.C.zip     — только изменённые обновляемые файлы относительно прошлого релиза (если известен)
+ *
+ * Полный архив дополнительно содержит install.php и config.ini, чтобы его можно
+ * было распаковать на чистый сайт и запустить установщик. В манифест, список
+ * preserve_always и delta эти файлы не входят: обновлятор их не трогает.
  *
  * Скрипт требует расширение ZipArchive (php-zip).
  */
@@ -63,8 +67,11 @@ function build_rmdir($dir) {
 }
 
 /**
- * Пути, которые не входят в релизный архив обновления:
- * данные конкретной установки и установщик (install.php нельзя возвращать на сайт).
+ * Пути, которые не входят в манифест обновляемых файлов и delta-архив:
+ * данные конкретной установки, установщик и служебные файлы.
+ *
+ * install.php и config.ini при этом попадают в полный архив (см. build_collect_install_files),
+ * чтобы новый сайт можно было установить из релиза.
  */
 function build_is_excluded($relative) {
     $relative = ltrim(str_replace('\\', '/', $relative), '/');
@@ -94,6 +101,28 @@ function build_is_excluded($relative) {
         return true;
     }
     return false;
+}
+
+/**
+ * Файлы, которые нужны только для установки на чистый сайт.
+ * Они входят в полный архив, но не в манифест, preserve_always и delta.
+ */
+function build_collect_install_files($wwwDir) {
+    $wwwDir = rtrim(str_replace('\\', '/', $wwwDir), '/');
+    $files = array();
+    foreach (array('config.ini', 'install.php') as $relative) {
+        $absolute = $wwwDir . '/' . $relative;
+        if (!is_file($absolute)) {
+            build_fail('В полном архиве для установки отсутствует файл: ' . $relative);
+        }
+        $files[$relative] = array(
+            'abs' => $absolute,
+            'sha256' => hash_file('sha256', $absolute),
+            'size' => (int)filesize($absolute),
+        );
+    }
+    ksort($files, SORT_STRING);
+    return $files;
 }
 
 function build_normalize_relative($path) {
@@ -290,11 +319,13 @@ if (!build_flag('no-version-check') && $sourceVersion !== $version) {
     build_fail('Версия в user_cms_core.php (' . $sourceVersion . ') не совпадает с тегом (' . $version . '). Обновите USER_CMS_VERSION или передайте --no-version-check для локальной сборки.');
 }
 
-// Список файлов
+// Список обновляемых файлов
 $files = build_collect_files($wwwDir);
 if (!count($files)) {
     build_fail('Не найдено ни одного файла для релиза');
 }
+// Файлы установщика: только в полном архиве, не в манифесте и не в delta
+$installFiles = build_collect_install_files($wwwDir);
 
 $preserve = array('.htaccess', 'robots.txt', 'modules/core.php');
 $preserve = array_values(array_filter($preserve, function ($path) use ($files) {
@@ -361,7 +392,8 @@ if (!is_dir($outDir)) {
     }
 }
 
-// Нормализуем карту файлов под манифест
+// Нормализуем карту файлов под манифест. install.php и config.ini
+// попадают только в полный архив, но не в манифест и не в delta.
 $manifestFiles = array();
 $zipFiles = array();
 foreach ($files as $relative => $info) {
@@ -369,6 +401,9 @@ foreach ($files as $relative => $info) {
         'sha256' => $info['sha256'],
         'size' => $info['size'],
     );
+    $zipFiles[$relative] = $info;
+}
+foreach ($installFiles as $relative => $info) {
     $zipFiles[$relative] = $info;
 }
 
@@ -388,7 +423,7 @@ if ($prevManifestFile !== null) {
 }
 if ($prev !== null) {
     $deltaFiles = array();
-    foreach ($zipFiles as $relative => $info) {
+    foreach ($files as $relative => $info) {
         if (!isset($prev['files'][$relative]) || $prev['files'][$relative]['sha256'] !== $info['sha256']) {
             $deltaFiles[$relative] = $info;
         }

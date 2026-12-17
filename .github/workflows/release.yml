@@ -89,6 +89,10 @@ jobs:
             foreach (array_keys($m["files"]) as $file) {
               if ($zip->locateName($file) === false) { fwrite(STDERR, "в архиве нет файла: $file\n"); exit(1); }
             }
+            foreach (array("install.php", "config.ini") as $installFile) {
+              if ($zip->locateName($installFile) === false) { fwrite(STDERR, "в полном архиве нет файла установки: $installFile\n"); exit(1); }
+              if (isset($m["files"][$installFile])) { fwrite(STDERR, "файл установки не должен быть в манифесте: $installFile\n"); exit(1); }
+            }
             $zip->close();
             echo "Артефакты прошли проверку: " . count($m["files"]) . " файлов\n";
           '

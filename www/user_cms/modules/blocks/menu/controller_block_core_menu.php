@@ -9,6 +9,11 @@ class controller_block_core_menu extends block {
 		$this->load_model('component', 'pages');
 		
 		$menu = $this->dbh->row("SELECT * FROM menus WHERE id = '" . (int)$menu_id . "'");
+		if (!$menu) {
+			// В установке без демо-данных меню ещё не создано. Не выводим ошибку PHP
+			// на странице сайта; меню появится после создания в админке.
+			return array('head' => '', 'html' => '');
+		}
 		
 		$items = $this->get_menu_tree($menu['id'], 0);
 
