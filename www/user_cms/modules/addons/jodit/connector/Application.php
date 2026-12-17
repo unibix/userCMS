@@ -14,13 +14,62 @@ class JoditRestApplication extends Application {
      * ```
      */
     function checkAuthentication() {
-        // Rewrite this code for your system
-        // if (empty($_SESSION['filebrowser'])) {
-        //     trigger_error('You do not have permission to view this directory, E_USER_WARNING);
-        // }
+        // Файловый менеджер доступен только администраторам, авторизованным в админке CMS.
+        // Сессия читается тем же session_start(), что и в www/user_cms/user_cms_core.php.
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
 
-	    // read more https://github.com/xdan/jodit-connectors#configuration
-        // throw new \ErrorException('You need override `checkAuthentication` method in file `Application.php` more https://github.com/xdan/jodit-connectors#configuration', 501);
+        $login  = isset($_SESSION['login']) ? (string) $_SESSION['login'] : '';
+        $auth   = isset($_SESSION['auth']) ? (int) $_SESSION['auth'] : 0;
+        $access = isset($_SESSION['access']) ? (int) $_SESSION['access'] : 0;
+
+        // Как и в user_cms_core.php: access может отсутствовать в старых сессиях.
+        if ($auth < 1 || $login === '' || (isset($_SESSION['access']) && $access < 1)) {
+            $this->denyAccess();
+        }
+
+        // Дополнительно проверяем, что пользователь существует, активен и имеет доступ в админку.
+        // Каталог connector: www/user_cms/modules/addons/jodit/connector → сайт: www.
+        $siteRoot = dirname(__DIR__, 5);
+        $dbPath   = $siteRoot . DIRECTORY_SEPARATOR . 'db.sqlite';
+
+        try {
+            if (!is_file($dbPath)) {
+                $this->denyAccess();
+            }
+            $pdo = new \PDO('sqlite:' . $dbPath);
+            $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+            $stmt = $pdo->prepare(
+                'SELECT id FROM users WHERE login = ? AND active > 0 AND access_level >= 1 LIMIT 1'
+            );
+            $stmt->execute(array($login));
+            if ($stmt->fetchColumn() === false) {
+                $this->denyAccess();
+            }
+        } catch (\Throwable $e) {
+            // Ошибка БД не должна открывать доступ: отвечаем отказом.
+            $this->denyAccess();
+        }
+    }
+
+    /**
+     * Отказ в доступе: JSON в формате коннектора, чтобы Jodit показал сообщение, а не битый файл.
+     */
+    private function denyAccess() {
+        if (!headers_sent()) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+        }
+        echo json_encode(array(
+            'success' => false,
+            'time'    => date('Y-m-d H:i:s'),
+            'data'    => array(
+                'messages' => array('Доступ к файловому менеджеру только для авторизованных администраторов.'),
+                'code'     => 403,
+            ),
+        ), JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
     /**
