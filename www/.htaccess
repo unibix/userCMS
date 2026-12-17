@@ -71,20 +71,19 @@ RewriteEngine on
 RewriteRule ^sitemap2\.xml$ - [R=404,L]
 
 
-# Canonical host: strip "www." while preserving the original scheme.
-# Do NOT force http -> https here. On most shared hosting / CDN setups TLS
-# is terminated by nginx or a reverse proxy: Apache receives plain HTTP
-# (%{HTTPS} = off) even for HTTPS requests, so a forced https redirect here
-# loops forever (ERR_TOO_MANY_REDIRECTS). Configure http -> https in the
-# hosting panel / nginx / CDN, or, if Apache terminates TLS itself, add:
-#   RewriteCond %{HTTPS} !=on
-#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
-RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-RewriteCond %{HTTPS} =on [OR]
-RewriteCond %{HTTP:X-Forwarded-Proto} =https [NC]
+# Canonical URL: one 301 redirect to https:// WITHOUT www.
+# TLS may be terminated by nginx or a reverse proxy: Apache then receives
+# plain HTTP (%{HTTPS} = off), so the original scheme must be read from
+# X-Forwarded-Proto. Requiring HTTPS to be off as well keeps direct Apache
+# TLS installs from redirecting a secure request to itself.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
+
+# Requests already on HTTPS keep the scheme; only "www." is removed.
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-RewriteRule ^ http://%1%{REQUEST_URI} [R=301,L,NE]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
 #
 # For local subdirectory installs adjust RewriteBase below if needed.
 
