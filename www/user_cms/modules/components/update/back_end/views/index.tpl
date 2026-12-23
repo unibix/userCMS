@@ -13,7 +13,7 @@
 		return (int)$bytes . ' Б';
 	};
 ?>
-<div id="content">
+<main id="main" class="main update">
 	<h1 class="page_name">Обновление User CMS</h1>
 	<?=$breadcrumbs;?>
 	<?php if (!empty($flash_error)) { ?>
@@ -180,4 +180,4 @@
 	<?php } else { ?>
 	<p>Журнал пока пуст.</p>
 	<?php } ?>
-</div>
+</main>

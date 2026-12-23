@@ -1,5 +1,5 @@
-<div id="content">
-	<h1 id="page_name">Добавление новой страницы</h1>
+<main id="main" class="main modules_manager">
+	<h1 class="page_name">Добавление новой страницы</h1>
 	<?=$breadcrumbs;?>
 	<p class="buttons"><a href="<?php echo SITE_URL;?>/pages/add_component">Активировать компонент</a></p>
 	<?php if($errors) { ?>
@@ -65,4 +65,4 @@
 			<p class="buttons"><input type="submit" name="edit" value="Сохранить"> <input type="submit" name="edit_exit" value="Сохранить и выйти"> </p>
 		</div>
 	</form>
-</div>
+</main>

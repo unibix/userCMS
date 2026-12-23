@@ -1,5 +1,5 @@
-<div id="content">
-	<h1 id="page_name"><?php echo $page_name; ?></h1>
+<main id="main" class="main pages">
+	<h1 class="page_name"><?php echo $page_name; ?></h1>
 	<?=$breadcrumbs;?>
 	<?php if($errors) { ?>
 	<div class="notice error">
@@ -159,4 +159,4 @@
 			<p class="buttons"><input type="submit" name="add" value="Добавить"> <input type="submit" name="add_exit" value="Добавить и выйти"> </p>
 		</div>
 	</form>
-</div>
+</main>

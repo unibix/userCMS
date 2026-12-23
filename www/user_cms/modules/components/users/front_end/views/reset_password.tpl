@@ -1,4 +1,5 @@
-<h1>Сброс пароля</h1>
+<main id="main" class="main users">
+<h1 class="page_name">Сброс пароля</h1>
 
 <?php if (isset($errors) && count($errors) > 0): ?>
     <p class="alert alert-danger">
@@ -31,3 +32,4 @@
         </div>
     </form>
 <?php } ?>
+</main>

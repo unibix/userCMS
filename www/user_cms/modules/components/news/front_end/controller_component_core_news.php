@@ -35,7 +35,7 @@ class controller_component_core_news extends component
             $this->per_page = 10;
         }
         $this->data['img_folder'] = 'news';
-        $this->page['head'] = $this->add_css_file('/user_cms/modules/components/news/front_end/views/style.css');
+        $this->page['head'] = $this->add_css_file('/user_cms/modules/components/news/front_end/views/news.css');
     }
 
     public function action_index()

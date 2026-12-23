@@ -1,12 +1,12 @@
 <style type="text/css">
   .actions {width: 200px;}
-  #content table tr td.folder {background: #F6EA9D;}
-  #content table tr td.subfile {padding-left: 15px;}
-  #content table tr td.file {}
+  #main table tr td.folder {background: #F6EA9D;}
+  #main table tr td.subfile {padding-left: 15px;}
+  #main table tr td.file {}
   h3 {font-size: 1.3em; padding-bottom: 5px;}
 </style>
-<div id="content">
-	<h1><?php echo htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+<main id="main" class="main theme_manager">
+	<h1 class="page_name"><?php echo htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
 	<?=$breadcrumbs;?>
 	<?php if (!empty($success)) { ?>
 	<div class="notice success"><?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
@@ -24,4 +24,4 @@
   </div>
   <input type="submit" name="submit_theme" value="Сохранить изменения">
 </form>
-</div>
+</main>

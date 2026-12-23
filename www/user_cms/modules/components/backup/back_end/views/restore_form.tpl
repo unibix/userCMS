@@ -1,4 +1,4 @@
-<div id="content">
+<main id="main" class="main backup">
     <h1 class="page_name">Восстановление</h1>
     <?=$breadcrumbs;?>
     <form method="post" action="" enctype="multipart/form-data">
@@ -8,4 +8,4 @@
         </div>
         <input type="submit" name="send" value="Восстановить">
     </form>
-</div>
+</main>

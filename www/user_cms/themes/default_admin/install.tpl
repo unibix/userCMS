@@ -9,7 +9,7 @@
 <body class="install-body">
 <main class="install-shell">
     <div id="wrapper" class="install-card">
-        <h1>Установка UserCMS 2</h1>
+        <h1 class="page_name">Установка UserCMS 2</h1>
         <?php if (!empty($errors)): ?>
             <div class="error">
                 <?php foreach ($errors as $error): ?>
@@ -37,7 +37,7 @@
             <div class="form-group">
                 <label for="mcp_password">Пароль MCP (управление сайтом через нейросети):</label>
                 <input class="form-control" id="mcp_password" type="password" name="mcp_password" value="" autocomplete="new-password" />
-                <small>Необязательно. Если оставить пустым, MCP будет отключён до указания пароля в mcp_pass.php (хранится в виде MD5-хеша и не обновляется вместе с движком).</small>
+                <small>Необязательно. Если оставить пустым, MCP будет отключён до указания пароля в mcp.php.</small>
             </div>
             <div class="form-group form-check">
                 <input id="demo" type="checkbox" name="demo_data" value="1"<?php echo isset($_POST['demo_data']) ? ' checked' : ''; ?>>

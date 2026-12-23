@@ -1,5 +1,5 @@
-<div id="content">
-	<h1 id="page_name"><?php echo $page_name; ?></h1>
+<main id="main" class="main modules_manager">
+	<h1 class="page_name"><?php echo $page_name; ?></h1>
 	<?=$breadcrumbs;?>
 	<?php 
 	if($errors) { ?>
@@ -26,4 +26,4 @@
 		</div>
 		<input type="submit" name="install" value="Установить"> 
 	</form>
-</div>
+</main>

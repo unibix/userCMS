@@ -1,5 +1,5 @@
-<div id="content">
-  <h1><?=$page_name;?></h1>
+<main id="main" class="main theme_manager">
+  <h1 class="page_name"><?=$page_name;?></h1>
   <?=$breadcrumbs;?>
   <?php if($success) { ?>
   <div class="notice success">
@@ -22,4 +22,4 @@
     </div>
     <input type="submit" name="upload_theme" value="Загрузить">
   </form>
-</div>
+</main>

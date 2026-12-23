@@ -1,5 +1,5 @@
-<div id="content">
-    <h1><?php echo $page_name ; ?></h1>
+<main id="main" class="main config">
+    <h1 class="page_name"><?php echo $page_name ; ?></h1>
     <?=$breadcrumbs;?>
     <?php if($success) { ?>
     <div class="notice success">
@@ -252,4 +252,4 @@
 
         <input type="submit" value="Сохранить профиль" name="edit_profile">
     </form>
-</div>
+</main>

@@ -1,5 +1,5 @@
-<div id="content">
-  <h1>Ручная установка</h1>
+<main id="main" class="main modules_manager">
+  <h1 class="page_name">Ручная установка</h1>
   <?=$breadcrumbs;?>
   <form action="" method="POST">
   <div class="form-group">
@@ -33,4 +33,4 @@
   
   <input type="submit" name="install" value="Установить">
   </form>
-</div>
+</main>

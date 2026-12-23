@@ -111,7 +111,7 @@ class controller_component_core_users extends component {
 		
 		$this->data['errors'] = $this->errors;
 		
-		$this->page['head'] = $this->add_css_file(SITE_URL . '/user_cms/modules/components/users/front_end/views/style.css');
+		$this->page['head'] = $this->add_css_file(SITE_URL . '/user_cms/modules/components/users/front_end/views/users.css');
 		$this->page['title'] = 'Регистрация';
 		$this->page['html'] = $this->load_view('register');
 		return $this->page;
@@ -174,7 +174,7 @@ class controller_component_core_users extends component {
 		
 		$this->data['errors'] = $this->errors;
 		
-		$this->page['head'] = $this->add_css_file(SITE_URL . '/user_cms/modules/components/users/front_end/views/style.css');
+		$this->page['head'] = $this->add_css_file(SITE_URL . '/user_cms/modules/components/users/front_end/views/users.css');
 		$this->page['title'] = 'Авторизация';
 		$this->page['html'] = $this->load_view('login');
 		return $this->page;

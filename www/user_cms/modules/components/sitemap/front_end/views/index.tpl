@@ -1,5 +1,5 @@
-<div id="content">
-	<h1><?php echo $page_name ; ?></h1>
+<main id="main" class="main sitemap">
+	<h1 class="page_name"><?php echo $page_name ; ?></h1>
 	<?=$breadcrumbs;?>
 	<ul class="sitemap">
 		<?php
@@ -11,4 +11,4 @@
 
 		?>
 	</ul>
-</div>
+</main>

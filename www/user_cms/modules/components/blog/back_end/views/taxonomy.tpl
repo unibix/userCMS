@@ -12,26 +12,26 @@ if (is_array($edit) && !empty($edit['id'])) {
 }
 ?>
 <style>
-    .blog-tax { max-width: 1080px; }
-    .blog-tax__layout { display:grid; grid-template-columns:minmax(0, 1fr) 380px; gap:20px; align-items:start; }
-    .blog-tax__card { background:#fff; border:1px solid #dde3ea; border-radius:10px; padding:16px; }
-    .blog-tax__card h2 { margin-top:0; font-size:18px; }
-    .blog-tax__nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
-    .blog-tax__nav a { padding:6px 12px; border:1px solid #d1d5db; border-radius:999px; text-decoration:none; }
-    .blog-tax__nav a.active { background:#1f2937; color:#fff; border-color:#1f2937; }
-    .blog-tax .form-group { margin-bottom:12px; }
-    .blog-tax .form-group label { display:block; margin-bottom:4px; font-size:13px; color:#374151; }
-    .blog-tax .form-group input[type=text], .blog-tax .form-group input[type=number], .blog-tax .form-group select, .blog-tax .form-group textarea { width:100%; box-sizing:border-box; }
-    .blog-tax .form-group textarea { min-height:80px; }
-    .blog-tax__actions { display:flex; gap:10px; align-items:center; }
-    .blog-tax__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
-    .blog-tax__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
-    .blog-tax__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
-    .blog-tax__meta { color:#6b7280; font-size:12px; }
-    @media (max-width: 880px) { .blog-tax__layout { grid-template-columns:1fr; } }
+    .blog { max-width: 1080px; }
+    .blog .blog-tax__layout { display:grid; grid-template-columns:minmax(0, 1fr) 380px; gap:20px; align-items:start; }
+    .blog .blog-tax__card { background:#fff; border:1px solid #dde3ea; border-radius:10px; padding:16px; }
+    .blog .blog-tax__card h2 { margin-top:0; font-size:18px; }
+    .blog .blog-tax__nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .blog .blog-tax__nav a { padding:6px 12px; border:1px solid #d1d5db; border-radius:999px; text-decoration:none; }
+    .blog .blog-tax__nav a.active { background:#1f2937; color:#fff; border-color:#1f2937; }
+    .blog .form-group { margin-bottom:12px; }
+    .blog .form-group label { display:block; margin-bottom:4px; font-size:13px; color:#374151; }
+    .blog .form-group input[type=text], .blog .form-group input[type=number], .blog .form-group select, .blog .form-group textarea { width:100%; box-sizing:border-box; }
+    .blog .form-group textarea { min-height:80px; }
+    .blog .blog-tax__actions { display:flex; gap:10px; align-items:center; }
+    .blog .blog-tax__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
+    .blog .blog-tax__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
+    .blog .blog-tax__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
+    .blog .blog-tax__meta { color:#6b7280; font-size:12px; }
+    @media (max-width: 880px) { .blog .blog-tax__layout { grid-template-columns:1fr; } }
 </style>
-<div id="content" class="blog-tax">
-    <h1><?= $h($page_header) ?></h1>
+<main id="main" class="main blog">
+    <h1 class="page_name"><?= $h($page_header) ?></h1>
     <p class="buttons"><a class="button" href="<?= $h($base_url) ?>">Назад к статьям</a></p>
     <?php if (!empty($flash['message'])) { ?><div class="blog-tax__notice blog-tax__notice--ok"><?= $h($flash['message']) ?></div><?php } ?>
     <?php if (!empty($flash['error'])) { ?><div class="blog-tax__notice blog-tax__notice--error"><?= $h($flash['error']) ?></div><?php } ?>
@@ -163,4 +163,4 @@ if (is_array($edit) && !empty($edit['id'])) {
             </form>
         </div>
     </div>
-</div>
+</main>

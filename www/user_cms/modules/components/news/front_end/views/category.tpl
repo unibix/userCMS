@@ -1,10 +1,10 @@
-<div id="content" class="content news">
+<main id="main" class="main news">
     <div class="news-container">
         <?php include __DIR__ . '/partials/breadcrumbs.tpl'; ?>
 
         <header class="news-header">
             <p class="news-eyebrow">Лента событий</p>
-            <h1><?=htmlspecialchars($page_header, ENT_QUOTES, 'UTF-8')?></h1>
+            <h1 class="page_name"><?=htmlspecialchars($page_header, ENT_QUOTES, 'UTF-8')?></h1>
             <?php if (!empty($category) && trim((string) $category['overview']) !== '') { ?>
                 <p class="news-lead"><?=htmlspecialchars($category['overview'], ENT_QUOTES, 'UTF-8')?></p>
             <?php } ?>
@@ -52,4 +52,4 @@
             </div>
         <?php } ?>
     </div>
-</div>
+</main>

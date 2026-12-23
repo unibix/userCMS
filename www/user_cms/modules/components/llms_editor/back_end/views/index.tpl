@@ -1,5 +1,5 @@
-<div id="content">
-<h1 id="page_name"><?php echo $page_name; ?></h1>
+<main id="main" class="main llms_editor">
+<h1 class="page_name"><?php echo $page_name; ?></h1>
 <?=$breadcrumbs;?>
 <?php if ($success) { ?>
 <div class="success"><?php echo $success; ?></div>
@@ -21,4 +21,4 @@
 <?php } else { ?>
   Файлы llms.txt / llms-full.txt не доступны для чтения
 <?php } ?>
-</div>
+</main>

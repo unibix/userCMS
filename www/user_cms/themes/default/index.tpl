@@ -27,7 +27,7 @@
 <?php } ?>
 
 <div class="container site-layout">
-    <main class="site-main">[component]</main>
+    <div class="site-main">[component]</div>
     <aside class="site-aside" aria-label="Боковое меню">[position=aside]</aside>
 </div>
 

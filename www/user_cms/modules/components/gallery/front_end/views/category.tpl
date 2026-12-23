@@ -1,7 +1,7 @@
-<div id="content">
-    <h1 id="page_name"><?=$page_name;?></h1>
+<main id="main" class="main gallery">
+    <h1 class="page_name"><?=$page_name;?></h1>
     <?=$breadcrumbs?>
-    <div id="gallery-box">
+    <div class="gallery-box">
         <div class="category-info"><?=$category['text']?></div>
         <?php if ($items) foreach ($items as $item) {?>
         <div class="item-box">
@@ -23,4 +23,4 @@
         </div>
         <?php } ?>
     </div>
-</div>
+</main>

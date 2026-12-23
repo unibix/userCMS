@@ -13,35 +13,35 @@ $query = function (array $extra = array()) use ($filters) {
 };
 ?>
 <style>
-    .blog-admin { max-width: 1280px; }
-    .blog-admin__head { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-    .blog-admin__head h1 { margin:0; }
-    .blog-admin__actions { display:flex; gap:8px; flex-wrap:wrap; }
-    .blog-admin__filters { display:flex; gap:8px; flex-wrap:wrap; align-items:end; margin:0 0 18px; padding:14px; background:#fff; border:1px solid #dde3ea; border-radius:10px; }
-    .blog-admin__filters label { display:grid; gap:4px; font-size:12px; color:#4b5563; }
-    .blog-admin__filters input, .blog-admin__filters select { min-width:160px; }
-    .blog-admin table.main td, .blog-admin table.main th { vertical-align:middle; }
-    .blog-admin__title { font-weight:600; }
-    .blog-admin__slug { color:#6b7280; font-size:12px; }
-    .blog-admin__badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#eef2f7; color:#374151; white-space:nowrap; }
-    .blog-admin__badge--published { background:#e7f6ec; color:#166534; }
-    .blog-admin__badge--draft { background:#f3f4f6; color:#4b5563; }
-    .blog-admin__badge--review { background:#fff7e6; color:#92400e; }
-    .blog-admin__badge--scheduled { background:#e8f0ff; color:#1d4ed8; }
-    .blog-admin__badge--archived { background:#f3f4f6; color:#6b7280; }
-    .blog-admin__tags { display:flex; gap:4px; flex-wrap:wrap; }
-    .blog-admin__tag { font-size:11px; padding:1px 6px; border-radius:4px; background:#f1f5f9; color:#475569; }
-    .blog-admin__row-actions { display:flex; gap:10px; align-items:center; white-space:nowrap; }
-    .blog-admin__pagination { display:flex; gap:6px; flex-wrap:wrap; margin-top:16px; }
-    .blog-admin__pagination a, .blog-admin__pagination span { padding:6px 10px; border:1px solid #d1d5db; border-radius:6px; text-decoration:none; }
-    .blog-admin__pagination .active { background:#1f2937; color:#fff; border-color:#1f2937; }
-    .blog-admin__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
-    .blog-admin__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
-    .blog-admin__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
+    .blog { max-width: 1280px; }
+    .blog .blog-admin__head { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+    .blog .blog-admin__head h1 { margin:0; }
+    .blog .blog-admin__actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .blog .blog-admin__filters { display:flex; gap:8px; flex-wrap:wrap; align-items:end; margin:0 0 18px; padding:14px; background:#fff; border:1px solid #dde3ea; border-radius:10px; }
+    .blog .blog-admin__filters label { display:grid; gap:4px; font-size:12px; color:#4b5563; }
+    .blog .blog-admin__filters input, .blog .blog-admin__filters select { min-width:160px; }
+    .blog table.main td, .blog table.main th { vertical-align:middle; }
+    .blog .blog-admin__title { font-weight:600; }
+    .blog .blog-admin__slug { color:#6b7280; font-size:12px; }
+    .blog .blog-admin__badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#eef2f7; color:#374151; white-space:nowrap; }
+    .blog .blog-admin__badge--published { background:#e7f6ec; color:#166534; }
+    .blog .blog-admin__badge--draft { background:#f3f4f6; color:#4b5563; }
+    .blog .blog-admin__badge--review { background:#fff7e6; color:#92400e; }
+    .blog .blog-admin__badge--scheduled { background:#e8f0ff; color:#1d4ed8; }
+    .blog .blog-admin__badge--archived { background:#f3f4f6; color:#6b7280; }
+    .blog .blog-admin__tags { display:flex; gap:4px; flex-wrap:wrap; }
+    .blog .blog-admin__tag { font-size:11px; padding:1px 6px; border-radius:4px; background:#f1f5f9; color:#475569; }
+    .blog .blog-admin__row-actions { display:flex; gap:10px; align-items:center; white-space:nowrap; }
+    .blog .blog-admin__pagination { display:flex; gap:6px; flex-wrap:wrap; margin-top:16px; }
+    .blog .blog-admin__pagination a, .blog .blog-admin__pagination span { padding:6px 10px; border:1px solid #d1d5db; border-radius:6px; text-decoration:none; }
+    .blog .blog-admin__pagination .active { background:#1f2937; color:#fff; border-color:#1f2937; }
+    .blog .blog-admin__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
+    .blog .blog-admin__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
+    .blog .blog-admin__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
 </style>
-<div id="content" class="blog-admin">
+<main id="main" class="main blog">
     <div class="blog-admin__head">
-        <h1>Блог</h1>
+        <h1 class="page_name">Блог</h1>
         <div class="blog-admin__actions">
             <a class="button" href="<?= $h($base_url . '/editor') ?>">Добавить статью</a>
             <a class="button" href="<?= $h($base_url . '/taxonomy?type=category') ?>">Категории</a>
@@ -142,4 +142,4 @@ $query = function (array $extra = array()) use ($filters) {
             </nav>
         <?php } ?>
     <?php } ?>
-</div>
+</main>

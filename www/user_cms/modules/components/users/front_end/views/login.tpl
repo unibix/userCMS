@@ -1,7 +1,7 @@
-<div id="content" class="users login">
-  <h1><?php echo $page_name; ?></h1>
+<main id="main" class="main users">
+  <h1 class="page_name"><?php echo $page_name; ?></h1>
   <?php echo $breadcrumbs;?>
-  <div id="register_form">
+  <div class="register_form">
     <?php if ($errors) { ?>
     <div class="notice errors">
       <?php foreach ($errors as $error) { ?>
@@ -33,4 +33,4 @@
         <a href="<?=SITE_URL?>/users/register">Регистрация</a> | <a href="<?=SITE_URL?>/users/password_recovery_request">Восстановление пароля</a>
     </div>
   </div>
-</div>
+</main>

@@ -1,5 +1,5 @@
-<div id="content">
-	<h1 id="page_name"><?php echo $page_name ; ?></h1>
+<main id="main" class="main users">
+	<h1 class="page_name"><?php echo $page_name ; ?></h1>
 	<?=$breadcrumbs;?>
 	<?php if($user) { ?>
 	<?php if($errors) { ?>
@@ -33,4 +33,4 @@
 		<input type="submit" value="<?php echo $text_submit; ?>" name="<?php echo $name_submit; ?>">
 	</form>
 	<?php } ?>
-</div>
+</main>

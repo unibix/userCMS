@@ -14,9 +14,9 @@ if (!empty($post['category_id'])) {
     }
 }
 ?>
-<div class="blog-page">
+<div class="blog-page blog">
     <div class="blog-shell blog-shell-article">
-        <main class="blog-main">
+        <main id="main" class="main blog">
             <nav class="blog-breadcrumbs" aria-label="Хлебные крошки">
                 <ol>
                     <?php foreach ($breadcrumbs as $i => $crumb) { ?>
@@ -36,7 +36,7 @@ if (!empty($post['category_id'])) {
                     <?php if ($category_link !== '') { ?>
                         <a class="blog-article-category" href="<?= $e($category_link) ?>"><?= $e(isset($category_name) ? $category_name : '') ?></a>
                     <?php } ?>
-                    <h1><?= $e($post['title']) ?></h1>
+                    <h1 class="page_name"><?= $e($post['title']) ?></h1>
                     <?php if (!empty($post['excerpt'])) { ?>
                         <p class="blog-article-lead"><?= $e($post['excerpt']) ?></p>
                     <?php } ?>

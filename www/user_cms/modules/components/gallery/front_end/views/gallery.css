@@ -1,14 +1,14 @@
-#gallery-box > .item-box {
+.gallery .gallery-box > .item-box {
     display: inline-block;
     vertical-align: top;
     padding: 1em;
 }
 
-#gallery-box img {
+.gallery .gallery-box img {
     vertical-align: bottom;
 }
 
-#gallery-box > .item-box > a {
+.gallery .gallery-box > .item-box > a {
     display: block;
     position: relative;
     text-decoration: none;
@@ -16,12 +16,12 @@
     transition: opacity .3s ease;
 }
 
-#gallery-box > .item-box > a:hover {
+.gallery .gallery-box > .item-box > a:hover {
     opacity: .7;
     text-decoration: none;
 }
 
-#gallery-box .category-name {
+.gallery .gallery-box .category-name {
     color: $fff;
     background: rgba(0,0,0,.5);
     text-shadow: none;
@@ -33,14 +33,14 @@
     width: 100%;
 }
 
-#gallery-box .category-preview {
+.gallery .gallery-box .category-preview {
     padding-top: .5em;
     color: #333;
     text-align: center;
     line-height: 1.2em;
 }
 
-#gallery-box .item-separator {
+.gallery .gallery-box .item-separator {
     border-top: 1px solid #ccc;
     margin: 2em 0;
 }

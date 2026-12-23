@@ -1,5 +1,5 @@
-<div id="content">
-  <h1><?php echo $page_name; ?></h1>
+<main id="main" class="main components_manager">
+  <h1 class="page_name"><?php echo $page_name; ?></h1>
   <?=$breadcrumbs;?>
   <p class="buttons">
     <a class="button" href="<?php echo SITE_URL . '/admin/components_manager/activate'; ?>">Активировать</a>
@@ -45,4 +45,4 @@
     </tbody>
   </table>
   <?php } ?>
-</div>
+</main>

@@ -326,7 +326,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 
 .component-block { display: block; min-width: 0; }
 
-#content {
+#main {
 	width: 100%;
 	min-height: calc(100vh - 56px);
 	background: var(--surface);
@@ -337,10 +337,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 	overflow-x: auto;
 }
 
-#content > h1:first-child,
-#content #pagename,
-#content #page_name,
-#content #module_name {
+#main > h1:first-child,
+#main .page_name {
 	font-size: 26px;
 	line-height: 1.22;
 	letter-spacing: -.025em;
@@ -349,11 +347,11 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 	margin: 0 0 14px;
 	text-align: left;
 }
-#content h2 { font-size: 18px; font-weight: 650; margin: 26px 0 12px; letter-spacing: -.01em; }
-#content h3 { font-size: 16px; font-weight: 650; margin: 20px 0 10px; }
-#content h4 { font-size: 14px; font-weight: 650; margin: 22px 0 10px; color: #374151; }
-#content h4 span { font-weight: 400; color: var(--text-muted); }
-#content p { color: #374151; }
+#main h2 { font-size: 18px; font-weight: 650; margin: 26px 0 12px; letter-spacing: -.01em; }
+#main h3 { font-size: 16px; font-weight: 650; margin: 20px 0 10px; }
+#main h4 { font-size: 14px; font-weight: 650; margin: 22px 0 10px; color: #374151; }
+#main h4 span { font-weight: 400; color: var(--text-muted); }
+#main p { color: #374151; }
 
 .breadcrumb {
 	display: flex;
@@ -408,8 +406,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 	padding: 0;
 	text-align: left;
 }
-#content p.buttons { text-align: left; }
-#content p.buttons a, #content p.buttons input { margin: 0; }
+#main p.buttons { text-align: left; }
+#main p.buttons a, #main p.buttons input { margin: 0; }
 
 .button, .btn, input[type="submit"], input[type="button"], button {
 	display: inline-flex;
@@ -437,7 +435,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 	text-decoration: none;
 }
 .button:focus-visible, .btn:focus-visible, input[type="submit"]:focus-visible, input[type="button"]:focus-visible, button:focus-visible,
-#content a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+#main a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
 	outline: 2px solid #111;
 	outline-offset: 2px;
 }
@@ -463,7 +461,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 }
 .btn-link:hover { background: none; color: #000; }
 
-#content .link {
+#main .link {
 	display: inline;
 	padding: 0;
 	border: 0;
@@ -474,21 +472,21 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 	cursor: pointer;
 	text-decoration: underline;
 }
-#content .link:hover { background: transparent; text-decoration: none; }
+#main .link:hover { background: transparent; text-decoration: none; }
 
 /* ------------------------------------------------------------------ */
 /* Forms                                                               */
 /* ------------------------------------------------------------------ */
 
-#content label, .install-card label, .login-shell label {
+#main label, .install-card label, .login-shell label {
 	display: block;
 	margin: 0 0 6px;
 	font-size: 13px;
 	font-weight: 600;
 	color: #374151;
 }
-#content form > label, .install-card form > .form-group > label { margin-top: 4px; }
-#content label br { display: none; }
+#main form > label, .install-card form > .form-group > label { margin-top: 4px; }
+#main label br { display: none; }
 
 input[type="text"], input[type="email"], input[type="password"], input[type="url"],
 input[type="number"], input[type="search"], input[type="tel"], input[type="date"],
@@ -533,7 +531,7 @@ input[type="text"] + br, input[type="password"] + br, input[type="email"] + br {
 .form-group > .hint { margin: 6px 0 0; }
 .form-group > .form-options { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
 .form-check { display: flex; align-items: center; gap: 4px; }
-#content .form-check > label, .install-card .form-check > label, .login-shell .form-check > label { margin: 0; font-weight: 500; }
+#main .form-check > label, .install-card .form-check > label, .login-shell .form-check > label { margin: 0; font-weight: 500; }
 .form-check-input { margin: 0; }
 
 .wysiwyg { min-height: 340px; }
@@ -546,7 +544,7 @@ input[name="page_name"], input[name="page_title"] { max-width: 760px; }
 /* Tables                                                              */
 /* ------------------------------------------------------------------ */
 
-#content table, table.main, table.users { width: 100%; border-collapse: collapse; border-spacing: 0; text-align: left; }
+#main table, table.main, table.users { width: 100%; border-collapse: collapse; border-spacing: 0; text-align: left; }
 table.main { margin: 6px 0 24px; font-size: 13px; }
 table.main th, table.main td { padding: 11px 12px; vertical-align: middle; border-bottom: 1px solid #eef0f3; }
 table.main thead th, table.main tr:first-child th {
@@ -597,7 +595,7 @@ table.main tr.child td { background: #fbfcfd; }
 table.main tr.just-added td { background: var(--success-bg); }
 table.main tr.parent_row > td { background: #f3f4f6; }
 
-#content .main span.parent-page {
+#main .main span.parent-page {
 	display: inline-block;
 	width: 18px;
 	height: 18px;
@@ -609,7 +607,7 @@ table.main tr.parent_row > td { background: #f3f4f6; }
 	cursor: pointer;
 	position: relative;
 }
-#content .main span.parent-page::before {
+#main .main span.parent-page::before {
 	content: "+";
 	position: absolute;
 	inset: 0;
@@ -620,12 +618,12 @@ table.main tr.parent_row > td { background: #f3f4f6; }
 	line-height: 1;
 	color: #374151;
 }
-#content .main tr.parent_row > td .parent-page::before { content: "−"; }
+#main .main tr.parent_row > td .parent-page::before { content: "−"; }
 
 #pages_list { margin-bottom: 24px; }
 #pages_list table { margin: 0; }
 #pages_list > tbody > tr > td:first-child, #pages_list > tr > td:first-child { padding-left: 12px; }
-#content .main table tr td:first-child { border-left: 0; }
+#main .main table tr td:first-child { border-left: 0; }
 
 table.main .btn-copy {
 	display: inline-flex;
@@ -711,7 +709,7 @@ fieldset {
 }
 legend { padding: 0 8px; font-size: 13px; font-weight: 600; color: #374151; }
 
-#content .remove {
+#main .remove {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -725,8 +723,8 @@ legend { padding: 0 8px; font-size: 13px; font-weight: 600; color: #374151; }
 	font-size: 15px;
 	line-height: 1;
 }
-#content .remove:hover { background: #fef3f2; }
-#content .symbol { color: var(--text-muted); cursor: pointer; }
+#main .remove:hover { background: #fef3f2; }
+#main .symbol { color: var(--text-muted); cursor: pointer; }
 
 /* Gallery sortable */
 #sortable { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 18px; }
@@ -822,7 +820,7 @@ body.login-body, body.install-body {
 	padding: 28px 16px;
 }
 .login-shell { width: min(420px, 100%); margin: auto; }
-.login-body #content, .install-card {
+.login-body #main, .install-card {
 	width: 100%;
 	min-height: 0;
 	background: #fff;
@@ -832,7 +830,7 @@ body.login-body, body.install-body {
 	box-shadow: 0 10px 30px rgba(16, 24, 40, .07);
 	overflow: visible;
 }
-.login-body #content h1 { font-size: 24px; margin-bottom: 18px; }
+.login-body #main h1 { font-size: 24px; margin-bottom: 18px; }
 .login-body .login-shell { display: flex; flex-direction: column; }
 
 .install-body { justify-content: space-between; }
@@ -876,8 +874,8 @@ body.login-body, body.install-body {
 @media (max-width: 640px) {
 	.menu-toggle { top: 10px; left: 10px; }
 	.admin-content { padding: 62px 12px 20px; }
-	#content { padding: 18px 16px 22px; border-radius: 16px; }
-	#content > h1:first-child, #content #pagename, #content #page_name, #content #module_name { font-size: 22px; }
+	#main { padding: 18px 16px 22px; border-radius: 16px; }
+	#main > h1:first-child, #main .page_name { font-size: 22px; }
 	table.main { display: block; overflow-x: auto; white-space: nowrap; }
 	table.main th, table.main td { padding: 9px 10px; }
 	.buttons { gap: 6px; }
@@ -887,7 +885,7 @@ body.login-body, body.install-body {
 @media print {
 	.left-side, .menu-toggle, .sidebar-overlay { display: none !important; }
 	.admin-content { padding: 0; max-width: none; }
-	#content { border: 0; box-shadow: none; padding: 0; }
+	#main { border: 0; box-shadow: none; padding: 0; }
 }
 
 /* Вкладка «Прайс» */

@@ -13,7 +13,7 @@
 		return (int)$bytes . ' Б';
 	};
 ?>
-<div id="content">
+<main id="main" class="main sitemap_xml">
 	<h1 class="page_name"><?=$h($page_name)?></h1>
 	<?=$breadcrumbs;?>
 	<?php if (!empty($error)) { ?>
@@ -56,4 +56,4 @@
 			<input type="submit" class="button" value="Создать/обновить карты сайта, новостей, блога и RSS">
 		</p>
 	</form>
-</div>
+</main>

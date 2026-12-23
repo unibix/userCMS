@@ -1,5 +1,5 @@
-<div id="content">
-<h1 id="page_name"><?php echo $page_name; ?></h1>
+<main id="main" class="main robots_editor">
+<h1 class="page_name"><?php echo $page_name; ?></h1>
 <?=$breadcrumbs;?>
 <?php if ($success) { ?>
 <div class="success"><?php echo $success; ?></div>
@@ -15,4 +15,4 @@
 <?php } else { ?>
   Файл robots.txt не доступен для чтения
 <?php } ?>
-</div>
+</main>

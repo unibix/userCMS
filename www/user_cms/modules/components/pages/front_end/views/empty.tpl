@@ -1,3 +1,3 @@
-<div id="content" class="content">
+<main id="main" class="main pages">
 	<!-- EMPTY VIEW -->
-</div>
+</main>

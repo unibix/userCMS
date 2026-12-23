@@ -16,11 +16,11 @@
 	#naming-archive button {margin-right: 5px;}
 	table a:hover{text-decoration: underline;}
 	.archiving-buttons{padding:20px; background: yellow; border: 1px solid black; position: fixed; top:5px; right: 20%; border-radius: 2px;}
-	#content table td { padding: 0px; }
-	#content table td, #content table th, #content table a { font-size: 12px; text-decoration: none;}
+	#main table td { padding: 0px; }
+	#main table td, #main table th, #main table a { font-size: 12px; text-decoration: none;}
 </style>
-<div id="content">
-	<h1>Менеджер файлов</h1>
+<main id="main" class="main files_manager">
+	<h1 class="page_name">Менеджер файлов</h1>
 	<?=$breadcrumbs;?>
 	<?php if (count($errors) > 0){?>
 		<div class="errors">
@@ -127,7 +127,7 @@
 	</form>
 	</div>
 	</div>
-</div>
+</main>
 <script>
 	let do_submit_btn = document.getElementById('do_submit');
 	let select_action = document.getElementById('select_action');

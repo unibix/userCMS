@@ -20,7 +20,6 @@ class controller_component_core_pages extends component {
 			$this->page['theme']['file'] = $page_info['theme_view'];
 		}
 		
-		$this->page['head'] = $this->add_css_file(SITE_URL . '/user_cms/modules/components/pages/front_end/views/content.css');
 		$this->page['html'] = $this->load_view($view);
 		return $this->page;
 	}
@@ -127,7 +126,6 @@ class controller_component_core_pages extends component {
 		}
 		
 		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->render();
-		$this->page['head'] = $this->add_css_file(SITE_URL . '/user_cms/modules/components/pages/front_end/views/content.css');
 		$this->page['html'] = $this->load_view($view);
 		return $this->page;
 	}

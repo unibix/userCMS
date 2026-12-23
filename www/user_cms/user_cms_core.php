@@ -1,6 +1,6 @@
 <?php
 
-define('USER_CMS_VERSION', '3.0.0');
+define('USER_CMS_VERSION', '3.0.1');
 
 
 /**
@@ -274,7 +274,7 @@ class user_cms_core {
 				if(!file_exists(ROOT_DIR . '/user_cms/modules/components/' . $this->component['name'] . '/back_end/views')) {
 					mkdir(ROOT_DIR . '/user_cms/modules/components/' . $this->component['name'] . '/back_end/views', 0777, true);
 				}
-				file_put_contents(ROOT_DIR . '/user_cms/modules/components/' . $this->component['name'] . '/back_end/views/index.tpl', 'Управление недоступно');
+				file_put_contents(ROOT_DIR . '/user_cms/modules/components/' . $this->component['name'] . '/back_end/views/index.tpl', '<main id="main" class="main"><p>Управление недоступно</p></main>');
 				file_put_contents(ROOT_DIR . '/user_cms/modules/components/' . $this->component['name'] . '/back_end/' . $component_full_name_core . '.php', $contoller_text);
 				file_put_contents(ROOT_DIR . '/user_cms/modules/components/' . $this->component['name'] . '/back_end/' . 'model_component_core_' . $this->component['name'] . '.php', $model_text);
 			} 
@@ -348,9 +348,15 @@ class user_cms_core {
 			$theme_url = $theme['url_core'];
 		}
 
+		$usercms_css = null;
 		if (isset($config_file)) {
 			$conf = parse_ini_file($config_file);
 			foreach ($conf as $key => $value) {
+				if ($key == 'usercms_css') {
+					// Базовые стили компонентов: 1 — файл ядра, 0 — отключить,
+					// иначе — файл (или список файлов) относительно папки темы.
+					$usercms_css = trim((string)$value);
+				}
 				if ($key == 'js') {
 					// JS темы по умолчанию выводится в [body_end] с defer — не блокирует
 					// разбор HTML и отрисовку (нужен шорткод [body_end], иначе скрипты
@@ -418,6 +424,37 @@ class user_cms_core {
 
 					$this->body_end .= $css;
 				}
+			}
+		}
+
+		// Единые стили компонентов public-части. Подключаются до CSS темы,
+		// чтобы тема могла переопределить любые правила без !important.
+		if (END_NAME != 'back_end') {
+			if ($usercms_css === null) {
+				$usercms_css = '1';
+			}
+			$usercms_files = array();
+			$usercms_off = array('', '0', 'false', 'off', 'no');
+			if (!in_array(strtolower($usercms_css), $usercms_off, true)) {
+				$usercms_on = array('1', 'true', 'on', 'yes');
+				if (in_array(strtolower($usercms_css), $usercms_on, true)) {
+					$usercms_files = array(SITE_URL . '/user_cms/css/usercms.css');
+				} else {
+					foreach (explode(',', $usercms_css) as $filename) {
+						$filename = trim($filename);
+						if ($filename !== '') {
+							$usercms_files[] = $theme_url . '/' . ltrim($filename, '/');
+						}
+					}
+				}
+			}
+
+			$usercms_head = '';
+			foreach ($usercms_files as $filename) {
+				$usercms_head .= "\t\t" . '<link href="' . htmlspecialchars($filename, ENT_QUOTES, 'UTF-8') . '" rel="stylesheet" type="text/css">' . "\n";
+			}
+			if ($usercms_head !== '') {
+				$this->head = $usercms_head . $this->head;
 			}
 		}
 	}

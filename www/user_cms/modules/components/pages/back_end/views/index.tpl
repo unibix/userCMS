@@ -1,5 +1,5 @@
-<div id="content">
-	<h1 id="page_name"><?=$page_name;?></h1>
+<main id="main" class="main pages">
+	<h1 class="page_name"><?=$page_name;?></h1>
 	<?php if($success) { ?>
 	<div class="notice success">
 		<?php echo $success; ?>
@@ -89,7 +89,7 @@
     </tbody>
   </table>
   <?php } ?>
-</div>
+</main>
 <script>
 (function () {
 	function getTableDepth(element) {

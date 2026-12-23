@@ -1,5 +1,5 @@
-<div id="content">
-	<h1 id="page_name"><?php echo $page_name; ?></h1>
+<main id="main" class="main modules_manager">
+	<h1 class="page_name"><?php echo $page_name; ?></h1>
 	<?php 
 	if(isset($errors)) { ?>
 	<div class="error">
@@ -112,7 +112,7 @@
         </div>
         <input type="submit" name="activate" value="Активировать"> 
 	</form>
-</div>
+</main>
 
 <script type="text/javascript">
 (function () {

@@ -1,5 +1,5 @@
-<div id="content">
-    <h1><?=$page_header?></h1><br>
+<main id="main" class="main news">
+    <h1 class="page_name"><?=$page_header?></h1><br>
     <?=$breadcrumbs;?>  
     <p class="buttons"><a class="button" href="<?=$back_url?>">Назад</a></p>
     <?php
@@ -93,4 +93,4 @@
             <input type="submit" name="save" value="Сохранить">
         </p>
     </form>
-</div>
+</main>

@@ -7,8 +7,8 @@
 <?php
 $base_url_public = str_replace('/admin','',$base_url);
 ?>
-<div id="content">    
-    <h1><?=$page_header?></h1><br>
+<main id="main" class="main news">    
+    <h1 class="page_name"><?=$page_header?></h1><br>
     <?=$breadcrumbs;?>
     <p class="buttons">
         <?php if ($upper_url != '') { ?>
@@ -120,4 +120,4 @@ $base_url_public = str_replace('/admin','',$base_url);
     <?php } else { ?>
         <p>Категория пуста</p>
     <?php } ?>
-</div>
+</main>

@@ -1,5 +1,5 @@
-<div id="content">
-	<h1><?php echo $page_name ; ?></h1>
+<main id="main" class="main menus_manager">
+	<h1 class="page_name"><?php echo $page_name ; ?></h1>
 	<?=$breadcrumbs;?>
 	<?php if($success) { ?>
 	<div class="notice success">
@@ -45,6 +45,6 @@
   <?php } ?>
 	</table>
 <?php } ?>
-</div>
+</main>
 <script type="text/javascript">
 </script>

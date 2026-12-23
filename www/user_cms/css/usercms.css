@@ -1,0 +1,102 @@
+/*
+ * UserCMS — единые базовые стили основного контента.
+ *
+ * Разметка компонента:
+ *   <main id="main" class="main <имя-компонента>">...</main>
+ *   <h1 class="page_name">...</h1>
+ *
+ * Собственный CSS компонента (если он есть) называется <имя-компонента>.css
+ * и пишется через класс компонента: например, .blog ... для блога. Тема может
+ * переопределить такие правила через .main.blog или #main. Этот файл — общая
+ * база для всех компонентов публичной части (включая pages и компоненты без
+ * собственного CSS); подключать его повторно во вьюхах не нужно.
+ *
+ * Файл подключается ядром до CSS компонентов и темы. Селекторы намеренно
+ * обёрнуты в :where(), чтобы их специфичность была минимальной и любая тема
+ * или компонент могли переопределить эти правила обычными селекторами.
+ */
+
+:where(.main) {
+    text-align: justify;
+}
+
+:where(.main) h1,
+:where(.main) h2,
+:where(.main) h3,
+:where(.main) h4,
+:where(.main) h5,
+:where(.main) h6 {
+    margin-bottom: 5px;
+}
+
+:where(.main) ul {
+    list-style: disc inside;
+}
+
+:where(.main) ol {
+    list-style: decimal inside;
+}
+
+:where(.main) p {
+    padding-bottom: 5px;
+}
+
+:where(.main) a {
+    text-decoration: underline;
+}
+
+:where(.main) a:hover {
+    text-decoration: none;
+}
+
+:where(.main) img {
+    margin: 5px;
+    max-width: 100%;
+}
+
+:where(.main) table {
+    border: 1px solid black;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+:where(.main) table tr td,
+:where(.main) table tr th {
+    padding: 3px;
+}
+
+:where(.main) .page-image {
+    margin: 10px 0 15px;
+}
+
+:where(.main) .page-image img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+}
+
+:where(.main) .faq {
+    margin: 25px 0 10px;
+    text-align: left;
+}
+
+:where(.main) .faq h2 {
+    font-size: 1.5em;
+    margin-bottom: 10px;
+}
+
+:where(.main) .faq-item {
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+:where(.main) .faq-item h3 {
+    font-size: 1.1em;
+    margin-bottom: 4px;
+}
+
+:where(.main) .faq-answer {
+    line-height: 1.5;
+}

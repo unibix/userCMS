@@ -16,7 +16,7 @@
 	.with_image:hover .form-group > label, .with_image:hover .form-group > input {opacity: 1;}
 </style>
 
-<div id="content">
+<div class="module-settings">
 	<?php if (!empty($errors)) echo '<div class="error">'.implode('<br>', $errors).'</div>' ?>
 	<h2>Настройки слайдера CUBE</h2>
 	<div class="form-group">

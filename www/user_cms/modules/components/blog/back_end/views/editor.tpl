@@ -6,28 +6,28 @@ $action = $base_url . '/editor' . ((int)$item['id'] > 0 ? '?id=' . (int)$item['i
 $published = (int)$item['published_at'] > 0 ? date('Y-m-d\TH:i', (int)$item['published_at']) : '';
 ?>
 <style>
-    .blog-editor { max-width: 1180px; }
-    .blog-editor__grid { display:grid; grid-template-columns:minmax(0, 2fr) minmax(280px, 1fr); gap:20px; align-items:start; }
-    .blog-editor fieldset { border:1px solid #dde3ea; border-radius:10px; background:#fff; padding:16px; margin:0 0 16px; }
-    .blog-editor legend { padding:0 6px; font-weight:700; }
-    .blog-editor .form-group { margin-bottom:14px; }
-    .blog-editor .form-group label { display:block; margin-bottom:4px; font-size:13px; color:#374151; }
-    .blog-editor .form-group input[type=text], .blog-editor .form-group input[type=url], .blog-editor .form-group input[type=datetime-local], .blog-editor .form-group input[type=number], .blog-editor .form-group select, .blog-editor .form-group textarea { width:100%; box-sizing:border-box; }
-    .blog-editor .form-group textarea { min-height:120px; resize:vertical; }
-    .blog-editor__hint { color:#6b7280; font-size:12px; margin-top:4px; }
-    .blog-editor__row { display:flex; gap:10px; }
-    .blog-editor__row > * { flex:1; }
-    .blog-editor__check { display:flex; gap:8px; align-items:center; margin:8px 0; }
-    .blog-editor__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
-    .blog-editor__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
-    .blog-editor__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
-    .blog-editor__revisions { margin:0; padding-left:18px; }
-    .blog-editor__revisions li { margin-bottom:8px; }
-    .blog-editor__revisions small { color:#6b7280; display:block; }
-    @media (max-width: 860px) { .blog-editor__grid { grid-template-columns:1fr; } }
+    .blog { max-width: 1180px; }
+    .blog .blog-editor__grid { display:grid; grid-template-columns:minmax(0, 2fr) minmax(280px, 1fr); gap:20px; align-items:start; }
+    .blog fieldset { border:1px solid #dde3ea; border-radius:10px; background:#fff; padding:16px; margin:0 0 16px; }
+    .blog legend { padding:0 6px; font-weight:700; }
+    .blog .form-group { margin-bottom:14px; }
+    .blog .form-group label { display:block; margin-bottom:4px; font-size:13px; color:#374151; }
+    .blog .form-group input[type=text], .blog .form-group input[type=url], .blog .form-group input[type=datetime-local], .blog .form-group input[type=number], .blog .form-group select, .blog .form-group textarea { width:100%; box-sizing:border-box; }
+    .blog .form-group textarea { min-height:120px; resize:vertical; }
+    .blog .blog-editor__hint { color:#6b7280; font-size:12px; margin-top:4px; }
+    .blog .blog-editor__row { display:flex; gap:10px; }
+    .blog .blog-editor__row > * { flex:1; }
+    .blog .blog-editor__check { display:flex; gap:8px; align-items:center; margin:8px 0; }
+    .blog .blog-editor__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
+    .blog .blog-editor__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
+    .blog .blog-editor__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
+    .blog .blog-editor__revisions { margin:0; padding-left:18px; }
+    .blog .blog-editor__revisions li { margin-bottom:8px; }
+    .blog .blog-editor__revisions small { color:#6b7280; display:block; }
+    @media (max-width: 860px) { .blog .blog-editor__grid { grid-template-columns:1fr; } }
 </style>
-<div id="content" class="blog-editor">
-    <h1><?= $h($page_header) ?></h1>
+<main id="main" class="main blog">
+    <h1 class="page_name"><?= $h($page_header) ?></h1>
     <p class="buttons">
         <a class="button" href="<?= $h($base_url) ?>">Назад к списку</a>
         <?php if ((int)$item['id'] > 0) { ?><a class="button" target="_blank" rel="noopener" href="<?= $h(SITE_URL . '/blog/' . $item['slug']) ?>">Посмотреть на сайте</a><?php } ?>
@@ -200,4 +200,4 @@ $published = (int)$item['published_at'] > 0 ? date('Y-m-d\TH:i', (int)$item['pub
             <a class="button" href="<?= $h($base_url) ?>">Отмена</a>
         </p>
     </form>
-</div>
+</main>

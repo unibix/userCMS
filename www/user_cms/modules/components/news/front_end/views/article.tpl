@@ -1,4 +1,4 @@
-<div id="content" class="content news">
+<main id="main" class="main news">
     <div class="news-container">
         <article class="news-article">
             <?php include __DIR__ . '/partials/breadcrumbs.tpl'; ?>
@@ -8,7 +8,7 @@
                     <span class="news-badge">Новость</span>
                     <time datetime="<?=htmlspecialchars($published_iso, ENT_QUOTES, 'UTF-8')?>"><?=date('d.m.Y H:i', (int) $article['date_publish'])?></time>
                 </div>
-                <h1><?=htmlspecialchars($page_header, ENT_QUOTES, 'UTF-8')?></h1>
+                <h1 class="page_name"><?=htmlspecialchars($page_header, ENT_QUOTES, 'UTF-8')?></h1>
                 <?php if (trim((string) $article['overview']) !== '') { ?>
                     <p class="news-lead"><?=htmlspecialchars($article['overview'], ENT_QUOTES, 'UTF-8')?></p>
                 <?php } ?>
@@ -32,4 +32,4 @@
             </footer>
         </article>
     </div>
-</div>
+</main>

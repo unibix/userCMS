@@ -1,5 +1,5 @@
-<div id="content" class="users index index-not-logged">
-  <h1><?php echo $page_name; ?></h1>
+<main id="main" class="main users">
+  <h1 class="page_name"><?php echo $page_name; ?></h1>
   <?=$breadcrumbs;?>
 
   <div class="row">
@@ -17,4 +17,4 @@
   	</div>
   </div>
  
-</div>
+</main>

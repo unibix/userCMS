@@ -36,7 +36,7 @@ class controller_component_core_blog extends component
         }
         $this->data['base_url'] = SITE_URL . '/blog';
         $this->data['img_folder'] = 'blog';
-        $this->page['head'] = $this->add_css_file('/user_cms/modules/components/blog/front_end/views/style.css');
+        $this->page['head'] = $this->add_css_file('/user_cms/modules/components/blog/front_end/views/blog.css');
     }
 
     public function action_index()

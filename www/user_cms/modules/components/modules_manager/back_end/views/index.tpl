@@ -1,5 +1,5 @@
-<div id="content">
-	<h1 id="module_name"><?=$page_name;?></h1>
+<main id="main" class="main modules_manager">
+	<h1 class="page_name"><?=$page_name;?></h1>
   <?=$breadcrumbs;?>
 	<?php if($success) { ?>
 	<div class="notice success">
@@ -253,7 +253,7 @@
   updateAllArrows();
 })();
 </script>
-</div>
+</main>
 <style>
   .btn-copy {
     background: lightgray;

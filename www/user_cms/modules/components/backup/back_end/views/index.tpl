@@ -1,4 +1,4 @@
-<div id="content">
+<main id="main" class="main backup">
     <h1 class="page_name">Резервное копирование</h1>
     <?=$breadcrumbs;?>
     <?php if (isset($errors) && !empty($errors)) { ?>
@@ -39,4 +39,4 @@
         </tr>
         <?php } ?>
     </table>
-</div>
+</main>

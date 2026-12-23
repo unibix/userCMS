@@ -1,5 +1,5 @@
-<div id="content">
-    <h1><?=$page_name?></h1>
+<main id="main" class="main users">
+    <h1 class="page_name"><?=$page_name?></h1>
     <?=$breadcrumbs;?>
     <?php if (isset($errors) && count($errors) > 0): ?>
         <p class="alert alert-danger">
@@ -31,5 +31,5 @@
         </form>
     <?php } ?>
     
-</div>
+</main>
 

@@ -1,5 +1,5 @@
-<div id="content">
-	<h1 id="page_name"><?php echo $page_name; ?></h1>
+<main id="main" class="main components_manager">
+	<h1 class="page_name"><?php echo $page_name; ?></h1>
   <?=$breadcrumbs;?>
 	<?php 
 	if($errors) { ?>
@@ -59,4 +59,4 @@
     
     <input type="submit" name="component_info" value="<?php echo $text_submit; ?>">
   </form>
-</div>
+</main>

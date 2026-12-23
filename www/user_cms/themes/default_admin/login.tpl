@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body class="login-body">
-    <main class="login-shell">
+    <div class="login-shell">
         [component]
-    </main>
+    </div>
 [body_end]
 </body>
 </html>

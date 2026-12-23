@@ -4,9 +4,9 @@ $e = function ($value) {
 };
 $base = isset($base_url) ? $base_url : SITE_URL . '/blog';
 ?>
-<div class="blog-page">
+<div class="blog-page blog">
     <div class="blog-shell">
-        <main class="blog-main">
+        <main id="main" class="main blog">
             <nav class="blog-breadcrumbs" aria-label="Хлебные крошки">
                 <ol>
                     <?php foreach ($breadcrumbs as $i => $crumb) { ?>
@@ -23,7 +23,7 @@ $base = isset($base_url) ? $base_url : SITE_URL . '/blog';
 
             <header class="blog-hero">
                 <p class="blog-eyebrow">Блог сайта</p>
-                <h1><?= $e($page_header) ?></h1>
+                <h1 class="page_name"><?= $e($page_header) ?></h1>
                 <?php if (!empty($category) && !empty($category['description'])) { ?>
                     <p class="blog-lead"><?= $e($category['description']) ?></p>
                 <?php } elseif (empty($search_query)) { ?>

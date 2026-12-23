@@ -1,17 +1,17 @@
 <style type="text/css">
   .actions {width: 160px;}
   .shortcodes {width: 45%; white-space: normal;}
-  #content table tr td.folder {background: #F6EA9D;}
-  #content table tr td.subfile {padding-left: 15px;}
-  #content table tr td.file {}
+  #main table tr td.folder {background: #F6EA9D;}
+  #main table tr td.subfile {padding-left: 15px;}
+  #main table tr td.file {}
   h3 {font-size: 1.3em; padding-bottom: 5px;}
-  #content .shortcode {display: inline-block; margin: 2px 6px 2px 0; font-family: monospace; white-space: nowrap;}
-  #content .shortcode-ok {color: #2e7d32;}
-  #content .shortcode-missing {color: #c62828; font-weight: bold;}
-  #content .shortcode-warning {color: #b8860b; font-weight: bold;}
+  #main .shortcode {display: inline-block; margin: 2px 6px 2px 0; font-family: monospace; white-space: nowrap;}
+  #main .shortcode-ok {color: #2e7d32;}
+  #main .shortcode-missing {color: #c62828; font-weight: bold;}
+  #main .shortcode-warning {color: #b8860b; font-weight: bold;}
 </style>
-<div id="content">
-	<h1><?php echo htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+<main id="main" class="main theme_manager">
+	<h1 class="page_name"><?php echo htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
   <?=$breadcrumbs;?>
   <p class="buttons">
     <a class="button" href="<?php echo htmlspecialchars($button_install, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">Установить тему</a>
@@ -95,4 +95,4 @@
   <?php } ?>
 	</table>
 
-</div>
+</main>

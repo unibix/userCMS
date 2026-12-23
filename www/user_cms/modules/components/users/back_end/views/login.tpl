@@ -1,5 +1,5 @@
-    <div id="content"> 
-        <h1 id="pagename">Вход</h1>
+    <main id="main" class="main users"> 
+        <h1 class="page_name">Вход</h1>
 		<?php if($errors) { ?>
 		<div class="notice error">
 			<?php foreach ($errors as $error) { ?>
@@ -18,4 +18,4 @@
             </div>
             <input type="submit" name="login" value="Войти" />
         </form>
-    </div>
+    </main>

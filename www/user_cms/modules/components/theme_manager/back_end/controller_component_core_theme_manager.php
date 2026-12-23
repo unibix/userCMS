@@ -112,11 +112,11 @@ class controller_component_core_theme_manager extends component
 		$page['title'] = 'Менеджер тем';
 		$page['keywords'] = 'Менеджер тем';
 		$page['description'] = 'Менеджер тем';
-		$page['html'] = '<div id="content"><h1>' .
+		$page['html'] = '<main id="main" class="main"><h1>' .
 			htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
 			'</h1><p><a class="button" href="' . SITE_URL . '/admin/' .
 			htmlspecialchars($this->url['our_component_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
-			'">К списку файлов темы</a></p></div>';
+			'">К списку файлов темы</a></p></main>';
 
 		return $page;
 	}

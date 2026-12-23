@@ -1,7 +1,7 @@
-<div id="content" class="users register">
-  <h1><?php echo $page_name; ?></h1>
+<main id="main" class="main users">
+  <h1 class="page_name"><?php echo $page_name; ?></h1>
   <?php echo $breadcrumbs;?>
-  <div id="register_form">
+  <div class="register_form">
     <?php if ($errors) { ?>
     <div class="notice errors">
       <?php foreach ($errors as $error) { ?>
@@ -35,4 +35,4 @@
       </div>
     </form>
   </div>
-</div>
+</main>

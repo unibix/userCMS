@@ -1,5 +1,5 @@
-<div id="content">
-	<h1 id="page_name"><?php echo $page_name; ?></h1>
+<main id="main" class="main modules_manager">
+	<h1 class="page_name"><?php echo $page_name; ?></h1>
   <?=$breadcrumbs;?>
 	<?php 
 	if(isset($errors) && !empty($errors)) { ?>
@@ -122,7 +122,7 @@
     </div>
 		<input type="submit" name="edit_settings" value="Сохранить изменения"> 
 	</form>
-</div>
+</main>
 
 <script type="text/javascript">
 (function () {

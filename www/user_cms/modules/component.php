@@ -103,7 +103,7 @@ class component extends module {
 		if(is_file($this->view_dir . '/' . $view_name . '.tpl') || is_file($this->view_dir_core . '/' . $view_name . '.tpl')){
 			$page['html'] = $this->load_view($view_name);
 		}else{
-			$page['html'] = '<div id="content">' . "\r\n" . '<h1>' . $this->data['page_name'] . '</h1>' . "\r\n" . $this->data['breadcrumbs'] . "\r\n" . $this->data['content'] . "\r\n</div>";
+			$page['html'] = '<main id="main" class="main">' . "\r\n" . '<h1>' . $this->data['page_name'] . '</h1>' . "\r\n" . $this->data['breadcrumbs'] . "\r\n" . $this->data['content'] . "\r\n</main>";
 		}
 		return $page;
 	}
