@@ -158,15 +158,6 @@ class controller_component_core_news extends component
         $available_parents[] = array('id' => 0, 'header' => 'Корневая категория');
         $this->data = array_merge($this->data, compact('errors', 'back_url', 'item', 'upload_dir', 'new_item_url', 'available_parents'));
         $this->data['page_header'] = $item['is_category'] == 1 ? 'Редактирование категории' : 'Редактирование новости';
-        if(count($this->data['available_parents']) > 1){
-            $breadcrumb_url = SITE_URL . '/admin/' . $this->url['our_component_name'];
-            foreach ($this->data['available_parents'] as $key => $parent) {
-                $breadcrumb_url .= isset($parent['url'])?'/' . $parent['url']:'';
-                if(isset($parent['url']))$this->helper_breadcrumbs->add($parent['header'], $breadcrumb_url);    
-            }
-        }else{
-            $this->helper_breadcrumbs->add($this->data['available_parents'][0]['header'], SITE_URL . '/admin/' . $this->url['our_component_name']);
-        }
         $this->page['title'] = 'Редактор новостей и категорий';
         $this->page['html'] = $this->load_view('editor');
         return $this->page;
@@ -182,16 +173,9 @@ class controller_component_core_news extends component
     public function action_else()
     {
         if (count($this->url['actions']) == 1 && $this->url['actions'][0] == 'index') {
-            $this->data['breadcrumbs'] = $this->helper_breadcrumbs->render();
             $parent_id = 0;// корневая категория
         } else {
             $item = $this->model->find_by_actions($this->url['actions']);
-            $breadcrumb_url = SITE_URL . '/admin/' . $this->url['our_component_name']; 
-            foreach($item['labels'] as $key_lb => $label){
-                $breadcrumb_url .= '/' . $this->url['actions'][$key_lb];
-                $this->helper_breadcrumbs->add($label,  $breadcrumb_url);
-            }
-            $this->data['breadcrumbs'] = $this->helper_breadcrumbs->render();
             $item = $item['item'];
             if ($item === false) return $this->action_404(); // элемент не найден
             elseif ($item['is_category'] == 0) return $this->show_editor($item); // статья

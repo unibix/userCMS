@@ -1,8 +1,7 @@
 <main id="main" class="main components_manager">
   <h1 class="page_name"><?php echo $page_name; ?></h1>
-  <?=$breadcrumbs;?>
   <?php if ($success) { ?>
-  <div class="success"><?php echo $success; ?></div>
+  <div class="alert alert-success" role="alert"><?php echo $success; ?></div>
   <?php } ?>
   <?php if ($config) { ?>
   <form method="POST" action="">
@@ -12,7 +11,7 @@
       <input type="text" id="setting_<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" name="<?php echo $key; ?>" value="<?php echo $data['value']; ?>">
     </div>
     <?php } ?>
-    <input type="submit" name="edit_settings" value="Сохранить">
+    <input type="submit" name="edit_settings" value="Сохранить" class="btn btn-primary">
   </form>
   <div class="help-message">
     1 - да, 0 - нет

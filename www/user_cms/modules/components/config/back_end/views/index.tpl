@@ -1,18 +1,17 @@
 <main id="main" class="main config">
     <h1 class="page_name"><?php echo $page_name ; ?></h1>
-    <?=$breadcrumbs;?>
     <?php if($success) { ?>
-    <div class="notice success">
+    <div class="alert alert-success" role="alert">
         <?php echo $success; ?>
     </div>
     <?php } ?>
     <?php if(!empty($theme_shortcode_warning)) { ?>
-    <div class="notice attention">
+    <div class="alert alert-warning" role="alert">
         <?php echo $theme_shortcode_warning; ?>
     </div>
     <?php } ?>
     <?php if($errors) { ?>
-    <div class="notice error">
+    <div class="alert alert-danger" role="alert">
     <?php foreach($errors as $error) { ?>
         <?php echo $error; ?><br>
     <?php } ?>
@@ -87,7 +86,7 @@
             <label for="maintenance">Временно закрыть сайт на обслуживание</label>
         </div>
         
-        <input type="submit" value="Сохранить изменения" name="edit_config">
+        <input type="submit" value="Сохранить изменения" name="edit_config" class="btn btn-primary">
     </form>
 
     <?php
@@ -250,6 +249,6 @@
             <input id="p_registration_number" type="text" name="registration_number" value="<?php echo $pv('registration_number'); ?>">
         </div>
 
-        <input type="submit" value="Сохранить профиль" name="edit_profile">
+        <input type="submit" value="Сохранить профиль" name="edit_profile" class="btn btn-primary">
     </form>
 </main>

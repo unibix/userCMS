@@ -1,23 +1,22 @@
 <main id="main" class="main backup">
     <h1 class="page_name">Резервное копирование</h1>
-    <?=$breadcrumbs;?>
     <?php if (isset($errors) && !empty($errors)) { ?>
-    <div class="notice error">
+    <div class="alert alert-danger" role="alert">
         <?php foreach ($errors as $error) { ?>
         <p><?=$error?></p>
         <?php } ?>
     </div>
     <?php } ?>
     <?php if (isset($success) && !empty($success)) { ?>
-    <div class="notice success">
+    <div class="alert alert-success" role="alert">
         <?php foreach ($success as $msg) { ?>
         <?=$msg?><br>
         <?php } ?>
     </div>
     <?php } ?>
     <p class="buttons">
-        <a class="button" href="<?=$create_backup?>">Создать бэкап</a>
-        <a class="button" href="<?=$restore_backup?>">Восстановить</a>
+        <a class="btn btn-primary" href="<?=$create_backup?>">Создать бэкап</a>
+        <a class="btn btn-danger" href="<?=$restore_backup?>">Восстановить</a>
     </p>
     <table class="main">
         <tr>
@@ -34,7 +33,7 @@
             <td>
                 <a href="<?=$backup['href_download']?>">скачать</a> |
                 <a href="<?=$backup['href_restore']?>">восстановить</a> |
-                <a class="confirmButton" href="<?=$backup['href_delete']?>">удалить</a>
+                <a class="btn btn-danger confirmButton" href="<?=$backup['href_delete']?>">удалить</a>
             </td>
         </tr>
         <?php } ?>

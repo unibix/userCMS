@@ -17,19 +17,7 @@ if (!empty($post['category_id'])) {
 <div class="blog-page blog">
     <div class="blog-shell blog-shell-article">
         <main id="main" class="main blog">
-            <nav class="blog-breadcrumbs" aria-label="Хлебные крошки">
-                <ol>
-                    <?php foreach ($breadcrumbs as $i => $crumb) { ?>
-                        <li>
-                            <?php if ($i < count($breadcrumbs) - 1) { ?>
-                                <a href="<?= $e($crumb['url']) ?>"><?= $e($crumb['name']) ?></a>
-                            <?php } else { ?>
-                                <span aria-current="page"><?= $e($crumb['name']) ?></span>
-                            <?php } ?>
-                        </li>
-                    <?php } ?>
-                </ol>
-            </nav>
+            <?= helper_breadcrumbs::render_items($breadcrumbs) ?>
 
             <article class="blog-article">
                 <header class="blog-article-header">

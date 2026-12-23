@@ -21,24 +21,6 @@
 
 .blog { min-width: 0; }
 
-.blog .blog-breadcrumbs ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 20px;
-    padding: 0;
-    list-style: none;
-    color: var(--blog-muted);
-    font-size: .85rem;
-}
-.blog .blog-breadcrumbs li + li::before {
-    content: "/";
-    margin-right: 8px;
-    color: #a3abbb;
-}
-.blog .blog-breadcrumbs a { color: var(--blog-muted); text-decoration: none; }
-.blog .blog-breadcrumbs a:hover { color: var(--blog-accent); }
-
 .blog .blog-hero {
     margin-bottom: 26px;
     padding: 28px;
@@ -84,26 +66,6 @@
     font: inherit;
 }
 .blog .blog-search input:focus { outline: 2px solid var(--blog-accent); outline-offset: 1px; }
-.blog .blog-search button,
-.blog .blog-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 11px 16px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--blog-accent);
-    color: #fff;
-    font: inherit;
-    font-weight: 600;
-    line-height: 1.2;
-    text-decoration: none;
-    cursor: pointer;
-}
-.blog .blog-search button:hover,
-.blog .blog-button:hover { filter: brightness(.94); }
-
 .blog .blog-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

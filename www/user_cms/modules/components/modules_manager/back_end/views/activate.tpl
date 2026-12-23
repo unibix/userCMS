@@ -2,7 +2,7 @@
 	<h1 class="page_name"><?php echo $page_name; ?></h1>
 	<?php 
 	if(isset($errors)) { ?>
-	<div class="error">
+	<div class="alert alert-danger" role="alert">
 		<?php foreach($errors as $error) { 
 		 echo $error . '<br>';
 		 } ?>
@@ -10,7 +10,7 @@
 	<?php 
 	}
 	if(isset($message)) { ?>
-	<div class="success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $message; ?>
 	</div>
 	<?php 
@@ -110,7 +110,7 @@
 		    	<?php echo $params; ?>
 		    </div>
         </div>
-        <input type="submit" name="activate" value="Активировать"> 
+        <input type="submit" name="activate" value="Активировать" class="btn btn-primary"> 
 	</form>
 </main>
 

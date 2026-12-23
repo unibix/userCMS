@@ -13,9 +13,8 @@
 
 <main id="main" class="main backup">
     <h1 class="page_name">Создание резервной копии</h1>
-    <?=$breadcrumbs;?>
-    <div id="error" class="notice error" style="display:none"></div>
-    <div id="success" class="notice success" style="display:none">Бэкап создан! <a href="<?=SITE_URL?>/admin/backup">Список резервных копий</a></div>
+    <div id="error" class="alert alert-danger" style="display:none" role="alert"></div>
+    <div id="success" class="alert alert-success" style="display:none" role="alert">Бэкап создан! <a href="<?=SITE_URL?>/admin/backup">Список резервных копий</a></div>
 
     <div id="form" style="display:none">
         <div class="form-group">
@@ -28,7 +27,7 @@
                 <label for="isNoUploads">Без папки uploads</label>
             </div>
         </div>
-        <input type="button" onclick="createBackupClick()" value="Создать">
+<input type="button" onclick="createBackupClick()" value="Создать" class="btn btn-primary">
     </div>
 
     <div id="progress" style="display:none">0%</div>

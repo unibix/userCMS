@@ -15,20 +15,19 @@
 ?>
 <main id="main" class="main update">
 	<h1 class="page_name">Обновление User CMS</h1>
-	<?=$breadcrumbs;?>
 	<?php if (!empty($flash_error)) { ?>
-	<div class="notice error"><p><?=$h($flash_error)?></p></div>
+	<div class="alert alert-danger" role="alert"><p><?=$h($flash_error)?></p></div>
 	<?php } ?>
 	<?php if (!empty($flash_message)) { ?>
-	<div class="notice success"><p><?=$h($flash_message)?></p></div>
+	<div class="alert alert-success" role="alert"><p><?=$h($flash_message)?></p></div>
 	<?php } ?>
 	<?php if (empty($state['bootstrapped']) && empty($state['checked'])) { ?>
-	<div class="notice attention">
+	<div class="alert alert-warning" role="alert">
 		<p>Это первая проверка обновлений на сайте. Перед первым обновлением будет создан снимок состояний файлов; локальные правки движка до этого момента не отслеживаются.</p>
 	</div>
 	<?php } ?>
 	<?php if (!$zip_available) { ?>
-	<div class="notice error">
+	<div class="alert alert-danger" role="alert">
 		<p>Не найдено расширение PHP <code>zip</code> (ZipArchive) — устанавливать обновления невозможно, проверка будет работать.</p>
 	</div>
 	<?php } ?>
@@ -60,10 +59,10 @@
 			<td>Состояние</td>
 			<td>
 				<?php if (!empty($state['error'])) { ?>
-					<span class="attention" style="padding: 3px 8px; border-radius: 6px; border: 1px solid;">Ошибка проверки</span>
+					<span class="alert alert-warning" style="display: inline-flex; margin: 0; padding: 3px 8px; border-radius: 6px; font-size: inherit; vertical-align: middle;" role="status">Ошибка проверки</span>
 					<?=$h($state['error'])?>
 				<?php } elseif (!empty($state['available']) && !empty($state['release'])) { ?>
-					<span class="success" style="padding: 3px 8px; border-radius: 6px; border: 1px solid;">Доступно обновление <?=$h($state['release']['version'])?></span>
+					<span class="alert alert-success" style="display: inline-flex; margin: 0; padding: 3px 8px; border-radius: 6px; font-size: inherit; vertical-align: middle;" role="status">Доступно обновление <?=$h($state['release']['version'])?></span>
 				<?php } elseif (!empty($state['checked'])) { ?>
 					<?=$h($state['message'] !== '' ? $state['message'] : 'Обновлений нет')?>
 				<?php } else { ?>
@@ -80,7 +79,7 @@
 	<p class="buttons">
 		<form method="post" action="<?=$h($component_url)?>/check" style="display: inline-block; margin: 0;">
 			<input type="hidden" name="csrf_token" value="<?=$h($csrf)?>">
-			<input type="submit" value="Проверить обновления">
+			<input type="submit" value="Проверить обновления" class="btn btn-primary">
 		</form>
 	</p>
 
@@ -112,7 +111,7 @@
 		</tr>
 	</table>
 	<?php if (!empty($release['notes'])) { ?>
-	<div class="notice info">
+	<div class="alert alert-info" role="alert">
 		<p><strong>Что нового:</strong></p>
 		<p><?php echo nl2br($h($release['notes'])); ?></p>
 	</div>
@@ -132,27 +131,27 @@
 		<tr><td>Миграций к выполнению</td><td><?=count($preview['pending_migrations'])?></td></tr>
 	</table>
 	<?php if (empty($preview['has_baseline']) && !$preview['bootstrapped']) { ?>
-	<div class="notice attention">
+	<div class="alert alert-warning" role="alert">
 		<p>Файлы этой установки ещё не сверялись с релизом: локальные изменения не отслеживаются. После установки будет создан снимок для будущих обновлений.</p>
 	</div>
 	<?php } ?>
 	<?php if (!empty($preview['preserved'])) { ?>
-	<div class="notice attention">
+	<div class="alert alert-warning" role="alert">
 		<p>Будут сохранены локально изменённые файлы (<?=count($preview['preserved'])?>): <code><?=$h(implode(', ', array_slice($preview['preserved'], 0, 20)))?></code></p>
 	</div>
 	<?php } ?>
 	<?php if (!empty($preview['overwritten_local'])) { ?>
-	<div class="notice attention">
+	<div class="alert alert-warning" role="alert">
 		<p>Будут перезаписаны локально изменённые файлы движка (<?=count($preview['overwritten_local'])?>, перед этим создаётся резервная копия): <code><?=$h(implode(', ', array_slice($preview['overwritten_local'], 0, 20)))?></code></p>
 	</div>
 	<?php } ?>
 	<?php if (!empty($preview['kept_removed'])) { ?>
-	<div class="notice attention">
+	<div class="alert alert-warning" role="alert">
 		<p>Не будут удалены удалённые из релиза, но локально изменённые файлы (<?=count($preview['kept_removed'])?>): <code><?=$h(implode(', ', array_slice($preview['kept_removed'], 0, 20)))?></code></p>
 	</div>
 	<?php } ?>
 	<?php if (!empty($preview['pending_migrations'])) { ?>
-	<div class="notice info">
+	<div class="alert alert-info" role="alert">
 		<p>Будут выполнены миграции: <?=$h(implode(', ', array_map(function ($m) { return $m['id']; }, $preview['pending_migrations'])))?></p>
 	</div>
 	<?php } ?>
@@ -161,13 +160,13 @@
 		<form method="post" action="<?=$h($component_url)?>/install" style="display: inline-block; margin: 0;" onsubmit="return confirm('Установить обновление <?=$h($release['version'])?>? Перед заменой файлов будет создана резервная копия.');">
 			<input type="hidden" name="csrf_token" value="<?=$h($csrf)?>">
 			<input type="hidden" name="full" value="0">
-			<input type="submit" value="Установить обновление <?=$h($release['version'])?>">
+			<input type="submit" value="Установить обновление <?=$h($release['version'])?>" class="btn btn-primary">
 		</form>
 		<?php if (!empty($release['has_delta'])) { ?>
 		<form method="post" action="<?=$h($component_url)?>/install" style="display: inline-block; margin: 0 0 0 8px;" onsubmit="return confirm('Установить обновление <?=$h($release['version'])?> полным архивом?');">
 			<input type="hidden" name="csrf_token" value="<?=$h($csrf)?>">
 			<input type="hidden" name="full" value="1">
-			<input type="submit" class="button secondary" value="Установить полным архивом">
+			<input type="submit" class="btn btn-secondary" value="Установить полным архивом">
 		</form>
 		<?php } ?>
 	</p>

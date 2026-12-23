@@ -59,14 +59,14 @@ if (!count($faq_form_rows)) {
 						<?php } ?>
 					</td>
 					<td class="faq-editor__cell faq-editor__cell--actions">
-						<button type="button" class="faq-remove" title="Удалить строку" aria-label="Удалить строку FAQ">×</button>
+						<button type="button" class="btn btn-danger faq-remove" title="Удалить строку" aria-label="Удалить строку FAQ">×</button>
 					</td>
 				</tr>
 				<?php } ?>
 			</tbody>
 		</table>
 	</div>
-	<p><button type="button" class="faq-add-row">+ Добавить вопрос</button></p>
+	<p><button type="button" class="btn btn-secondary faq-add-row">+ Добавить вопрос</button></p>
 	<p class="hint">При потере фокуса и перед сохранением страницы проверяется, что у заполненной строки есть и вопрос, и ответ. Пустые строки не сохраняются.</p>
 	<template id="faq-row-template">
 		<tr class="faq-row" data-faq-row="__INDEX__">
@@ -80,7 +80,7 @@ if (!count($faq_form_rows)) {
 				<textarea class="faq-input faq-input--answer" name="faq_rows[__INDEX__][answer]" rows="3" aria-label="Ответ"></textarea>
 			</td>
 			<td class="faq-editor__cell faq-editor__cell--actions">
-				<button type="button" class="faq-remove" title="Удалить строку" aria-label="Удалить строку FAQ">×</button>
+				<button type="button" class="btn btn-danger faq-remove" title="Удалить строку" aria-label="Удалить строку FAQ">×</button>
 			</td>
 		</tr>
 	</template>

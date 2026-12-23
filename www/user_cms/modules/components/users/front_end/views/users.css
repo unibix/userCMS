@@ -16,9 +16,6 @@
     float: left;
 	margin: 16px 10px 0 0;
 }
-.users .register_form .notice.errors {
-    color: #CC0000;
-}
 .users input[type="text"], .users input[type="email"], .users input[type="password"], .users textarea{
     border-color: #999999 #CCCCCC #CCCCCC #999999;
     border-radius: 5px;
@@ -27,17 +24,6 @@
     box-shadow: 1px 1px 1px #CCCCCC inset;
     padding: 3px 5px;
 }
-.users input[type="submit"] {
-	background: none repeat scroll 0 0 #C9D8E8;
-    border: 0 none;
-    border-radius: 10px;
-    box-shadow: 0 -5px 6px #B7C6D6 inset, 0 0 2px rgba(0, 0, 0, 0.4);
-    color: #4F4F4F;
-    cursor: pointer;
-    padding: 3px 10px;
-    text-shadow: 0 1px #DDDDDD;
-	margin-top: 12px;
-}
 .users .register_form input[type="text"], .users .register_form input[type="email"], .users .register_form input[type="password"] {
 	width: 100%;
 	font-size: 130%;
@@ -45,7 +31,4 @@
 }
 .users .register_form input.captcha {
 	width: auto;
-}
-.users .bread_crumbs {
-	margin-bottom: 25px;
 }

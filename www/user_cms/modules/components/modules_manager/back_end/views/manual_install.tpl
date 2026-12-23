@@ -1,6 +1,5 @@
 <main id="main" class="main modules_manager">
   <h1 class="page_name">Ручная установка</h1>
-  <?=$breadcrumbs;?>
   <form action="" method="POST">
   <div class="form-group">
     <label for="manual_name">Название</label>
@@ -31,6 +30,6 @@
     <input id="manual_description" type="text" name="description" value="">
   </div>
   
-  <input type="submit" name="install" value="Установить">
+  <input type="submit" name="install" value="Установить" class="btn btn-primary">
   </form>
 </main>

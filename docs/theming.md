@@ -31,8 +31,8 @@ themes/<имя темы>/
 - **Заголовок страницы.** Все `<h1>` в компонентах имеют класс `page_name`: `<h1 class="page_name">…</h1>`. Старые `id="page_name"`, `id="pagename"`, `id="module_name"` не используются — тему и стили привязывайте к `.page_name`.
 - **Один `<main>` на страницу.** В `index.tpl` вокруг `[component]` ставьте `<div>` (например, `.site-main`), а не `<main>`. Иначе получится вложенный `<main>`. Если у компонента есть собственная обёртка или сайдбар вне `<main>`, она может нести класс компонента (`blog`) — это не меняет классы самого `<main>`.
 - **Собственный CSS компонента.** Если компоненту нужны свои стили, файл называется `<имя-компонента>.css` и лежит в `views/` (например, `blog.css`, `news.css`, `users.css`, `gallery.css`). `style.css` для компонентов больше не используется. Внутри файла все правила пишутся через класс компонента — `.blog .blog-card`, `.news .news-list`, — а не через `#main`, `.main` или `#main.news`. Тема может переопределить их через `.main.blog ...` или `#main ...`. Подключает файл контроллер компонента, не тема.
-- **Общий `usercms.css`.** На публичных страницах ядро само подключает `/user_cms/css/usercms.css` до CSS компонента и темы. Там общая типографика `.main` (заголовки, списки, абзацы, ссылки, изображения, таблицы), `.page-image`, `.faq` и стили `pages`. `pages` использует этот глобальный файл; компоненты без собственного CSS или с несколькими строками стилей тоже пишут их в `usercms.css`, а не создают отдельный файл. Подключать `usercms.css` вручную в `index.tpl` не нужно.
-- **Переопределение темой.** Правила `usercms.css` обёрнуты в `:where(.main)` и имеют минимальную специфичность, а стили компонентов привязаны к `.имя-компонента`, поэтому тема может переопределить их селекторами `.main.blog`, `#main` или, например:
+- **Общий `usercms.css`.** Ядро само подключает `/user_cms/css/usercms.css` до CSS компонента и темы — и в публичной части, и в админке. Там общая типографика `.main` (заголовки, списки, абзацы, ссылки, изображения, таблицы), `.page-image`, `.faq`, стили `pages` и общие UI-компоненты: хлебные крошки, уведомления и кнопки. `pages` использует этот глобальный файл; компоненты без собственного CSS или с несколькими строками стилей тоже пишут их в `usercms.css`, а не создают отдельный файл. Подключать `usercms.css` вручную в `index.tpl` не нужно.
+- **Переопределение темой.** Базовая типографика в `usercms.css` обёрнута в `:where(.main)` и имеет минимальную специфичность, а стили компонентов привязаны к `.имя-компонента`, поэтому тема может переопределить их селекторами `.main.blog`, `#main` или, например:
   ```css
   .main.blog { --blog-accent: #b45309; }
   #main .blog-card { border-radius: 8px; }
@@ -42,9 +42,88 @@ themes/<имя темы>/
   - `usercms_css=1` (значение по умолчанию) — подключать файл ядра;
   - `usercms_css=0` — не подключать его (также понимаются `false`, `off`, `no`); базовые стили компонентов полностью задаёт тема;
   - `usercms_css=usercms.css` или `usercms_css=css/base.css, css/extra.css` — вместо файла ядра подключить перечисленные файлы из папки темы.
-  Отключение действует для всех компонентов публичной части; админка использует `default_admin` и `usercms.css` не подключает.
-- **Если отключаете или заменяете `usercms.css`**, тема обязана сама оформить `#main`/`.main`: базовую типографику (заголовки, `ul`/`ol`, `p`, `a`, `img`, `table`), а также `.page-image` (включая `.page-image img`) и `.faq`, `.faq-item`, `.faq-answer`. Стили компонентов из их собственных `<имя-компонента>.css` при этом продолжают подключаться. Не отключайте файл «на всякий случай» — только вместе с заменой.
+  `usercms.css` подключается в обеих частях сайта (публичной и админке) до CSS темы. В дефолтных темах `default` и `default_admin` стоит `usercms_css=1`; если отключить файл в одной из них, соответствующая часть сайта останется без общих UI-стилей.
+- **Если отключаете или заменяете `usercms.css`**, тема обязана сама оформить `#main`/`.main`: базовую типографику (заголовки, `ul`/`ol`, `p`, `a`, `img`, `table`), `.page-image` (включая `.page-image img`), `.faq`, `.faq-item`, `.faq-answer`, а также общие классы `.breadcrumb`/`.breadcrumb-item`/`.breadcrumb-link`, `.alert` с цветами `success`/`danger`/`warning`/`info` и `.btn` с цветами `primary`/`secondary`/`success`/`danger`/`warning`. Стили компонентов из их собственных `<имя-компонента>.css` при этом продолжают подключаться. Не отключайте файл «на всякий случай» — только вместе с заменой.
 - **При создании новой темы** сверьтесь с этим разделом: не добавляйте свой `<main>` вокруг `[component]`; `h1` оформляйте через `.page_name`; для переопределения компонентных стилей используйте `.main.<имя-компонента>` или `#main`; если отключаете или заменяете `usercms.css`, сначала перенесите в тему его базовые правила. Проверьте на страницах блога, новостей, пользователей, галереи и обычной страницы, что подключены нужные CSS и в документе ровно один `<main>`.
+
+## Общие UI-компоненты: крошки, уведомления и кнопки
+
+Эти компоненты встроены в `/user_cms/css/usercms.css` и используются во всех модулях. В разметке не применяйте старые классы `notice`, `error`, `errors`, `attension`, `button`, `uqa-btn` и подобные — только классы ниже. В админке хлебные крошки не выводятся.
+
+### Хлебные крошки
+
+Разметка повторяет структуру Bootstrap:
+
+```html
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a class="breadcrumb-link" href="/">Главная</a></li>
+    <li class="breadcrumb-item"><a class="breadcrumb-link" href="/blog/">Блог</a></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="breadcrumb-link active">Статья</span></li>
+  </ol>
+</nav>
+```
+
+В компонентах не дублируйте разметку — получайте её через `helper_breadcrumbs`:
+
+```php
+echo helper_breadcrumbs::render_items($items); // элементы с ключами name/href (для совместимости поддерживается name/url)
+```
+
+Разделитель рисуется через `::before` у `.breadcrumb-item + .breadcrumb-item`, поэтому отдельный `<li>` с разделителем не нужен. Последний пункт — `.active` с `aria-current="page"`.
+
+Переопределение в теме — через `#main` или `.main`:
+
+```css
+#main .breadcrumb { --ucms-breadcrumb-link-color: #495057; }
+.main .breadcrumb-link:hover { color: #b45309; }
+```
+
+Доступные переменные: `--ucms-breadcrumb-font-size`, `--ucms-breadcrumb-link-color`, `--ucms-breadcrumb-link-hover-color`, `--ucms-breadcrumb-link-hover-bg`, `--ucms-breadcrumb-link-active-color`, `--ucms-breadcrumb-divider-color`, `--ucms-breadcrumb-divider`.
+
+### Уведомления (alerts)
+
+Базовый класс — `.alert`, цвет задаёт один из классов `.alert-success`, `.alert-danger`, `.alert-warning`, `.alert-info`:
+
+```html
+<div class="alert alert-success" role="alert">Сохранено</div>
+<div class="alert alert-danger" role="alert">Не удалось сохранить запись</div>
+```
+
+Для динамически выводимых уведомлений используйте `role="alert"`, для статусных сообщений допустим `role="status"`. Внутри можно использовать `.alert-heading` для заголовка и `.alert-link` для ссылки. Несколько абзацев оформляйте через `<p>` — отступы сделает `.alert`.
+
+Переопределение цветов и отступов:
+
+```css
+#main .alert { border-radius: 2px; }
+.main .alert-danger { --ucms-alert-bg: #fde8e8; --ucms-alert-border: #f5b5b5; --ucms-alert-color: #7f1d1d; }
+```
+
+Доступные переменные: `--ucms-alert-bg`, `--ucms-alert-border`, `--ucms-alert-color`.
+
+### Кнопки
+
+Кнопка всегда получает два класса: базовый `.btn` (размеры, отступы, рамка, состояния) и один цветовой: `.btn-primary`, `.btn-secondary`, `.btn-success`, `.btn-danger` или `.btn-warning`.
+
+```html
+<button type="submit" class="btn btn-primary">Сохранить</button>
+<a class="btn btn-secondary" href="/admin/blog/">Отмена</a>
+<input type="submit" class="btn btn-danger" value="Удалить">
+```
+
+Классы подходят для `<button>`, `<a>` и `<input type="submit|button|reset">`. `.btn-lg`, `.btn-sm`, outline- и прочие варианты в ядро не входят — при необходимости добавляйте их в свою тему. Служебные классы-хуки (`confirmButton`, `faq-remove`, `price-add-row` и т.п.) нужны только для JS и не заменяют `.btn` с цветом. Состояния `:disabled`, `.disabled`, `[aria-disabled="true"]` уже предусмотрены.
+
+Как переопределить стили в теме:
+
+```css
+/* Рекомендуется: только контент внутри <main>, без влияния на панель быстрого доступа. */
+#main .btn { border-radius: 4px; }
+.main .btn-primary { --ucms-btn-bg: #b45309; --ucms-btn-border: #b45309; --ucms-btn-hover-bg: #92400e; --ucms-btn-hover-border: #78350f; }
+```
+
+Такой вариант надёжнее прямого `.btn { … }`: правило темы идёт после `usercms.css` и перекрывает базовый класс за счёт области `#main`/`.main`. Если нужно оформить и кнопки вне `<main>` (например, панель `admin_quick`), используйте `body .btn { … }` — но это затронет все кнопки на странице. Не используйте `!important`.
+
+Доступные переменные: `--ucms-btn-bg`, `--ucms-btn-border`, `--ucms-btn-color`, `--ucms-btn-hover-bg`, `--ucms-btn-hover-border`, `--ucms-btn-hover-color`.
 
 ## Куда что класть из вёрстки
 
@@ -86,7 +165,7 @@ themes/<имя темы>/
 | Ключ | Куда выводится | Как |
 | --- | --- | --- |
 | `css` | в `[head]` | обычные `<link rel="stylesheet">` |
-| `usercms_css` | в `[head]`, до CSS компонентов и темы | общие базовые стили (типографика `.main`, `pages`, компоненты без собственного CSS): `1` (по умолчанию), `0` (отключить) или файл(ы) темы через запятую; при указании файлов заменяет `/user_cms/css/usercms.css`. Собственные `<имя-компонента>.css` подключаются отдельно |
+| `usercms_css` | в `[head]`, до CSS компонентов и темы | общие базовые стили (типографика `.main`, `pages`, компоненты без собственного CSS, а также крошки, уведомления и кнопки): `1` (по умолчанию), `0` (отключить) или файл(ы) темы через запятую; при указании файлов заменяет `/user_cms/css/usercms.css`. Собственные `<имя-компонента>.css` подключаются отдельно |
 | `css_footer` | в `[body_end]` | стили, не нужные для первой отрисовки |
 | `js` | в `[body_end]` | `<script src="..." defer>` — не блокирует разбор HTML |
 | `js_async` | в `[body_end]` | `<script src="..." async>` — не блокирует загрузку |

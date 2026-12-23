@@ -1,14 +1,13 @@
 <main id="main" class="main modules_manager">
 	<h1 class="page_name"><?=$page_name;?></h1>
-	<?=$breadcrumbs;?>
 	<?php if($success) { ?>
-	<div class="notice success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $success; ?>
 	</div>
 	<?php } ?>
 	<p class="buttons">
-		<a href="<?php echo SITE_URL;?>/admin/modules_manager/install" class="button">Установить</a> 
-		<a href="<?php echo SITE_URL;?>/admin/modules_manager/update" class="button">Обновить</a> 
+		<a href="<?php echo SITE_URL;?>/admin/modules_manager/install" class="btn btn-primary">Установить</a> 
+		<a href="<?php echo SITE_URL;?>/admin/modules_manager/update" class="btn btn-primary">Обновить</a> 
 	</p>
 	<table class="main">
 		<tr>
@@ -25,7 +24,7 @@
 			<td><?php echo $module['date_add']; ?></td>
 			<td class="actions">
 				<a href="<?php echo SITE_URL;?>/admin/modules_manager/activate/<?php echo $module['id']; ?>" >Активировать</a>
-				<a class="confirmButton" href="<?php echo SITE_URL;?>/admin/modules_manager/delete/<?php echo $module['id']; ?>" >Удалить</a>
+				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/modules_manager/delete/<?php echo $module['id']; ?>" >Удалить</a>
 			</td>
 		</tr>
 		<?php } ?>

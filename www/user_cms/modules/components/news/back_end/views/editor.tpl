@@ -1,20 +1,19 @@
 <main id="main" class="main news">
     <h1 class="page_name"><?=$page_header?></h1><br>
-    <?=$breadcrumbs;?>  
-    <p class="buttons"><a class="button" href="<?=$back_url?>">Назад</a></p>
+    <p class="buttons"><a class="btn btn-secondary" href="<?=$back_url?>">Назад</a></p>
     <?php
     if (isset($new_item_url)) {
         if (!empty($front_end_component_url)) echo '
-        <div class="notice success">
+        <div class="alert alert-success" role="alert">
             <p>Сохранено. Посмотреть на сайте: <a href="'.SITE_URL.'/'.$front_end_component_url.$new_item_url.'">'.SITE_URL.'/'.$front_end_component_url.$new_item_url.'</a></p>
         </div>';
         else echo '
-        <div class="notice success">
+        <div class="alert alert-success" role="alert">
             <p>Сохранено. Активируйте компонент чтобы посетители сайта смогли увидеть ваши публикации.</a></p>
         </div>';
     }
     if (!empty($errors)) echo '
-        <div class="notice error">
+        <div class="alert alert-danger" role="alert">
             <p>'.implode('<br>', $errors).'</p>
         </div>';
     ?> 
@@ -90,7 +89,7 @@
         <p class="buttons">
             <input type="hidden" name="back_url" value="<?=$back_url?>">
             <input type="hidden" name="item[id]" value="<?=$item['id']?>">
-            <input type="submit" name="save" value="Сохранить">
+            <input type="submit" name="save" value="Сохранить" class="btn btn-primary">
         </p>
     </form>
 </main>

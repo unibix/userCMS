@@ -24,17 +24,14 @@ if (is_array($edit) && !empty($edit['id'])) {
     .blog .form-group input[type=text], .blog .form-group input[type=number], .blog .form-group select, .blog .form-group textarea { width:100%; box-sizing:border-box; }
     .blog .form-group textarea { min-height:80px; }
     .blog .blog-tax__actions { display:flex; gap:10px; align-items:center; }
-    .blog .blog-tax__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
-    .blog .blog-tax__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
-    .blog .blog-tax__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
     .blog .blog-tax__meta { color:#6b7280; font-size:12px; }
     @media (max-width: 880px) { .blog .blog-tax__layout { grid-template-columns:1fr; } }
 </style>
 <main id="main" class="main blog">
     <h1 class="page_name"><?= $h($page_header) ?></h1>
-    <p class="buttons"><a class="button" href="<?= $h($base_url) ?>">Назад к статьям</a></p>
-    <?php if (!empty($flash['message'])) { ?><div class="blog-tax__notice blog-tax__notice--ok"><?= $h($flash['message']) ?></div><?php } ?>
-    <?php if (!empty($flash['error'])) { ?><div class="blog-tax__notice blog-tax__notice--error"><?= $h($flash['error']) ?></div><?php } ?>
+    <p class="buttons"><a class="btn btn-secondary" href="<?= $h($base_url) ?>">Назад к статьям</a></p>
+    <?php if (!empty($flash['message'])) { ?><div class="alert alert-success" role="alert"><?= $h($flash['message']) ?></div><?php } ?>
+    <?php if (!empty($flash['error'])) { ?><div class="alert alert-danger" role="alert"><?= $h($flash['error']) ?></div><?php } ?>
     <nav class="blog-tax__nav" aria-label="Разделы блога">
         <?php foreach ($types as $key => $label) { ?>
             <a href="<?= $h($base_url . '/taxonomy?type=' . $key) ?>"<?= $type === $key ? ' class="active"' : '' ?>><?= $h($label) ?></a>
@@ -75,7 +72,7 @@ if (is_array($edit) && !empty($edit['id'])) {
                                     <form method="post" action="<?= $h($base_url . '/taxonomy?type=' . $type) ?>" onsubmit="return confirm('Удалить запись справочника?');" style="display:inline">
                                         <input type="hidden" name="csrf_token" value="<?= $h($csrf) ?>">
                                         <input type="hidden" name="delete" value="<?= (int)$row['id'] ?>">
-                                        <button type="submit" class="link" style="color:#b91c1c">Удалить</button>
+                                        <button type="submit" class="btn btn-danger">Удалить</button>
                                     </form>
                                 </div>
                             </td>
@@ -157,8 +154,8 @@ if (is_array($edit) && !empty($edit['id'])) {
                     </div>
                 <?php } ?>
                 <div class="blog-tax__actions">
-                    <button type="submit" class="button">Сохранить</button>
-                    <?php if (is_array($edit) && !empty($edit['id'])) { ?><a class="button" href="<?= $h($base_url . '/taxonomy?type=' . $type) ?>">Отмена</a><?php } ?>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <?php if (is_array($edit) && !empty($edit['id'])) { ?><a class="btn btn-secondary" href="<?= $h($base_url . '/taxonomy?type=' . $type) ?>">Отмена</a><?php } ?>
                 </div>
             </form>
         </div>

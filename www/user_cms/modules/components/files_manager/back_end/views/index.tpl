@@ -8,10 +8,6 @@
 	.add-file { display: flex; align-items: center; }
 	.add-file input { margin: 0 !important; padding: 12px !important; }
 	.add-file, .editor{margin:20px 5px;}
-	.errors{padding:5px 10px; background: #ff4444; border-radius: 2px; box-shadow: 0px 0px 10px 0px rgba(184,0,15,0.7);}
-	.success{padding:20px; background: #00C851; border-radius: 2px; box-shadow: 0px 0px 10px 0px rgba(0,150,23,0.7);}
-	.arch_button{margin: 5px 0; float:right;}
-	.archivate{margin: 5px 0; }
 	#naming-archive{border:1px solid black; border-radius: 2px; position: absolute; top:50%; left:50%; transform: translate(-50%, -50%); padding:20px; background: #ffbb33; box-shadow: 0px 0px 14px 2px rgba(0,0,0,0.75);}
 	#naming-archive button {margin-right: 5px;}
 	table a:hover{text-decoration: underline;}
@@ -21,16 +17,15 @@
 </style>
 <main id="main" class="main files_manager">
 	<h1 class="page_name">Менеджер файлов</h1>
-	<?=$breadcrumbs;?>
 	<?php if (count($errors) > 0){?>
-		<div class="errors">
+		<div class="alert alert-danger" role="alert">
 			<?php foreach($errors as $error){?>
 			<p><?=$error;?></p>
 			<?php } ?>
 		</div>
 	<?php } ?>
 	<?php if(isset($success) && $success){?>
-		<div class="success"><?=$success;?></div>
+		<div class="alert alert-success" role="alert"><?=$success;?></div>
 	<?php } ?>
 	<?php if(isset($_GET['edit_item']) && !empty($_GET['edit_item'])){ ?>
 	<hr>
@@ -40,8 +35,8 @@
 			<label for="file_text">Содержимое файла: <?=$_GET['edit_item']?></label>
 			<textarea class="code_editor" id="file_text" data-file="<?php echo htmlspecialchars((string)$_GET['edit_item'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" cols="100" rows="20" name="text"><?=$file_content;?></textarea>
 		</div>
-		<input type="submit" value="Сохранить" name="save_changes">
-		<input onclick="return confirm('Закрыть редактор?Несохраненные данные будут потеряны');" type="submit" value="Закрыть" name="discard_changes">
+		<input type="submit" value="Сохранить" name="save_changes" class="btn btn-primary">
+		<input onclick="return confirm('Закрыть редактор?Несохраненные данные будут потеряны');" type="submit" value="Закрыть" name="discard_changes" class="btn btn-secondary">
 	</form>
 	<hr>
 	<?php } ?>
@@ -50,11 +45,10 @@
 			<label for="upload_files">Загрузить файлы в текущую папку</label>
 			<div class="add-file">
 				<input type="file" id="upload_files" multiple name="files[]">
-				<input type="submit" value="Загрузить файлы" name="upload">
+				<input type="submit" value="Загрузить файлы" name="upload" class="btn btn-primary">
 			</div>
 		</div>
 	</form>
-	<p id="breadcrumbs_generated"><?=str_replace(['. /', './'], '', str_replace(['\\', '/'], ' / ', $this->model->win_to_utf($path) ));?></p>
 	<table class="main-table">
 		<tr>
 			<th class="text-center p-1" align="center"><input type="checkbox" id="all_check" aria-label="Выбрать все"></th>
@@ -72,8 +66,8 @@
 						<form>
 							<input type="text" name="new_name" value="<?=$item;?>" autofocus="atofocus">
 							<input type="hidden" name="old_name" value="<?=$item;?>">
-							<input type="submit" value="x" title="Отмениь" name="cancel">
-							<input type="submit" value="&#10003;" title="Применить" name="rename">
+							<input type="submit" value="x" title="Отмениь" name="cancel" class="btn btn-secondary">
+							<input type="submit" value="&#10003;" title="Применить" name="rename" class="btn btn-primary">
 						</form>
 					<?php }else if(in_array(strtolower(pathinfo($path . '/' . $item, PATHINFO_EXTENSION)), $image_extensions)){?>
 					<a href="<?=$url.'/'.$this->model->win_to_utf($item);?>" target="_blank">&#x1f5b9;<?=$item;?></a>
@@ -122,7 +116,7 @@
 			<option value="delete">Удалить</option>
 			<option value="download">Скачать</option>
 		</select>
-		<input id="do_submit" class="archivate py-1 px-2" type="submit" value="Применить" name="">
+		<input id="do_submit" class="btn btn-primary" type="submit" value="Применить" name="">
 	</div>
 	</form>
 	</div>
@@ -173,27 +167,5 @@
 				});
 			}
 		});
-	}
-	
-	let breadcrumbs_generated = document.getElementById('breadcrumbs_generated');
-	let root_dir = '<?=$root_dir?>' + '\\';
-	if(breadcrumbs_generated) {
-		let path = breadcrumbs_generated.innerHTML;
-		let parts = path.split('/');
-		let new_path = '';
-		parts.forEach(function(item, index) {
-			item = item.trim();
-			new_path += item + '\\';
-		});
-		new_path = new_path.slice(root_dir.length);
-		let new_parts = new_path.split('\\');
-		let new_html = '<a href="/userCMS/www/admin/files_manager?change=1&name=.">Корневой каталог</a>';
-		new_parts.forEach(function(item, index) {
-			if(item && item != '.') {
-				let item_html = '<a href="/userCMS/www/admin/files_manager?change=1&name=' + item + '">' + item + '</a>';
-				new_html += ' / ' + item_html;
-			}
-		});
-		breadcrumbs_generated.innerHTML = new_html;
 	}
 </script>

@@ -80,14 +80,14 @@ if (!count($price_rows)) {
 					</td>
 					<?php } ?>
 					<td class="price-editor__cell price-editor__cell--actions">
-						<button type="button" class="price-remove" title="Удалить строку" aria-label="Удалить строку">×</button>
+						<button type="button" class="btn btn-danger price-remove" title="Удалить строку" aria-label="Удалить строку">×</button>
 					</td>
 				</tr>
 				<?php } ?>
 			</tbody>
 		</table>
 	</div>
-	<p><button type="button" class="price-add-row">+ Добавить строку</button></p>
+	<p><button type="button" class="btn btn-secondary price-add-row">+ Добавить строку</button></p>
 	<p class="hint">Если «Цена без скидки» равна или ниже «Цены», она будет скрыта на сайте, а поле подсветится красным. Шорткод вывода: <code>{plugin:price=0}</code> (текущая страница) или <code>{plugin:price=77}</code> (прайс страницы main.id = 77).</p>
 	<template id="price-row-template">
 		<tr class="price-row" data-price-row="__INDEX__">
@@ -105,7 +105,7 @@ if (!count($price_rows)) {
 			</td>
 			<?php } ?>
 			<td class="price-editor__cell price-editor__cell--actions">
-				<button type="button" class="price-remove" title="Удалить строку" aria-label="Удалить строку">×</button>
+				<button type="button" class="btn btn-danger price-remove" title="Удалить строку" aria-label="Удалить строку">×</button>
 			</td>
 		</tr>
 	</template>

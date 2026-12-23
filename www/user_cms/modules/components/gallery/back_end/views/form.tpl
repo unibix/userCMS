@@ -1,22 +1,21 @@
 <main id="main" class="main gallery">
 	<h1 class="page_name"><?php echo $page_name; ?></h1>
-	<?=$breadcrumbs;?>
 	<?php if($errors) { ?>
-	<div class="notice error">
+	<div class="alert alert-danger" role="alert">
 		<?php foreach($errors as $error) { ?>
 		<p><?php echo $error; ?></p>
 		<?php } ?>
 	</div>
 	<?php } ?>
 	<?php if($success) { ?>
-	<div class="notice success">
+	<div class="alert alert-success" role="alert">
 		<?php foreach($success as $msg) { ?>
 		<p><?php echo $msg; ?></p>
 		<?php } ?>
 	</div>
 	<?php } ?>
 	<?php if($notices) { ?>
-	<div class="notice attention">
+	<div class="alert alert-warning" role="alert">
 		<?php foreach($notices as $notice) { ?>
 		<p><?php echo $notice; ?></p>
 		<?php } ?>
@@ -99,7 +98,7 @@
 					<input type="text" id="url" name="url" value="<?php echo $url; ?>">
 				</div>
 			</div>
-			<p class="buttons"><input type="submit" name="submit_gallery" value="<?php echo $text_submit; ?>"></p>
+			<p class="buttons"><input type="submit" name="submit_gallery" value="<?php echo $text_submit; ?>" class="btn btn-primary"></p>
 		</div>
 	</form>
 </main>

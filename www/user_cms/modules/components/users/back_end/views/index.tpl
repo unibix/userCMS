@@ -1,14 +1,13 @@
 <main id="main" class="main users">
 	<h1 class="page_name"><?php echo $page_name ; ?></h1>
-	<?=$breadcrumbs;?>
 	<?php if($success) { ?>
-	<div class="notice success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $success; ?>
 	</div>
 	<?php } ?>
 	
 	<p class="buttons">
-		<a class="button" href="<?php echo SITE_URL . '/admin/users/add'; ?>">Добавить пользователя</a>
+		<a class="btn btn-primary" href="<?php echo SITE_URL . '/admin/users/add'; ?>">Добавить пользователя</a>
 	</p>
 	<table class="users main">
 		<tr>
@@ -24,7 +23,7 @@
 			<td><?php echo date('d.m.Y H:i', (int)$user['date_edit']); ?></td>
 			<td>
 				<a href="<?php echo SITE_URL . '/admin/users/edit/' . $user['id']; ?>">Изменить</a> |
-				<a class="confirmButton" href="<?php echo SITE_URL . '/admin/users/delete/' . $user['id']; ?>">Удалить</a>
+				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL . '/admin/users/delete/' . $user['id']; ?>">Удалить</a>
 			</td>
 		</tr>
 	<?php } ?>

@@ -1,9 +1,8 @@
 <main id="main" class="main components_manager">
 	<h1 class="page_name"><?php echo $page_name; ?></h1>
-  <?=$breadcrumbs;?>
 	<?php 
 	if($errors) { ?>
-	<div class="error">
+	<div class="alert alert-danger" role="alert">
 		<?php foreach($errors as $error) { 
 		 echo $error . '<br>';
 		 } ?>
@@ -11,7 +10,7 @@
 	<?php 
 	}
 	if(isset($message)) { ?>
-	<div class="success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $message; ?>
 	</div>
 	<?php 
@@ -57,6 +56,6 @@
       <input type="text" id="page_url" name="url" value="<?php echo $url; ?>">
     </div>
     
-    <input type="submit" name="component_info" value="<?php echo $text_submit; ?>">
+    <input type="submit" name="component_info" value="<?php echo $text_submit; ?>" class="btn btn-primary">
   </form>
 </main>

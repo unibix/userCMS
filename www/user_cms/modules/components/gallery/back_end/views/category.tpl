@@ -1,9 +1,8 @@
 <main id="main" class="main gallery">
 	<h1 class="page_name"><?php echo $page_name; ?></h1>
-	<?=$breadcrumbs;?>
 	<?php 
 	if(isset($errors)) { ?>
-	<div class="error">
+	<div class="alert alert-danger" role="alert">
 		<?php foreach($errors as $error) { 
 		 echo $error . '<br>';
 		 } ?>
@@ -11,7 +10,7 @@
 	<?php 
 	}
 	if(isset($message)) { ?>
-	<div class="success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $message; ?>
 	</div>
 	<?php 
@@ -25,7 +24,7 @@
 			<label for="images">Выберите файл(ы) загрузки (максимальный размер файла: <b><?=$max_file_size?>МБ</b>)</label>
 			<input type="file" id="images" name="images[]" multiple>
 		</div>
-		<input type="submit" name="submit" value="Закачать">
+		<input type="submit" name="submit" value="Закачать" class="btn btn-primary">
 	</form>
   <?php if($items) { ?>
   <form method="post">
@@ -38,7 +37,7 @@
     </div>
   <?php } ?>
   </div>
-  <input type="submit" name="save_order" value="Сохранить сортировку">
+  <input type="submit" name="save_order" value="Сохранить сортировку" class="btn btn-primary">
   </form>
   <?php } ?>
 </main>

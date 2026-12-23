@@ -39,13 +39,15 @@ class component extends module {
 		$this->model                    = $this->load_model();
 		$this->component_config         = self::get_component_config($component['name']);
 		$this->component_info           = isset($component['info']) ? $component['info'] : $this->get_component_info($component['name']);
-		//первые две ссылки хлебных крошек
-		$this->load_helper('breadcrumbs');
-		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs(
-			array('Главная', (isset($this->component_config['name'])?$this->component_config['name']:(isset($this->component_info['name'])?$this->component_info['name']:'')) ),
-			array(SITE_URL . (END_NAME == 'back_end'?'/admin':''), SITE_URL . (END_NAME == 'back_end'?'/admin':'') . '/' . $this->url['our_component_name']) 
-			
-		);
+		// Хлебные крошки выводятся только на публичной части сайта.
+		// В админке они не используются.
+		if (END_NAME != 'back_end') {
+			$this->load_helper('breadcrumbs');
+			$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs(
+				array('Главная', (isset($this->component_config['name'])?$this->component_config['name']:(isset($this->component_info['name'])?$this->component_info['name']:'')) ),
+				array(SITE_URL, SITE_URL . '/' . $this->url['our_component_name'])
+			);
+		}
 		//ссылки для постраничной навигации (pagination)
 		$this->load_helper('pagination');
 		if (count($this->url['actions']) == 1 && $this->url['actions'][0] == 'index') {;
@@ -90,20 +92,19 @@ class component extends module {
 		}
 		$this->data['page_name'] = 'Страница не найдена';
 		$this->data['content'] = '<p style="margin: 20px 0;">Ошибка 404 бывает в следующих случаях:	<ol><li>Страницу удалили</li><li>Страницу переместили</li><li>Страница еще не создана</li></ol>Воспользуйтесь меню сайта для поиска нужной информации или перейдите на <a href="' . SITE_URL . (END_NAME == 'back_end'?'/admin/':'') . '">главную страницу</a>.</p>';
-		$this->data['breadcrumbs'] = 
-		'<nav aria-label="breadcrumb">
-			<ol class="breadcrumb">
-				<li class="breadcrumb-item"><a href="' . SITE_URL . (END_NAME == 'back_end'?'/admin':'') . '">Главная</a></li>
-				<li class="breadcrumb-item active" aria-current="page">Ошибка 404</li>
-			</ol>
-		</nav>';
+		if (END_NAME != 'back_end') {
+			$this->data['breadcrumbs'] = helper_breadcrumbs::render_items(array(
+				array('name' => 'Главная', 'href' => SITE_URL),
+				array('name' => 'Ошибка 404', 'href' => '')
+			));
+		}
 		$page['title'] = 'Страница не найдена. Ошибка 404';
 		$page['keywords'] = '';
 		$page['description'] = '';
 		if(is_file($this->view_dir . '/' . $view_name . '.tpl') || is_file($this->view_dir_core . '/' . $view_name . '.tpl')){
 			$page['html'] = $this->load_view($view_name);
 		}else{
-			$page['html'] = '<main id="main" class="main">' . "\r\n" . '<h1>' . $this->data['page_name'] . '</h1>' . "\r\n" . $this->data['breadcrumbs'] . "\r\n" . $this->data['content'] . "\r\n</main>";
+			$page['html'] = '<main id="main" class="main">' . "\r\n" . '<h1 class="page_name">' . $this->data['page_name'] . '</h1>' . "\r\n" . (isset($this->data['breadcrumbs']) ? $this->data['breadcrumbs'] : '') . "\r\n" . $this->data['content'] . "\r\n</main>";
 		}
 		return $page;
 	}

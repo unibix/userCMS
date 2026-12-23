@@ -1,14 +1,13 @@
 <main id="main" class="main components_manager">
 	<h1 class="page_name"><?php echo $page_name; ?></h1>
-	<?=$breadcrumbs;?>
 	<?php if($success) { ?>
-	<div class="notice success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $success; ?>
 	</div>
 	<?php } ?>
 	<p class="buttons">
-		<a href="<?php echo SITE_URL;?>/admin/components_manager/activate" class="button">Активировать</a> 
-		<a href="<?php echo SITE_URL;?>/admin/components_manager/activated" class="button">Активированые компоненты</a> 
+		<a href="<?php echo SITE_URL;?>/admin/components_manager/activate" class="btn btn-primary">Активировать</a> 
+		<a href="<?php echo SITE_URL;?>/admin/components_manager/activated" class="btn btn-primary">Активированые компоненты</a> 
 	</p>
 	<table class="main"> 
 		<tr>

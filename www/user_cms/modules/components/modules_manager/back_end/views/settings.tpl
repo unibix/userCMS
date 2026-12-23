@@ -1,9 +1,8 @@
 <main id="main" class="main modules_manager">
 	<h1 class="page_name"><?php echo $page_name; ?></h1>
-  <?=$breadcrumbs;?>
 	<?php 
 	if(isset($errors) && !empty($errors)) { ?>
-	<div class="error">
+	<div class="alert alert-danger" role="alert">
 		<?php foreach($errors as $error) { 
 		 echo $error . '<br>';
 		 } ?>
@@ -11,7 +10,7 @@
 	<?php 
 	}
 	if(isset($message)) { ?>
-	<div class="success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $message; ?>
 	</div>
 	<?php } ?>
@@ -120,7 +119,7 @@
 
 		    </div>
     </div>
-		<input type="submit" name="edit_settings" value="Сохранить изменения"> 
+		<input type="submit" name="edit_settings" value="Сохранить изменения" class="btn btn-primary"> 
 	</form>
 </main>
 

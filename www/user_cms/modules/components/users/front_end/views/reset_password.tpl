@@ -2,14 +2,14 @@
 <h1 class="page_name">Сброс пароля</h1>
 
 <?php if (isset($errors) && count($errors) > 0): ?>
-    <p class="alert alert-danger">
+    <p class="alert alert-danger" role="alert">
         <?php foreach ($errors as $key => $error): ?>
             <?=$error . ($key != count($errors)-1?'<br>':'');?>        
         <?php endforeach ?>
     </p>
 <?php endif ?>
 <?php if ($success) { ?>
-    <p class="alert alert-success">Ваш пароль успешно изменен. На email, который вы указали в профиле придет письмо с новым паролем.</p>
+    <p class="alert alert-success" role="alert">Ваш пароль успешно изменен. На email, который вы указали в профиле придет письмо с новым паролем.</p>
 <?php } else { ?>
     <form method="POST">
         <div class="form-group row">

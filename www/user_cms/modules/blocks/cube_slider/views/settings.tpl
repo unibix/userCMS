@@ -17,7 +17,7 @@
 </style>
 
 <div class="module-settings">
-	<?php if (!empty($errors)) echo '<div class="error">'.implode('<br>', $errors).'</div>' ?>
+	<?php if (!empty($errors)) echo '<div class="alert alert-danger" role="alert">'.implode('<br>', $errors).'</div>' ?>
 	<h2>Настройки слайдера CUBE</h2>
 	<div class="form-group">
 		<label for="slider_aspect_ratio">Отношение ширина/высота слайда</label>
@@ -37,7 +37,7 @@
 	</div>
 	<h2>Слайды</h2>
 	<p class="buttons">
-		<input type="button" value="Добавить слайд" onclick="addSlide()">
+<input type="button" value="Добавить слайд" onclick="addSlide()" class="btn btn-primary">
 	</p>
 	<div id="slides">
 	<?php $slide_index = 0; foreach($settings['slides'] as $slide) {
@@ -67,9 +67,9 @@
 				<input id="slide_href_<?=$slide_index?>" type="text" name="hrefs[]" value="<?=$slide['href']?>">
 			</div>
 			<div class="form-actions">
-				<input type="button" value="Поднять" onclick="moveSlideUp(this)">
-				<input type="button" value="Опустить" onclick="moveSlideDown(this)">
-				<input type="button" value="Удалить" onclick="deleteSlide(this)">
+				<input type="button" value="Поднять" onclick="moveSlideUp(this)" class="btn btn-secondary">
+				<input type="button" value="Опустить" onclick="moveSlideDown(this)" class="btn btn-secondary">
+				<input type="button" value="Удалить" onclick="deleteSlide(this)" class="btn btn-danger">
 			</div>
 		</div>
 	<?php $slide_index++; } ?>
@@ -90,9 +90,9 @@
 			'<div class="form-group"><label for="slide_btn_text_' + index + '">Текст на кнопке (ссылке)</label><input id="slide_btn_text_' + index + '" type="text" name="btn_texts[]"></div>' +
 			'<div class="form-group"><label for="slide_href_' + index + '">Адрес ссылки</label><input id="slide_href_' + index + '" type="text" name="hrefs[]"></div>' +
 			'<div class="form-actions">' +
-			'<input type="button" value="Поднять" onclick="moveSlideUp(this)">' +
-			'<input type="button" value="Опустить" onclick="moveSlideDown(this)">' +
-			'<input type="button" value="Удалить" onclick="deleteSlide(this)">' +
+			'<input type="button" value="Поднять" onclick="moveSlideUp(this)" class="btn btn-secondary">' +
+			'<input type="button" value="Опустить" onclick="moveSlideDown(this)" class="btn btn-secondary">' +
+			'<input type="button" value="Удалить" onclick="deleteSlide(this)" class="btn btn-danger">' +
 			'</div>';
 		document.getElementById('slides').appendChild(div);
 	}

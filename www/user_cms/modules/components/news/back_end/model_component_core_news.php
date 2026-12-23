@@ -135,7 +135,7 @@ class model_component_core_news extends model
         $parent_id = 0;
         $result = array(
             'item' => false,
-            'labels' => array(), // заголовки родительских категорий (нужны для breadcrumbs)
+            'labels' => array(), // заголовки родительских категорий
         );
          if ($c == 0) return $result;
          foreach ($url_actions as $n => $url) {

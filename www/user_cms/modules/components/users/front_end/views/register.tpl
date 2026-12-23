@@ -3,7 +3,7 @@
   <?php echo $breadcrumbs;?>
   <div class="register_form">
     <?php if ($errors) { ?>
-    <div class="notice errors">
+    <div class="alert alert-danger" role="alert">
       <?php foreach ($errors as $error) { ?>
       <?php echo $error; ?><br>
       <?php } ?>
@@ -31,7 +31,7 @@
       <?php } ?>
       
       <div style="text-align: center">
-        <input type="submit" name="users_register" value="Зарегистрироваться">
+        <input type="submit" name="users_register" value="Зарегистрироваться" class="btn btn-primary">
       </div>
     </form>
   </div>

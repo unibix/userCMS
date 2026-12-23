@@ -1,9 +1,8 @@
 <main id="main" class="main components_manager">
   <h1 class="page_name"><?php echo $page_name; ?></h1>
-  <?=$breadcrumbs;?>
   <p class="buttons">
-    <a class="button" href="<?php echo SITE_URL . '/admin/components_manager/activate'; ?>">Активировать</a>
-    <a class="button" href="<?php echo SITE_URL . '/admin/components_manager'; ?>">К списку всех компонентов</a>
+    <a class="btn btn-primary" href="<?php echo SITE_URL . '/admin/components_manager/activate'; ?>">Активировать</a>
+    <a class="btn btn-secondary" href="<?php echo SITE_URL . '/admin/components_manager'; ?>">К списку всех компонентов</a>
   </p>
   <?php if ($components) { ?>
   <table class="main">
@@ -30,7 +29,7 @@
 			<td class="actions">
 				<a href="<?php echo SITE_URL;?>/admin/<?php echo $component['component'] ?>" >Управление</a>
 				<a href="<?php echo SITE_URL;?>/admin/components_manager/edit/<?php echo $component['id'] ?>" >Изменить</a>
-				<a class="confirmButton" href="<?php echo SITE_URL;?>/admin/components_manager/deactivate/<?php echo $component['id'] ?>" >Деактивировать</a>
+				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/components_manager/deactivate/<?php echo $component['id'] ?>" >Деактивировать</a>
 				<?php foreach($component['config'] as $key => $value) { 
 					if(strpos($key, 'action_') === 0) {
 						$key = str_replace('action_', '', $key);

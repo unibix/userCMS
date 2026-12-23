@@ -1,7 +1,7 @@
 <div class="feedback" id="plugin-feedback-<?=$plugin_id?>">
     <form action="#plugin-feedback-<?=$plugin_id?>" method="POST" enctype="multipart/form-data">
     <?php if ($success) { ?>
-        <div class="alert alert-success"><?=$success?></div>
+        <div class="alert alert-success" role="alert"><?=$success?></div>
     <?php } else { ?>
         <?php foreach ($fields as $i => $field) { ?>
             <div class="form-group <?=($field['error']) ? 'has-error' : ''?>">

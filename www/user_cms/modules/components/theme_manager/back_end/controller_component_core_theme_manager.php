@@ -13,10 +13,6 @@ class controller_component_core_theme_manager extends component
 		}
 
 		$this->data['page_name'] = 'Редактирование тем';
-		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs(
-			htmlspecialchars($this->data['page_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-			''
-		);
 
 		$this->data['button_install'] = SITE_URL . '/admin/' . $this->url['our_component_name'] . '/install';
 		$this->data['button_change_theme'] = SITE_URL . '/admin/config';
@@ -89,10 +85,6 @@ class controller_component_core_theme_manager extends component
 		$page_name = 'Редактирование файла ' . $file . '. Тема ' . $theme['name'];
 		$this->data['page_name'] = $page_name;
 		$this->data['editor_file'] = $file;
-		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs(
-			htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-			''
-		);
 		$page = array();
 		$page['title'] = 'Менеджер тем';
 		$page['keywords'] = 'Менеджер тем';
@@ -114,7 +106,7 @@ class controller_component_core_theme_manager extends component
 		$page['description'] = 'Менеджер тем';
 		$page['html'] = '<main id="main" class="main"><h1>' .
 			htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
-			'</h1><p><a class="button" href="' . SITE_URL . '/admin/' .
+			'</h1><p><a class="btn btn-secondary" href="' . SITE_URL . '/admin/' .
 			htmlspecialchars($this->url['our_component_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
 			'">К списку файлов темы</a></p></main>';
 
@@ -160,7 +152,6 @@ class controller_component_core_theme_manager extends component
 			}
 		}
 		$this->data['page_name'] = 'Установка темы';
-		$this->data['breadcrumbs'] = $this->helper_breadcrumbs->make_breadcrumbs($this->data['page_name'], '');
 		$page['title'] = 'Менеджер тем';
 		$page['keywords'] = 'Менеджер тем';
 		$page['description'] = 'Менеджер тем';

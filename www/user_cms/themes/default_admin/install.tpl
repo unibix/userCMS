@@ -4,6 +4,7 @@
     <title>Установка UserCMS</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="user_cms/css/usercms.css" rel="stylesheet" type="text/css" media="screen" />
     <link href="user_cms/themes/default_admin/css/style.css" rel="stylesheet" type="text/css" media="screen" />
 </head>
 <body class="install-body">
@@ -11,7 +12,7 @@
     <div id="wrapper" class="install-card">
         <h1 class="page_name">Установка UserCMS 2</h1>
         <?php if (!empty($errors)): ?>
-            <div class="error">
+            <div class="alert alert-danger" role="alert">
                 <?php foreach ($errors as $error): ?>
                     <p><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
                 <?php endforeach; ?>

@@ -136,7 +136,7 @@ class helper_image {
 		}
 
 		if(!empty($error)) {
-			die ('<div class="notice error" style="font-size:30px;">'.$error.'</div>');
+			die ('<div class="alert alert-danger" style="font-size:30px;" role="alert">'.$error.'</div>');
 		}
 	}
 	
@@ -383,7 +383,7 @@ class helper_image {
 			return $img_name;
 		}
 		if(!empty($error)) {
-			die ('<div class="notice error" style="font-size:30px;">'.$error.'</div>');
+			die ('<div class="alert alert-danger" style="font-size:30px;" role="alert">'.$error.'</div>');
 		}
 	}
 	*/

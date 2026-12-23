@@ -9,13 +9,12 @@ $base_url_public = str_replace('/admin','',$base_url);
 ?>
 <main id="main" class="main news">    
     <h1 class="page_name"><?=$page_header?></h1><br>
-    <?=$breadcrumbs;?>
     <p class="buttons">
         <?php if ($upper_url != '') { ?>
-            <a class="button" href="<?=$upper_url?>" title="Перейти в родительскую категорию"><span class="symbol">&larr;</span></a>
+            <a class="btn btn-secondary" href="<?=$upper_url?>" title="Перейти в родительскую категорию"><span class="symbol">&larr;</span></a>
         <?php } ?>
-        <a class="button" href="<?=$base_url?>/do=add_category">Добавить категорию</a>
-        <a class="button" href="<?=$base_url?>/do=add_article">Добавить новость</a>
+        <a class="btn btn-primary" href="<?=$base_url?>/do=add_category">Добавить категорию</a>
+        <a class="btn btn-primary" href="<?=$base_url?>/do=add_article">Добавить новость</a>
     </p>
     <?php if (!empty($items)) { ?>
         <table class="main">
@@ -105,10 +104,10 @@ $base_url_public = str_replace('/admin','',$base_url);
                     <td style="text-align:center">
                         <form action="<?=$_SERVER['REQUEST_URI']?>" method="POST">
                             <?php if ($item['is_category'] == 1) { ?>
-                                <button title="Удалить" type="submit" class="link" name="delete_category" value="<?=$item['id']?>" onclick="return confirm('Удалить категорию?')"><span class="symbol" style="color:#c00">&#10008;</span></button>
+                                <button title="Удалить" type="submit" class="btn btn-danger" name="delete_category" value="<?=$item['id']?>" onclick="return confirm('Удалить категорию?')"><span class="symbol" style="color:#c00">&#10008;</span></button>
                                 <a title="Редактировать" href="<?=$base_url?>/<?=$item['url']?>/do=edit"><span class="symbol">&#10000;</span></a>
                             <?php } else { ?>
-                                <button title="Удалить" type="submit" class="link" name="delete_article" value="<?=$item['id']?>" onclick="return confirm('Удалить новость?')"><span class="symbol" style="color:#c00">&#10008;</span></button>
+                                <button title="Удалить" type="submit" class="btn btn-danger" name="delete_article" value="<?=$item['id']?>" onclick="return confirm('Удалить новость?')"><span class="symbol" style="color:#c00">&#10008;</span></button>
                                 <a title="Редактировать" href="<?=$base_url?>/<?=$item['url']?>"><span class="symbol">&#10000;</span></a>
                             <?php } ?>
                         </form>

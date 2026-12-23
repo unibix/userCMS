@@ -1,29 +1,28 @@
 <main id="main" class="main menus_manager">
 	<h1 class="page_name"><?php echo $page_name ; ?></h1>
-  <?=$breadcrumbs;?>
 	<?php if($success) { ?>
-	<div class="notice success">
+	<div class="alert alert-success" role="alert">
 	<?php foreach($success as $success) { ?>
 		<?php echo $success; ?><br>
 	<?php } ?>
 	</div>
 	<?php } ?>
 	<?php if($errors) { ?>
-	<div class="notice error">
+	<div class="alert alert-danger" role="alert">
 	<?php foreach($errors as $error) { ?>
 		<?php echo $error; ?><br>
 	<?php } ?>
 	</div>
 	<?php } ?>
   	<?php if($notices) { ?>
-	<div class="notice attention">
+	<div class="alert alert-warning" role="alert">
 		<?php foreach($notices as $notice) { ?>
 		<p><?php echo $notice; ?></p>
 		<?php } ?>
 	</div>
 	<?php } ?>
   <p class="buttons">
-    <a class="button" href="<?php echo SITE_URL; ?>/admin/menus_manager/add_item/menu_id=<?php echo $menu['id']; ?>">Добавить элемент</a>
+    <a class="btn btn-primary" href="<?php echo SITE_URL; ?>/admin/menus_manager/add_item/menu_id=<?php echo $menu['id']; ?>">Добавить элемент</a>
   </p>
 <?php if($items) { ?>
 <table class="main ajax-rows">

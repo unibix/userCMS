@@ -1,9 +1,8 @@
 <main id="main" class="main users">
 	<h1 class="page_name"><?php echo $page_name ; ?></h1>
-	<?=$breadcrumbs;?>
 	<?php if($user) { ?>
 	<?php if($errors) { ?>
-	<div class="notice error">
+	<div class="alert alert-danger" role="alert">
 		<?php foreach($errors as $error) { ?>
 		<p><?php echo $error; ?></p>
 		<?php } ?>
@@ -30,7 +29,7 @@
 			<label for="access_level">Admin</label>
 		</div>
 		
-		<input type="submit" value="<?php echo $text_submit; ?>" name="<?php echo $name_submit; ?>">
+		<input type="submit" value="<?php echo $text_submit; ?>" name="<?php echo $name_submit; ?>" class="btn btn-primary">
 	</form>
 	<?php } ?>
 </main>

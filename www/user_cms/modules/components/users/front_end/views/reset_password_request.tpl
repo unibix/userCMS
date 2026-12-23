@@ -2,14 +2,14 @@
     <h1 class="page_name"><?=$page_name?></h1>
     <?=$breadcrumbs;?>
     <?php if (isset($errors) && count($errors) > 0): ?>
-        <p class="alert alert-danger">
+        <p class="alert alert-danger" role="alert">
             <?php foreach ($errors as $key => $error): ?>
                 <?=$error . ($key != count($errors)-1?'<br>':'');?>        
             <?php endforeach ?>
         </p>
     <?php endif ?>
     <?php if ($success) { ?>
-        <p class="alert alert-success">Мы получили ваш запрос. На email, который вы указали в профиле придет письмо с инструкцией для восстановления пароля.</p>
+        <p class="alert alert-success" role="alert">Мы получили ваш запрос. На email, который вы указали в профиле придет письмо с инструкцией для восстановления пароля.</p>
     <?php } else { ?>
         <p>
             Укажите свой адрес почты, который вы вводили при регистрации. <br>

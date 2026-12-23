@@ -1,22 +1,21 @@
 <main id="main" class="main pages">
 	<h1 class="page_name"><?php echo $page_name . ' "' . trim($name) . '"'; ?></h1>
-	<?=$breadcrumbs;?>
 	<?php if($errors) { ?>
-	<div class="notice error">
+	<div class="alert alert-danger" role="alert">
 		<?php foreach($errors as $error) { ?>
 		<p><?php echo $error; ?></p>
 		<?php } ?>
 	</div>
 	<?php } ?>
 		<?php if($success) { ?>
-	<div class="notice success">
+	<div class="alert alert-success" role="alert">
 		<?php foreach($success as $msg) { ?>
 		<p><?php echo $msg; ?></p>
 		<?php } ?>
 	</div>
 	<?php } ?>
 	<?php if($notices) { ?>
-	<div class="notice attention">
+	<div class="alert alert-warning" role="alert">
 		<?php foreach($notices as $notice) { ?>
 		<p><?php echo $notice; ?></p>
 		<?php } ?>
@@ -172,7 +171,7 @@
 					</select>
 				</div>
 			</div>
-			<p class="buttons"><input type="submit" name="edit" value="Сохранить"> <input type="submit" name="edit_exit" value="Сохранить и выйти"> </p>
+			<p class="buttons"><input type="submit" name="edit" value="Сохранить" class="btn btn-primary"> <input type="submit" name="edit_exit" value="Сохранить и выйти" class="btn btn-primary"> </p>
 		</div>
 	</form>
   <script type="text/javascript">

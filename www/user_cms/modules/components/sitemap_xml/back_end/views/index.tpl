@@ -15,12 +15,11 @@
 ?>
 <main id="main" class="main sitemap_xml">
 	<h1 class="page_name"><?=$h($page_name)?></h1>
-	<?=$breadcrumbs;?>
 	<?php if (!empty($error)) { ?>
-	<div class="notice error"><p><?=$h($error)?></p></div>
+	<div class="alert alert-danger" role="alert"><p><?=$h($error)?></p></div>
 	<?php } ?>
 	<?php if (!empty($success)) { ?>
-	<div class="notice success"><p><?=$h($success)?></p></div>
+	<div class="alert alert-success" role="alert"><p><?=$h($success)?></p></div>
 	<?php } ?>
 
 	<p>Файлы карты создаются и обновляются только из этой админки (или через MCP-инструмент <code>sitemap_generate</code>).
@@ -53,7 +52,7 @@
 	<form method="POST" action="<?=$h($site_url . '/admin/' . 'sitemap_xml' . '/generate')?>">
 		<input type="hidden" name="csrf_token" value="<?=$h($csrf)?>">
 		<p class="buttons">
-			<input type="submit" class="button" value="Создать/обновить карты сайта, новостей, блога и RSS">
+			<input type="submit" class="btn btn-primary" value="Создать/обновить карты сайта, новостей, блога и RSS">
 		</p>
 	</form>
 </main>

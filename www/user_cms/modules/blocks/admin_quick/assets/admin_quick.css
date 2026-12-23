@@ -38,64 +38,18 @@
     box-sizing: border-box;
 }
 
-.uqa-panel .uqa-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 36px;
-    margin: 0;
-    padding: 0 11px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    box-shadow: none;
-    color: #eef2f7;
-    font: inherit;
-    font-weight: 600;
-    line-height: 1;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.uqa-panel .uqa-btn:visited {
-    color: #eef2f7;
-}
-
-.uqa-panel .uqa-btn:hover,
-.uqa-panel .uqa-btn:focus {
-    background: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
-}
-
-.uqa-panel .uqa-btn--primary,
-.uqa-panel .uqa-btn--primary:visited {
-    background: #2f6fed;
-    color: #ffffff;
-}
-
-.uqa-panel .uqa-btn--primary:hover,
-.uqa-panel .uqa-btn--primary:focus {
-    background: #3d7cf5;
-    color: #ffffff;
-}
-
-.uqa-panel .uqa-btn:focus-visible {
-    outline: 2px solid #9bc1ff;
-    outline-offset: 2px;
-}
-
-.uqa-panel .uqa-btn svg {
+.uqa-panel .uqa-action svg {
     display: block;
     flex: 0 0 16px;
     width: 16px;
     height: 16px;
     margin: 0;
+}
+
+.uqa-panel .uqa-action {
+    flex: 0 0 auto;
+    gap: 6px;
+    white-space: nowrap;
 }
 
 .uqa-panel .uqa-handle {
@@ -151,20 +105,13 @@
 }
 
 @media (max-width: 360px) {
-    .uqa-panel .uqa-btn {
+    .uqa-panel .uqa-action {
         gap: 5px;
-        padding: 0 9px;
         font-size: 12px;
     }
 
     .uqa-panel .uqa-handle {
         width: 28px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .uqa-panel .uqa-btn {
-        transition: none;
     }
 }
 

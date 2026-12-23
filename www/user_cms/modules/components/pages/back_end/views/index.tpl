@@ -1,19 +1,19 @@
 <main id="main" class="main pages">
 	<h1 class="page_name"><?=$page_name;?></h1>
 	<?php if($success) { ?>
-	<div class="notice success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $success; ?>
 	</div>
 	<?php } ?>
 	<?php if($errors) { ?>
-	<div class="error">
+	<div class="alert alert-danger" role="alert">
 	<?php foreach($errors as $error) { ?>
 		<?php echo $error; ?><br>
 	<?php } ?>
 	</div>
 	<?php } ?>
 	<p class="buttons">
-    <a href="<?php echo SITE_URL;?>/admin/pages/add" class="button">Создать новую страницу</a> 
+    <a href="<?php echo SITE_URL;?>/admin/pages/add" class="btn btn-primary">Создать новую страницу</a> 
 	<table id="pages_list" class="main with-children ajax-rows">
 		<tr>
 			<th>Название</th><th>URL</th><th>Дата изменения</th><th>Действия</th>
@@ -40,7 +40,7 @@
 			<td class="td_140"><?php echo date('d.m.Y H:i', (int)$page['date_edit']); ?></td>
 			<td class="td_190 actions">
 				<a href="<?php echo SITE_URL;?>/admin/pages/edit/<?php echo $page['id'] ?>" >Изменить</a>
-				<a class="confirmButton" href="<?php echo SITE_URL;?>/admin/pages/delete/<?php echo $page['id'] ?>" >Удалить</a>
+				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/pages/delete/<?php echo $page['id'] ?>" >Удалить</a>
 			</td>
 		</tr>
 		<?php } ?>
@@ -49,7 +49,7 @@
   
   <?php if ($components) { ?>
   <h2>Активированные компоненты</h2>
-	<p class="buttons"><a href="<?php echo SITE_URL;?>/admin/components_manager/activate" class="button">Активировать компонент</a></p>
+	<p class="buttons"><a href="<?php echo SITE_URL;?>/admin/components_manager/activate" class="btn btn-primary">Активировать компонент</a></p>
   <table class="main" style="margin-top: 20px;">
     <thead>
       <tr>
@@ -74,7 +74,7 @@
 			<td class="actions">
 				<a href="<?php echo SITE_URL;?>/admin/<?php echo $component['component'] ?>" >Управление</a>
 				<a href="<?php echo SITE_URL;?>/admin/components_manager/edit/<?php echo $component['id'] ?>" >Изменить</a>
-				<a class="confirmButton" href="<?php echo SITE_URL;?>/admin/components_manager/deactivate/<?php echo $component['id'] ?>" >Деактивировать</a>
+				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/components_manager/deactivate/<?php echo $component['id'] ?>" >Деактивировать</a>
 				<?php foreach($component['config'] as $key => $value) { 
 					if(strpos($key, 'action_') === 0) {
 						$key = str_replace('action_', '', $key);

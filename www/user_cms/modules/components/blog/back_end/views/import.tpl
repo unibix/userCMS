@@ -10,16 +10,13 @@ $h = function ($value) {
     .blog .form-group { margin-bottom:12px; }
     .blog .form-group label { display:block; margin-bottom:4px; font-size:13px; color:#374151; }
     .blog label.check { display:flex; gap:8px; align-items:center; margin:8px 0; }
-    .blog .blog-import__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
-    .blog .blog-import__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
-    .blog .blog-import__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
     .blog .blog-import__report { background:#f8fafc; border:1px solid #dbe3ec; border-radius:8px; padding:14px; }
     .blog .blog-import__report ul { margin:8px 0 0; padding-left:20px; }
 </style>
 <main id="main" class="main blog">
     <h1 class="page_name"><?= $h($page_header) ?></h1>
-    <p class="buttons"><a class="button" href="<?= $h($base_url) ?>">Назад к статьям</a></p>
-    <?php if (!empty($error)) { ?><div class="blog-import__notice blog-import__notice--error"><?= $h($error) ?></div><?php } ?>
+    <p class="buttons"><a class="btn btn-secondary" href="<?= $h($base_url) ?>">Назад к статьям</a></p>
+    <?php if (!empty($error)) { ?><div class="alert alert-danger" role="alert"><?= $h($error) ?></div><?php } ?>
     <?php if (!empty($report)) { ?>
         <div class="blog-import__report">
             <strong>Результат импорта</strong>
@@ -51,7 +48,7 @@ title,slug,content,status,tags
             </div>
             <label class="check"><input type="checkbox" name="dry_run" value="1"> Проверка без сохранения (dry run)</label>
             <label class="check"><input type="checkbox" name="upsert" value="1"> Обновлять существующие статьи с тем же slug</label>
-            <p class="buttons"><button type="submit" class="button">Импортировать</button></p>
+            <p class="buttons"><button type="submit" class="btn btn-primary">Импортировать</button></p>
         </div>
     </form>
     <div class="blog-import__card">

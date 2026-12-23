@@ -1,15 +1,14 @@
 <main id="main" class="main modules_manager">
 	<h1 class="page_name"><?=$page_name;?></h1>
-  <?=$breadcrumbs;?>
 	<?php if($success) { ?>
-	<div class="notice success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $success; ?>
 	</div>
 	<?php } ?>
 	<p class="buttons">
-		<a href="<?php echo SITE_URL;?>/admin/modules_manager/installed" class="button">Активировать</a> 
-		<a href="<?php echo SITE_URL;?>/admin/modules_manager/install" class="button">Установить</a> 
-		<a href="<?php echo SITE_URL;?>/admin/modules_manager/update" class="button">Обновить</a> 
+		<a href="<?php echo SITE_URL;?>/admin/modules_manager/installed" class="btn btn-primary">Активировать</a> 
+		<a href="<?php echo SITE_URL;?>/admin/modules_manager/install" class="btn btn-primary">Установить</a> 
+		<a href="<?php echo SITE_URL;?>/admin/modules_manager/update" class="btn btn-primary">Обновить</a> 
 	</p>
   <h4>Сайт <span>(front-end)</span></h4>
 	<table class="main front_end">
@@ -31,7 +30,7 @@
         <?php if ($module['type'] == 'block') { 
                 $module['position'] = '[position=<span class="module-position">' . $module['position'] . '</span>]';
               } elseif ($module['type'] == 'plugin') {
-                $module['position'] = '<span class="btn-copy">copy</span><span class="sibl"><span>{</span>plugin:' . $module['position'] . '=' . $module['id'] . '}</span>';
+                $module['position'] = '<span class="copy-label">copy</span><span class="sibl"><span>{</span>plugin:' . $module['position'] . '=' . $module['id'] . '}</span>';
               } ?>
         <?php echo $module['position']; ?>
         <?php if($module['type'] == 'addon') { ?>
@@ -46,7 +45,7 @@
 			<td><?php echo date('d-m-Y', (int)$module['date_edit']); ?></td>
 			<td class="actions">
 				<a href="<?php echo SITE_URL;?>/admin/modules_manager/settings/<?php echo $module['id']; ?>" >Настройки</a>
-				<a class="confirmButton" href="<?php echo SITE_URL;?>/admin/modules_manager/deactivate/<?php echo $module['id']; ?>" >Деактивировать</a>
+				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/modules_manager/deactivate/<?php echo $module['id']; ?>" >Деактивировать</a>
 			</td>
 		</tr>
 		<?php } ?>
@@ -71,7 +70,7 @@
         <?php if ($module['type'] == 'block') { 
                 $module['position'] = '[position=<span class="module-position">' . $module['position'] . '</span>]';
               } elseif ($module['type'] == 'plugin') {
-                $module['position'] = '<span class="btn-copy">copy</span><span class="sibl"><span>{</span>plugin:' . $module['position'] . '=' . $module['id'] . '}</span>';
+                $module['position'] = '<span class="copy-label">copy</span><span class="sibl"><span>{</span>plugin:' . $module['position'] . '=' . $module['id'] . '}</span>';
               } ?>
         <?php echo $module['position']; ?>
         <?php if($module['type'] == 'addon') { ?>
@@ -86,7 +85,7 @@
 			<td class="td_115"><?php echo date('d-m-Y', (int)$module['date_edit']); ?></td>
 			<td class="actions td_115">
 				<a href="<?php echo SITE_URL;?>/admin/modules_manager/settings/<?php echo $module['id']; ?>" >Настройки</a>
-				<a class="confirmButton" href="<?php echo SITE_URL;?>/admin/modules_manager/deactivate/<?php echo $module['id']; ?>" >Деактивировать</a>
+				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/modules_manager/deactivate/<?php echo $module['id']; ?>" >Деактивировать</a>
 			</td>
 		</tr>
 		<?php } ?>
@@ -188,7 +187,7 @@
     }
   }
 
-  document.querySelectorAll('.btn-copy').forEach(function (button) {
+  document.querySelectorAll('.copy-label').forEach(function (button) {
     button.addEventListener('click', function () {
       var sibling = button.parentElement.querySelector('.sibl');
       if (sibling) copyText(sibling.textContent.trim());
@@ -255,13 +254,13 @@
 </script>
 </main>
 <style>
-  .btn-copy {
+  .copy-label {
     background: lightgray;
     border-radius: 5px;
     padding: 5px;
     color: gray;
   }
-  .btn-copy:hover {
+  .copy-label:hover {
     transition: all 0.2s;
     color: white;
     cursor: pointer;

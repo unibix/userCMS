@@ -9,7 +9,7 @@
 			<?php } ?>
 			<?php if ($slide['href'] != '') { 
 				if ($slide['btn_text'] == '') $slide['btn_text'] = 'Подробнее'; ?>
-				<a class="btn" href="<?=$slide['href']?>"><?=$slide['btn_text']?></a>
+				<a class="btn btn-primary" href="<?=$slide['href']?>"><?=$slide['btn_text']?></a>
 			<?php } ?>
 			</div>
 		</div>

@@ -12,13 +12,12 @@
 </style>
 <main id="main" class="main theme_manager">
 	<h1 class="page_name"><?php echo htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
-  <?=$breadcrumbs;?>
   <p class="buttons">
-    <a class="button" href="<?php echo htmlspecialchars($button_install, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">Установить тему</a>
-    <a class="button" href="<?php echo htmlspecialchars($button_change_theme, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">Сменить тему</a>
+    <a class="btn btn-primary" href="<?php echo htmlspecialchars($button_install, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">Установить тему</a>
+    <a class="btn btn-primary" href="<?php echo htmlspecialchars($button_change_theme, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">Сменить тему</a>
   </p>
   <?php if (empty($themes)) { ?>
-  <div class="notice error">Текущая тема сайта не найдена или не содержит файлов для редактирования.</div>
+  <div class="alert alert-danger" role="alert">Текущая тема сайта не найдена или не содержит файлов для редактирования.</div>
   <?php } ?>
 	<table class="main themes">
     <tr>

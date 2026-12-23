@@ -7,19 +7,7 @@ $base = isset($base_url) ? $base_url : SITE_URL . '/blog';
 <div class="blog-page blog">
     <div class="blog-shell">
         <main id="main" class="main blog">
-            <nav class="blog-breadcrumbs" aria-label="Хлебные крошки">
-                <ol>
-                    <?php foreach ($breadcrumbs as $i => $crumb) { ?>
-                        <li>
-                            <?php if ($i < count($breadcrumbs) - 1) { ?>
-                                <a href="<?= $e($crumb['url']) ?>"><?= $e($crumb['name']) ?></a>
-                            <?php } else { ?>
-                                <span aria-current="page"><?= $e($crumb['name']) ?></span>
-                            <?php } ?>
-                        </li>
-                    <?php } ?>
-                </ol>
-            </nav>
+            <?= helper_breadcrumbs::render_items($breadcrumbs) ?>
 
             <header class="blog-hero">
                 <p class="blog-eyebrow">Блог сайта</p>
@@ -32,7 +20,7 @@ $base = isset($base_url) ? $base_url : SITE_URL . '/blog';
                 <form class="blog-search" action="<?= $e($base) ?>/search" method="get" role="search">
                     <label class="sr-only" for="blog-search-q">Поиск по блогу</label>
                     <input id="blog-search-q" type="search" name="q" value="<?= $e($search_query) ?>" placeholder="Поиск по статьям…" autocomplete="off">
-                    <button type="submit">Найти</button>
+                    <button type="submit" class="btn btn-primary">Найти</button>
                 </form>
             </header>
 
@@ -40,7 +28,7 @@ $base = isset($base_url) ? $base_url : SITE_URL . '/blog';
                 <div class="blog-empty">
                     <h2>Статьи не найдены</h2>
                     <p><?= $search_query !== '' ? 'Попробуйте изменить запрос или посмотрите все публикации.' : 'В этом разделе пока нет опубликованных материалов.' ?></p>
-                    <a class="blog-button" href="<?= $e($base) ?>">Все статьи</a>
+                    <a class="btn btn-primary" href="<?= $e($base) ?>">Все статьи</a>
                 </div>
             <?php } else { ?>
                 <div class="blog-grid">
@@ -106,7 +94,7 @@ $base = isset($base_url) ? $base_url : SITE_URL . '/blog';
             <section class="blog-widget blog-widget-cta">
                 <h2>Нужна консультация?</h2>
                 <p>Расскажите о задаче — подскажем решение и подготовим предложение.</p>
-                <a class="blog-button" href="<?= $e(SITE_URL) ?>/feedback">Связаться</a>
+                <a class="btn btn-primary" href="<?= $e(SITE_URL) ?>/feedback">Связаться</a>
             </section>
         </aside>
     </div>

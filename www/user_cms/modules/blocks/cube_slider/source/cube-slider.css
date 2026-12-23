@@ -89,27 +89,3 @@
 	text-align: center;
 	text-shadow: 0 0 10px #000;
 }
-
-.cube-slider .slide-info > a.btn {
-	display: inline-block;
-	vertical-align: middle;
-	border: 1px solid #d0d0d0;
-	background-color: #fff;
-	border-radius: 3px;
-	font-size: 1rem;
-	color: #404040;
-	text-decoration: none;
-	text-align: center;
-	font-weight: bold;
-	line-height: 2.5em;
-	height: 2.5em;
-	padding: 0 1.5em;
-	box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.3);
-	text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
-	transition: background-color 0.3s ease;
-	cursor: pointer;
-}
-
-.cube-slider .slide-info > a.btn:hover {
-	background-color: #e8e8e8;
-}

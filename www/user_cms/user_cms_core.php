@@ -1,6 +1,6 @@
 <?php
 
-define('USER_CMS_VERSION', '3.0.1');
+define('USER_CMS_VERSION', '3.0.2');
 
 
 /**
@@ -427,35 +427,34 @@ class user_cms_core {
 			}
 		}
 
-		// Единые стили компонентов public-части. Подключаются до CSS темы,
-		// чтобы тема могла переопределить любые правила без !important.
-		if (END_NAME != 'back_end') {
-			if ($usercms_css === null) {
-				$usercms_css = '1';
-			}
-			$usercms_files = array();
-			$usercms_off = array('', '0', 'false', 'off', 'no');
-			if (!in_array(strtolower($usercms_css), $usercms_off, true)) {
-				$usercms_on = array('1', 'true', 'on', 'yes');
-				if (in_array(strtolower($usercms_css), $usercms_on, true)) {
-					$usercms_files = array(SITE_URL . '/user_cms/css/usercms.css');
-				} else {
-					foreach (explode(',', $usercms_css) as $filename) {
-						$filename = trim($filename);
-						if ($filename !== '') {
-							$usercms_files[] = $theme_url . '/' . ltrim($filename, '/');
-						}
+		// Единые базовые стили (хлебные крошки, уведомления, кнопки) для
+		// публичной части и админки. Подключаются до CSS темы, чтобы тема
+		// могла переопределить любые правила через #main / .main без !important.
+		if ($usercms_css === null) {
+			$usercms_css = '1';
+		}
+		$usercms_files = array();
+		$usercms_off = array('', '0', 'false', 'off', 'no');
+		if (!in_array(strtolower($usercms_css), $usercms_off, true)) {
+			$usercms_on = array('1', 'true', 'on', 'yes');
+			if (in_array(strtolower($usercms_css), $usercms_on, true)) {
+				$usercms_files = array(SITE_URL . '/user_cms/css/usercms.css');
+			} else {
+				foreach (explode(',', $usercms_css) as $filename) {
+					$filename = trim($filename);
+					if ($filename !== '') {
+						$usercms_files[] = $theme_url . '/' . ltrim($filename, '/');
 					}
 				}
 			}
+		}
 
-			$usercms_head = '';
-			foreach ($usercms_files as $filename) {
-				$usercms_head .= "\t\t" . '<link href="' . htmlspecialchars($filename, ENT_QUOTES, 'UTF-8') . '" rel="stylesheet" type="text/css">' . "\n";
-			}
-			if ($usercms_head !== '') {
-				$this->head = $usercms_head . $this->head;
-			}
+		$usercms_head = '';
+		foreach ($usercms_files as $filename) {
+			$usercms_head .= "\t\t" . '<link href="' . htmlspecialchars($filename, ENT_QUOTES, 'UTF-8') . '" rel="stylesheet" type="text/css">' . "\n";
+		}
+		if ($usercms_head !== '') {
+			$this->head = $usercms_head . $this->head;
 		}
 	}
 

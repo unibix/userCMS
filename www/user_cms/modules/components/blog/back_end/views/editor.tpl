@@ -18,9 +18,6 @@ $published = (int)$item['published_at'] > 0 ? date('Y-m-d\TH:i', (int)$item['pub
     .blog .blog-editor__row { display:flex; gap:10px; }
     .blog .blog-editor__row > * { flex:1; }
     .blog .blog-editor__check { display:flex; gap:8px; align-items:center; margin:8px 0; }
-    .blog .blog-editor__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
-    .blog .blog-editor__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
-    .blog .blog-editor__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
     .blog .blog-editor__revisions { margin:0; padding-left:18px; }
     .blog .blog-editor__revisions li { margin-bottom:8px; }
     .blog .blog-editor__revisions small { color:#6b7280; display:block; }
@@ -29,12 +26,12 @@ $published = (int)$item['published_at'] > 0 ? date('Y-m-d\TH:i', (int)$item['pub
 <main id="main" class="main blog">
     <h1 class="page_name"><?= $h($page_header) ?></h1>
     <p class="buttons">
-        <a class="button" href="<?= $h($base_url) ?>">Назад к списку</a>
-        <?php if ((int)$item['id'] > 0) { ?><a class="button" target="_blank" rel="noopener" href="<?= $h(SITE_URL . '/blog/' . $item['slug']) ?>">Посмотреть на сайте</a><?php } ?>
+        <a class="btn btn-secondary" href="<?= $h($base_url) ?>">Назад к списку</a>
+        <?php if ((int)$item['id'] > 0) { ?><a class="btn btn-secondary" target="_blank" rel="noopener" href="<?= $h(SITE_URL . '/blog/' . $item['slug']) ?>">Посмотреть на сайте</a><?php } ?>
     </p>
-    <?php if (!empty($flash['message'])) { ?><div class="blog-editor__notice blog-editor__notice--ok"><?= $h($flash['message']) ?></div><?php } ?>
-    <?php if (!empty($flash['error'])) { ?><div class="blog-editor__notice blog-editor__notice--error"><?= $h($flash['error']) ?></div><?php } ?>
-    <?php if (!empty($errors)) { ?><div class="blog-editor__notice blog-editor__notice--error"><?php foreach ($errors as $error) { ?><div><?= $h($error) ?></div><?php } ?></div><?php } ?>
+    <?php if (!empty($flash['message'])) { ?><div class="alert alert-success" role="alert"><?= $h($flash['message']) ?></div><?php } ?>
+    <?php if (!empty($flash['error'])) { ?><div class="alert alert-danger" role="alert"><?= $h($flash['error']) ?></div><?php } ?>
+    <?php if (!empty($errors)) { ?><div class="alert alert-danger" role="alert"><?php foreach ($errors as $error) { ?><div><?= $h($error) ?></div><?php } ?></div><?php } ?>
 
     <form action="<?= $h($action) ?>" method="post">
         <input type="hidden" name="csrf_token" value="<?= $h($csrf) ?>">
@@ -196,8 +193,8 @@ $published = (int)$item['published_at'] > 0 ? date('Y-m-d\TH:i', (int)$item['pub
             </aside>
         </div>
         <p class="buttons">
-            <button type="submit" class="button">Сохранить</button>
-            <a class="button" href="<?= $h($base_url) ?>">Отмена</a>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a class="btn btn-secondary" href="<?= $h($base_url) ?>">Отмена</a>
         </p>
     </form>
 </main>

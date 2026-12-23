@@ -20,19 +20,40 @@ class helper_breadcrumbs {
 	}
 
 	public function render() {
-		$html = 
-		'<nav aria-label="breadcrumb">
-			<ol class="breadcrumb">';
-				foreach ($this->data as $key => $value) {
-					if (($key+1) == count($this->data)) {
-						$html .= '<li class="breadcrumb-item active" aria-current="page">' . $value['name'] . '</li>';
-					}else{
-						$html .= '<li class="breadcrumb-item"><a href="' . $value['href'] . '">' . $value['name'] . '</a></li>';
-					}
+		return self::render_items($this->data);
+	}
+
+	/**
+	 * Собирает разметку хлебных крошек из массива элементов.
+	 * Поддерживает свой формат (name/href), а также массивы модулей
+	 * с ключами name/url (например, blog и news).
+	 */
+	public static function render_items($items, $name_key = 'name', $href_key = 'href') {
+		if (!is_array($items) || !count($items)) {
+			return '';
+		}
+
+		$items = array_values($items);
+		$last = count($items) - 1;
+		$html = '<nav aria-label="breadcrumb"><ol class="breadcrumb">';
+		foreach ($items as $key => $item) {
+			$name = isset($item[$name_key]) ? htmlspecialchars((string) $item[$name_key], ENT_QUOTES, 'UTF-8') : '';
+			if ($key < $last) {
+				// Канонический ключ — href; для совместимости с модулями,
+				// которые исторически используют url, поддерживаем и его.
+				$url = '#';
+				if (isset($item[$href_key])) {
+					$url = $item[$href_key];
+				} elseif (isset($item['url'])) {
+					$url = $item['url'];
 				}
-		$html .= 	
-			'</ol>
-		</nav>';
+				$href = htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8');
+				$html .= '<li class="breadcrumb-item"><a class="breadcrumb-link" href="' . $href . '">' . $name . '</a></li>';
+			} else {
+				$html .= '<li class="breadcrumb-item active" aria-current="page"><span class="breadcrumb-link active">' . $name . '</span></li>';
+			}
+		}
+		$html .= '</ol></nav>';
 		return $html;
 	}
 

@@ -1,13 +1,12 @@
 <main id="main" class="main menus_manager">
 	<h1 class="page_name"><?php echo $page_name ; ?></h1>
-	<?=$breadcrumbs;?>
 	<?php if($success) { ?>
-	<div class="notice success">
+	<div class="alert alert-success" role="alert">
 		<?php echo $success; ?>
 	</div>
 	<?php } ?>
 	<?php if($errors) { ?>
-	<div class="notice error">
+	<div class="alert alert-danger" role="alert">
 	<?php foreach($errors as $error) { ?>
 		<?php echo $error; ?><br>
 	<?php } ?>
@@ -34,6 +33,6 @@
 
     <?php } ?>
     
-		<input type="submit" value="<?php echo $text_submit; ?>" name="submit">
+		<input type="submit" value="<?php echo $text_submit; ?>" name="submit" class="btn btn-primary">
 	</form>
 </main>

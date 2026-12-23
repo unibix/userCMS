@@ -35,25 +35,22 @@ $query = function (array $extra = array()) use ($filters) {
     .blog .blog-admin__pagination { display:flex; gap:6px; flex-wrap:wrap; margin-top:16px; }
     .blog .blog-admin__pagination a, .blog .blog-admin__pagination span { padding:6px 10px; border:1px solid #d1d5db; border-radius:6px; text-decoration:none; }
     .blog .blog-admin__pagination .active { background:#1f2937; color:#fff; border-color:#1f2937; }
-    .blog .blog-admin__notice { padding:12px 14px; border-radius:8px; margin-bottom:16px; }
-    .blog .blog-admin__notice--ok { background:#ecfdf3; border:1px solid #a7f3d0; color:#065f46; }
-    .blog .blog-admin__notice--error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
 </style>
 <main id="main" class="main blog">
     <div class="blog-admin__head">
         <h1 class="page_name">Блог</h1>
         <div class="blog-admin__actions">
-            <a class="button" href="<?= $h($base_url . '/editor') ?>">Добавить статью</a>
-            <a class="button" href="<?= $h($base_url . '/taxonomy?type=category') ?>">Категории</a>
-            <a class="button" href="<?= $h($base_url . '/taxonomy?type=tag') ?>">Теги</a>
-            <a class="button" href="<?= $h($base_url . '/taxonomy?type=author') ?>">Авторы</a>
-            <a class="button" href="<?= $h($base_url . '/taxonomy?type=series') ?>">Серии</a>
-            <a class="button" href="<?= $h($base_url . '/import') ?>">Импорт</a>
-            <a class="button" href="<?= $h($base_url . '/export') ?>">Экспорт JSON</a>
+            <a class="btn btn-primary" href="<?= $h($base_url . '/editor') ?>">Добавить статью</a>
+            <a class="btn btn-secondary" href="<?= $h($base_url . '/taxonomy?type=category') ?>">Категории</a>
+            <a class="btn btn-secondary" href="<?= $h($base_url . '/taxonomy?type=tag') ?>">Теги</a>
+            <a class="btn btn-secondary" href="<?= $h($base_url . '/taxonomy?type=author') ?>">Авторы</a>
+            <a class="btn btn-secondary" href="<?= $h($base_url . '/taxonomy?type=series') ?>">Серии</a>
+            <a class="btn btn-secondary" href="<?= $h($base_url . '/import') ?>">Импорт</a>
+            <a class="btn btn-secondary" href="<?= $h($base_url . '/export') ?>">Экспорт JSON</a>
         </div>
     </div>
-    <?php if (!empty($flash['message'])) { ?><div class="blog-admin__notice blog-admin__notice--ok"><?= $h($flash['message']) ?></div><?php } ?>
-    <?php if (!empty($flash['error'])) { ?><div class="blog-admin__notice blog-admin__notice--error"><?= $h($flash['error']) ?></div><?php } ?>
+    <?php if (!empty($flash['message'])) { ?><div class="alert alert-success" role="alert"><?= $h($flash['message']) ?></div><?php } ?>
+    <?php if (!empty($flash['error'])) { ?><div class="alert alert-danger" role="alert"><?= $h($flash['error']) ?></div><?php } ?>
 
     <form class="blog-admin__filters" method="get" action="<?= $h($base_url) ?>">
         <label>Статус
@@ -83,8 +80,8 @@ $query = function (array $extra = array()) use ($filters) {
         <label>Поиск
             <input type="search" name="search" value="<?= $h($filters['search']) ?>" placeholder="Заголовок, slug, анонс">
         </label>
-        <button type="submit" class="button">Показать</button>
-        <a class="button" href="<?= $h($base_url) ?>">Сбросить</a>
+        <button type="submit" class="btn btn-primary">Показать</button>
+        <a class="btn btn-secondary" href="<?= $h($base_url) ?>">Сбросить</a>
     </form>
 
     <?php if (empty($posts)) { ?>
@@ -126,7 +123,7 @@ $query = function (array $extra = array()) use ($filters) {
                             <form method="post" action="<?= $h($base_url . '/delete') ?>" onsubmit="return confirm('Удалить статью?');" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="<?= $h($csrf) ?>">
                                 <input type="hidden" name="id" value="<?= (int)$post['id'] ?>">
-                                <button type="submit" class="link" style="color:#b91c1c">Удалить</button>
+                                <button type="submit" class="btn btn-danger">Удалить</button>
                             </form>
                         </div>
                     </td>
