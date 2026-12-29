@@ -16,6 +16,7 @@ class user_cms_core {
 	public $theme; // массив с настройками темы
 	public $page; // массив с настройками темы (заголовок, тайтл, мета теги и пр)
 	public $head; // html код для тега head
+	public $favicon_head = ''; // html код ссылок favicon из config.ini темы
 	public $body_end; // html код для шорткода [body_end] (скрипты/стили в конце body)
 	public $dbh; // db handle
 	public $profile = array(); // профиль организации (таблица site_profile)
@@ -317,6 +318,7 @@ class user_cms_core {
 		if(END_NAME == 'back_end') {
 			$this->theme['name'] = 'default_admin';
 		}
+		$this->favicon_head = '';
 		$theme['url']            = SITE_URL .          '/themes/' . $this->theme['name'] ;	
 		$theme['url_core']       = SITE_URL . '/user_cms/themes/' . $this->theme['name'] ;	
 		$theme['full_name']      = ROOT_DIR .          '/themes/' . $this->theme['name'] . '/' . $this->theme['file'] . '.tpl';	
@@ -396,6 +398,35 @@ class user_cms_core {
 					}
 
 					$this->head .= $js;
+				}
+
+				if ($key == 'favicon') {
+					// Список favicon темы через запятую. Пути без ведущего /
+					// считаются от папки темы, с ведущим / — от корня сайта.
+					$favicon_types = array(
+						'ico'  => 'image/x-icon',
+						'svg'  => 'image/svg+xml',
+						'png'  => 'image/png',
+						'gif'  => 'image/gif',
+						'webp' => 'image/webp',
+						'avif' => 'image/avif',
+					);
+					$favicon_list = explode(',', $value);
+					foreach ($favicon_list as $filename) {
+						$filename = trim((string)$filename);
+						if ($filename === '') {
+							continue;
+						}
+						if (substr($filename, 0, 1) === '/') {
+							$favicon_url = rtrim(SITE_URL, '/') . '/' . ltrim($filename, '/');
+						} else {
+							$favicon_url = rtrim($theme_url, '/') . '/' . ltrim($filename, '/');
+						}
+						$favicon_path = parse_url($filename, PHP_URL_PATH);
+						$favicon_ext = strtolower(pathinfo((string)$favicon_path, PATHINFO_EXTENSION));
+						$favicon_type = isset($favicon_types[$favicon_ext]) ? $favicon_types[$favicon_ext] : '';
+						$this->favicon_head .= "\t\t" . '<link rel="icon" href="' . htmlspecialchars($favicon_url, ENT_QUOTES, 'UTF-8') . '"' . ($favicon_type !== '' ? ' type="' . $favicon_type . '"' : '') . '>' . "\n";
+					}
 				}
 				
 				if ($key == 'css') {
@@ -529,13 +560,16 @@ class user_cms_core {
 	
 	function load_pre_echo() {
 		$title = isset($this->page['title']) ? (string)$this->page['title'] : '';
+		$favicon_head = trim($this->favicon_head);
+		if ($favicon_head === '') {
+			$favicon_head = '<link rel="icon" href="' . htmlspecialchars(rtrim($this->config['site_url'], '/') . '/favicon.ico', ENT_QUOTES, 'UTF-8') . '" type="image/x-icon">';
+		}
 		$head = '
 		<title>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</title>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
     	<meta name="viewport" content="width=device-width, initial-scale=1">
-		<link rel="icon" href="' . $this -> config['site_url'] . '/favicon.ico" type="image/x-icon">
-		<link rel="shortcut icon" href="' . $this -> config['site_url'] . '/favicon.ico" type="image/x-icon">';
+		' . $favicon_head;
 
 		$seo_meta = '';
 		$json_ld = '';

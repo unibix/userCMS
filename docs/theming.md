@@ -222,6 +222,7 @@ echo helper_breadcrumbs::render_items($items); // элементы с ключа
 | `js` | в `[body_end]` | `<script src="..." defer>` — не блокирует разбор HTML |
 | `js_async` | в `[body_end]` | `<script src="..." async>` — не блокирует загрузку |
 | `js_head` | в `[head]` | блокирующие скрипты (только если действительно нужны до отрисовки) |
+| `favicon` | в `[head]` | необязательный список фавиконок через запятую: для каждого файла выводится отдельный `<link rel="icon">` с `type` по расширению (`.ico` → `image/x-icon`, `.svg` → `image/svg+xml`, `.png` → `image/png`, `.gif` → `image/gif`, `.webp` → `image/webp`, `.avif` → `image/avif`). Пути без ведущего `/` — от папки темы, с ведущим `/` — от корня сайта. Если ключа нет, выводится одна ссылка на `/favicon.ico` (`image/x-icon`) |
 
 ```ini
 name=Моя тема
@@ -230,7 +231,10 @@ css_footer=js/slick/slick.css
 js=js/main.js
 js_async=js/widgets.js
 usercms_css=1
+favicon=assets/favicon-64.ico, assets/logo-horseshoe.svg, assets/favicon-32.png
 ```
+
+Ключ `favicon` необязателен: без него ядро выводит одну ссылку на `/favicon.ico` как обратно совместимый fallback — этот файл всё равно запрашивают многие браузеры и боты, поэтому держите его в корне сайта. Если список задан, ссылки выводятся только на перечисленные файлы (ICO можно указать в списке наравне с SVG и PNG).
 
 Чтобы заменить базовые стили своими, положите их в тему и укажите, например, `usercms_css=css/usercms.css` — файл ядра при этом не подключается, а `css=style.css` продолжит подключаться после него. Значение `usercms_css=0` отключает базовые стили совсем; тема в этом случае должна содержать их замену (см. раздел «Основной контент: `<main>` и `usercms.css`»).
 
