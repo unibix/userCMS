@@ -23,13 +23,12 @@
 			<td class="element">
 				<span class="element-title"><?php echo htmlspecialchars($main_page['name'], ENT_QUOTES, 'UTF-8'); ?></span>
 				<div class="element-meta">
-					<div>Файл темы: <code><?php echo htmlspecialchars(!empty($main_page['theme_view']) ? $main_page['theme_view'] : 'index', ENT_QUOTES, 'UTF-8'); ?></code></div>
-					<div>Вид темы: <code><?php echo htmlspecialchars(!empty($main_page['view']) ? $main_page['view'] : 'index', ENT_QUOTES, 'UTF-8'); ?></code></div>
+					<code><?php echo htmlspecialchars(!empty($main_page['theme_view']) ? $main_page['theme_view'] : 'index', ENT_QUOTES, 'UTF-8'); ?></code> / <code><?php echo htmlspecialchars(!empty($main_page['view']) ? $main_page['view'] : 'index', ENT_QUOTES, 'UTF-8'); ?></code>
 				</div>
 			</td>
 			<td><a href="<?php echo SITE_URL; ?>" target="_blank"><?php echo $main_page['url']; ?></a></td>
 			<td class="td_140"><?php echo date('d.m.Y H:i', (int)$main_page['date_edit']); ?></td>
-			<td class="td_190">
+			<td>
 				<div class="btn-group">
 					<a class="btn btn-secondary" href="<?php echo SITE_URL;?>/admin/pages/edit/<?php echo $main_page['id'] ?>">Изменить</a>
 				</div>
@@ -45,13 +44,12 @@
 				<?php } ?>
 				<span class="element-title"><?php echo htmlspecialchars($page['name'], ENT_QUOTES, 'UTF-8'); ?></span>
 				<div class="element-meta">
-					<div>Файл темы: <code><?php echo htmlspecialchars(!empty($page['theme_view']) ? $page['theme_view'] : 'index', ENT_QUOTES, 'UTF-8'); ?></code></div>
-					<div>Вид темы: <code><?php echo htmlspecialchars(!empty($page['view']) ? $page['view'] : 'index', ENT_QUOTES, 'UTF-8'); ?></code></div>
+					<code><?php echo htmlspecialchars(!empty($page['theme_view']) ? $page['theme_view'] : 'index', ENT_QUOTES, 'UTF-8'); ?></code> / <code><?php echo htmlspecialchars(!empty($page['view']) ? $page['view'] : 'index', ENT_QUOTES, 'UTF-8'); ?></code>
 				</div>
 			</td>
 			<td><a href="<?php echo SITE_URL . $page['full_url']; ?>" target="_blank">/<?php echo $page['url']; ?></a></td>
 			<td class="td_140"><?php echo date('d.m.Y H:i', (int)$page['date_edit']); ?></td>
-			<td class="td_190">
+			<td>
 				<div class="btn-group">
 					<a class="btn btn-secondary" href="<?php echo SITE_URL;?>/admin/pages/edit/<?php echo $page['id'] ?>">Изменить</a>
 					<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/pages/delete/<?php echo $page['id'] ?>">Удалить</a>
