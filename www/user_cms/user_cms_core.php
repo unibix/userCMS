@@ -1,6 +1,6 @@
 <?php
 
-define('USER_CMS_VERSION', '3.0.2');
+define('USER_CMS_VERSION', '3.0.3');
 
 
 /**

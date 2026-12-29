@@ -169,14 +169,10 @@ class controller_component_core_pages extends component {
 			$this->data['url'] = '/' . $this->data['url'];
 		}
 		
-		$page_views = array_merge($this->model->get_views(ROOT_DIR . '/modules/components/' . $this->component_name . '/front_end/views'), $this->model->get_views(ROOT_DIR . '/user_cms/modules/components/' . $this->component_name . '/front_end/views'));
-		if(file_exists(ROOT_DIR . '/themes/' . $this->config['site_theme'] . '/pages')) {
-			$page_views = array_merge($page_views, $this->model->get_views(ROOT_DIR . '/themes/' . $this->config['site_theme'] . '/pages'));
-		}
-		$theme_views = array_merge($this->model->get_views(ROOT_DIR . '/themes/' . $this->config['site_theme']), $this->model->get_views(ROOT_DIR . '/user_cms/themes/' . $this->config['site_theme']));
-	
-		$this->data['page_views'] = array_unique($page_views);		
-		$this->data['theme_views'] = array_unique($theme_views);
+		$this->data['page_views'] = $this->get_page_views();
+		$this->data['theme_views'] = $this->get_theme_views();
+		$this->data['page_view_outputs_text'] = $this->view_outputs_text($this->data['page_view']);
+		$this->data['view_text_map'] = $this->get_view_text_map($this->data['page_views']);
 		
 		$categories = $this->model->get_pages(0, array( 'type' => 'tree', 'sort' => 'm.name ASC' ));
 		$this->data['categories_options'] = $this->build_categories_options($categories, array(1, $this->data['id']), '', $this->data['parent_id']);
@@ -317,11 +313,10 @@ class controller_component_core_pages extends component {
 			$this->redirect(SITE_URL . '/admin/pages');
 		}
 		
-		$page_views = array_merge($this->model->get_views(ROOT_DIR . '/modules/components/' . $this->component_name . '/front_end/views'), $this->model->get_views(ROOT_DIR . '/user_cms/modules/components/' . $this->component_name . '/front_end/views'));
-		$theme_views = array_merge($this->model->get_views(ROOT_DIR . '/themes/' . $this->config['site_theme']), $this->model->get_views(ROOT_DIR . '/user_cms/themes/' . $this->config['site_theme']));
-		
-		$this->data['page_views'] = array_unique($page_views);		
-		$this->data['theme_views'] = array_unique($theme_views);
+		$this->data['page_views'] = $this->get_page_views();
+		$this->data['theme_views'] = $this->get_theme_views();
+		$this->data['page_view_outputs_text'] = $this->view_outputs_text($this->data['page_view']);
+		$this->data['view_text_map'] = $this->get_view_text_map($this->data['page_views']);
 		
 		$categories = $this->model->get_pages(0, array( 'type' => 'tree', 'sort' => 'm.name ASC' ));
 		$this->data['categories_options'] = $this->build_categories_options($categories, array(1));
@@ -541,6 +536,80 @@ class controller_component_core_pages extends component {
 			}
 		}
 	}
+	/**
+	 * Папка темы с собственными видами контента: themes/<тема>/pages.
+	 */
+	protected function get_theme_pages_dir() {
+		return ROOT_DIR . '/themes/' . $this->config['site_theme'] . '/pages';
+	}
+
+	/**
+	 * Виды контента страниц: правки компонента, ядро и папка pages текущей темы.
+	 * Имя файла без .tpl — это и есть значение поля «Вид контента».
+	 */
+	protected function get_page_views() {
+		$views = array();
+		$dirs = array(
+			ROOT_DIR . '/modules/components/' . $this->component_name . '/front_end/views',
+			ROOT_DIR . '/user_cms/modules/components/' . $this->component_name . '/front_end/views',
+			$this->get_theme_pages_dir()
+		);
+		foreach ($dirs as $dir) {
+			$views = array_merge($views, $this->model->get_views($dir));
+		}
+		return array_values(array_unique($views));
+	}
+
+	/**
+	 * Файлы темы в корне: index.tpl и дополнительные *.tpl (поле «Файл темы»).
+	 */
+	protected function get_theme_views() {
+		$views = array_merge(
+			$this->model->get_views(ROOT_DIR . '/themes/' . $this->config['site_theme']),
+			$this->model->get_views(ROOT_DIR . '/user_cms/themes/' . $this->config['site_theme'])
+		);
+		return array_values(array_unique($views));
+	}
+
+	/**
+	 * Выводит ли выбранный вид контента текст страницы.
+	 * Порядок поиска файла повторяет component::get_view_path() для публичной части:
+	 * тема → правка компонента → ядро. Если файл не найден, считаем, что текст
+	 * выводится, — без нужды не предупреждаем.
+	 */
+	protected function view_outputs_text($view_name) {
+		$view_name = trim((string)$view_name);
+		if ($view_name === '' || strpos($view_name, '..') !== false) {
+			return true;
+		}
+		$paths = array(
+			$this->get_theme_pages_dir() . '/' . $view_name . '.tpl',
+			ROOT_DIR . '/modules/components/' . $this->component_name . '/front_end/views/' . $view_name . '.tpl',
+			ROOT_DIR . '/user_cms/modules/components/' . $this->component_name . '/front_end/views/' . $view_name . '.tpl',
+			ROOT_DIR . '/modules/components/' . $this->component_name . '/front_end/views/index.tpl',
+			ROOT_DIR . '/user_cms/modules/components/' . $this->component_name . '/front_end/views/index.tpl'
+		);
+		foreach ($paths as $path) {
+			if (!is_file($path) || !is_readable($path)) {
+				continue;
+			}
+			$source = (string)file_get_contents($path);
+			return (bool)preg_match('/\$content\b/', $source);
+		}
+		return true;
+	}
+
+	/**
+	 * Карта «вид контента → выводит ли текст» для живого обновления подсказки в форме.
+	 */
+	protected function get_view_text_map($views) {
+		$map = array();
+		foreach ((array)$views as $view_name) {
+			$map[$view_name] = $this->view_outputs_text($view_name);
+		}
+		return $map;
+	}
+
 	public function build_categories_options($pages, $exceptions = array(), $name_prefix = '', $selected = 0) {
 		static $html = '';
 		

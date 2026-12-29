@@ -101,7 +101,7 @@ class component extends module {
 		$page['title'] = 'Страница не найдена. Ошибка 404';
 		$page['keywords'] = '';
 		$page['description'] = '';
-		if(is_file($this->view_dir . '/' . $view_name . '.tpl') || is_file($this->view_dir_core . '/' . $view_name . '.tpl')){
+		if(is_file($this->view_dir . '/' . $view_name . '.tpl') || is_file($this->view_dir_core . '/' . $view_name . '.tpl') || is_file($this->view_dir_theme . '/' . $view_name . '.tpl')){
 			$page['html'] = $this->load_view($view_name);
 		}else{
 			$page['html'] = '<main id="main" class="main">' . "\r\n" . '<h1 class="page_name">' . $this->data['page_name'] . '</h1>' . "\r\n" . (isset($this->data['breadcrumbs']) ? $this->data['breadcrumbs'] : '') . "\r\n" . $this->data['content'] . "\r\n</main>";
@@ -109,32 +109,61 @@ class component extends module {
 		return $page;
 	}
 	
-	public function load_view($name = 'index') {
-		$full_name = $this->view_dir . '/' . $name . '.tpl';
-		$full_name_core = $this->view_dir_core . '/' . $name . '.tpl';
-		$full_name_theme = '';
-
-		if(file_exists($this->view_dir_theme)) {
-			$full_name_theme = $this->view_dir_theme . '/' . $name . '.tpl';
+	/**
+	 * Путь к файлу вьюхи с учётом приоритетов.
+	 *
+	 * Порядок поиска:
+	 *   1. тема (только pages в публичной части) — themes/<тема>/pages/<view>.tpl;
+	 *   2. правка компонента в /modules;
+	 *   3. ядро в /user_cms/modules;
+	 *   4. тема как запасной вариант для остальных компонентов;
+	 *   5. вьюха по умолчанию ($this->view) в /modules и ядре.
+	 *
+	 * Для pages тема важнее ядра: файл вида контента с именем ядра
+	 * (index, empty, no_breadcrumbs, children_menu…) переопределяет его.
+	 */
+	public function get_view_path($name = 'index') {
+		$name = is_string($name) ? trim($name) : '';
+		if ($name === '' || strpos($name, '..') !== false) {
+			return '';
 		}
 
+		// Админка всегда работает на своих вьюхах ядра, тема её не подменяет.
+		$theme_first = (END_NAME != 'back_end' && $this->component_name === 'pages');
 
-		if (file_exists($full_name)) {
-	        $view = $full_name;
-	    } elseif (file_exists($full_name_core)) {
-	        $view = $full_name_core;
-	    } elseif($full_name_theme !== '' && file_exists($full_name_theme)) {
-			$view = $full_name_theme;
-	    } elseif (file_exists($this->view_dir . '/' . $this->view . '.tpl')) {
-	        $view = $this->view_dir . '/' . $this->view . '.tpl';
-	    } elseif (file_exists($this->view_dir_core . '/' . $this->view . '.tpl')) {
-	        $view = $this->view_dir_core . '/' . $this->view . '.tpl';
-	    } else {
-	    	exit('Error3: file not found: ' . $full_name);
-	    }
-		
+		$candidates = array();
+		if ($theme_first) {
+			$candidates[] = $this->view_dir_theme . '/' . $name . '.tpl';
+		}
+		$candidates[] = $this->view_dir . '/' . $name . '.tpl';
+		$candidates[] = $this->view_dir_core . '/' . $name . '.tpl';
+		if (!$theme_first) {
+			$candidates[] = $this->view_dir_theme . '/' . $name . '.tpl';
+		}
+		if ($theme_first) {
+			$candidates[] = $this->view_dir_theme . '/' . $this->view . '.tpl';
+		}
+		$candidates[] = $this->view_dir . '/' . $this->view . '.tpl';
+		$candidates[] = $this->view_dir_core . '/' . $this->view . '.tpl';
+
+		foreach ($candidates as $candidate) {
+			if (is_file($candidate)) {
+				return $candidate;
+			}
+		}
+
+		return '';
+	}
+
+	public function load_view($name = 'index') {
+		$view = $this->get_view_path($name);
+
+		if ($view === '') {
+			exit('Error3: file not found: ' . $this->view_dir . '/' . $name . '.tpl');
+		}
+
 		extract($this->data);
-		
+
 		ob_start();
 		include $view;
 		return ob_get_clean();

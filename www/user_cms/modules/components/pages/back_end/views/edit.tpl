@@ -41,6 +41,10 @@
 				</div>
 				<div class="form-group">
 					<label for="page_text">Текст</label>
+					<div id="page_text_notice" class="alert alert-warning" role="alert"<?php echo !empty($page_view_outputs_text) ? ' style="display:none;"' : ''; ?>>
+						<p>Текст из этого поля не будет выводиться на сайте: в выбранном виде контента «<span id="page_text_notice_view"><?php echo htmlspecialchars($page_view, ENT_QUOTES, 'UTF-8'); ?></span>» нет переменной <code>$content</code>.</p>
+						<p>Выберите другой вид контента на вкладке «Вид» или добавьте в шаблон вывод <code>&lt;?php echo $content; ?&gt;</code>.</p>
+					</div>
 					<textarea class="wysiwyg" id="page_text" name="page_text" ><?php echo $text; ?></textarea>
 				</div>
         <?php if ($id != 1) { ?>
@@ -185,6 +189,20 @@
         counter.classList.toggle('warning-text', length > 70);
       }
       input.addEventListener('input', updateCounter);
+    })();
+
+    (function () {
+      var map = <?php echo json_encode(isset($view_text_map) ? $view_text_map : array(), JSON_UNESCAPED_UNICODE); ?>;
+      var select = document.getElementById('page_view');
+      var notice = document.getElementById('page_text_notice');
+      var viewName = document.getElementById('page_text_notice_view');
+      if (!select || !notice) return;
+      select.addEventListener('change', function () {
+        var value = select.value;
+        var outputs = Object.prototype.hasOwnProperty.call(map, value) ? map[value] : true;
+        if (viewName) viewName.textContent = value;
+        notice.style.display = outputs ? 'none' : '';
+      });
     })();
   </script>
 </main>
