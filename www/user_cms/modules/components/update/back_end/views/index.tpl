@@ -76,12 +76,12 @@
 		</tr>
 	</table>
 
-	<p class="buttons">
+	<div class="btn-group">
 		<form method="post" action="<?=$h($component_url)?>/check" style="display: inline-block; margin: 0;">
 			<input type="hidden" name="csrf_token" value="<?=$h($csrf)?>">
 			<input type="submit" value="Проверить обновления" class="btn btn-primary">
 		</form>
-	</p>
+	</div>
 
 	<?php if (!empty($state['available']) && !empty($state['release'])) { $release = $state['release']; ?>
 	<h2>Доступное обновление <?=$h($release['version'])?></h2>
@@ -156,20 +156,20 @@
 	</div>
 	<?php } ?>
 
-	<p class="buttons">
+	<div class="btn-group">
 		<form method="post" action="<?=$h($component_url)?>/install" style="display: inline-block; margin: 0;" onsubmit="return confirm('Установить обновление <?=$h($release['version'])?>? Перед заменой файлов будет создана резервная копия.');">
 			<input type="hidden" name="csrf_token" value="<?=$h($csrf)?>">
 			<input type="hidden" name="full" value="0">
 			<input type="submit" value="Установить обновление <?=$h($release['version'])?>" class="btn btn-primary">
 		</form>
 		<?php if (!empty($release['has_delta'])) { ?>
-		<form method="post" action="<?=$h($component_url)?>/install" style="display: inline-block; margin: 0 0 0 8px;" onsubmit="return confirm('Установить обновление <?=$h($release['version'])?> полным архивом?');">
+		<form method="post" action="<?=$h($component_url)?>/install" style="display: inline-block; margin: 0;" onsubmit="return confirm('Установить обновление <?=$h($release['version'])?> полным архивом?');">
 			<input type="hidden" name="csrf_token" value="<?=$h($csrf)?>">
 			<input type="hidden" name="full" value="1">
 			<input type="submit" class="btn btn-secondary" value="Установить полным архивом">
 		</form>
 		<?php } ?>
-	</p>
+	</div>
 	<?php } ?>
 	<?php } ?>
 

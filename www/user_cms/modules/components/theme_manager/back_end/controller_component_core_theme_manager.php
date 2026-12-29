@@ -106,9 +106,9 @@ class controller_component_core_theme_manager extends component
 		$page['description'] = 'Менеджер тем';
 		$page['html'] = '<main id="main" class="main"><h1>' .
 			htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
-			'</h1><p><a class="btn btn-secondary" href="' . SITE_URL . '/admin/' .
+			'</h1><div class="btn-group"><a class="btn btn-secondary" href="' . SITE_URL . '/admin/' .
 			htmlspecialchars($this->url['our_component_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
-			'">К списку файлов темы</a></p></main>';
+			'">К списку файлов темы</a></div></main>';
 
 		return $page;
 	}

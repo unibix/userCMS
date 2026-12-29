@@ -203,7 +203,7 @@ class controller_component_core_modules_manager extends component {
 			
 			$this->model->count_activated_modules_sort(0);
 			$this->model->count_activated_modules_sort(1);
-			$this->data['message'] = 'Модуль активирован </br> <a href="' . SITE_URL . '/admin/' . $this->component_name . '">К списку активированных модулей</a> | <a href="' . SITE_URL . '/admin/' . $this->component_name . '/installed">Активировать другой модуль</a>';
+			$this->data['message'] = 'Модуль активирован<div class="btn-group"><a class="btn btn-secondary" href="' . SITE_URL . '/admin/' . $this->component_name . '">К списку активированных модулей</a><a class="btn btn-secondary" href="' . SITE_URL . '/admin/' . $this->component_name . '/installed">Активировать другой модуль</a></div>';
 		}
 		
 		$this->data['sections'] = $this->model->get_modules_sections();

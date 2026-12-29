@@ -328,3 +328,15 @@ a.breadcrumb-link:hover {
     --ucms-btn-hover-border: #ffc720;
     --ucms-btn-hover-color: #212529;
 }
+
+.btn-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    vertical-align: middle;
+}
+
+.btn-group > .btn {
+    margin: 0;
+}

@@ -347,6 +347,24 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 	margin: 0 0 14px;
 	text-align: left;
 }
+#main .element {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 1.35;
+	color: #0f172a;
+}
+#main .element .element-meta {
+	margin-top: 3px;
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--text-muted);
+}
+#main .element .element-meta code {
+	padding: 0;
+	font: inherit;
+	color: #374151;
+	background: transparent;
+}
 #main h2 { font-size: 18px; font-weight: 650; margin: 26px 0 12px; letter-spacing: -.01em; }
 #main h3 { font-size: 16px; font-weight: 650; margin: 20px 0 10px; }
 #main h4 { font-size: 14px; font-weight: 650; margin: 22px 0 10px; color: #374151; }
@@ -366,7 +384,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 /* Buttons                                                             */
 /* ------------------------------------------------------------------ */
 
-.buttons {
+.buttons,
+.btn-group {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -375,6 +394,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 	padding: 0;
 	text-align: left;
 }
+table.main .btn-group { margin: 0; }
+.alert .btn-group { margin: 8px 0 0; }
 #main p.buttons { text-align: left; }
 #main p.buttons a, #main p.buttons input { margin: 0; }
 

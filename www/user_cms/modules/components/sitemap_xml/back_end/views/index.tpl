@@ -51,8 +51,8 @@
 
 	<form method="POST" action="<?=$h($site_url . '/admin/' . 'sitemap_xml' . '/generate')?>">
 		<input type="hidden" name="csrf_token" value="<?=$h($csrf)?>">
-		<p class="buttons">
+		<div class="btn-group">
 			<input type="submit" class="btn btn-primary" value="Создать/обновить карты сайта, новостей, блога и RSS">
-		</p>
+		</div>
 	</form>
 </main>

@@ -1,6 +1,6 @@
 <main id="main" class="main news">
     <h1 class="page_name"><?=$page_header?></h1><br>
-    <p class="buttons"><a class="btn btn-secondary" href="<?=$back_url?>">Назад</a></p>
+	<div class="btn-group"><a class="btn btn-secondary" href="<?=$back_url?>">Назад</a></div>
     <?php
     if (isset($new_item_url)) {
         if (!empty($front_end_component_url)) echo '
@@ -86,10 +86,10 @@
                 </div>
             </div>
         </div>
-        <p class="buttons">
+        <div class="btn-group">
             <input type="hidden" name="back_url" value="<?=$back_url?>">
             <input type="hidden" name="item[id]" value="<?=$item['id']?>">
             <input type="submit" name="save" value="Сохранить" class="btn btn-primary">
-        </p>
+        </div>
     </form>
 </main>

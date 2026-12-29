@@ -57,7 +57,7 @@ class controller_component_core_pages extends component {
 		if (isset($this->url['params']['success']) && $this->url['params']['success'] == 'edited') {
 			$this->data['success'][] = 'Изменения сохранены';
 			$url = $this->model->get_page_url($this->data['id']);
-			$this->data['success'][] = '<a href="' . SITE_URL . $url . '" target="_blank">Просмотреть страницу</a>';
+			$this->data['success'][] = '<a class="btn btn-secondary" href="' . SITE_URL . $url . '" target="_blank" rel="noopener">Просмотреть страницу</a>';
 		}
 		if (isset($this->url['params']['changed_url'])) {
 			$this->data['notices'][] = 'Такой адрес страницы уже есть, URL был изменен: ' . $this->url['params']['changed_url'];
@@ -207,7 +207,7 @@ class controller_component_core_pages extends component {
 			
 			if ($page['name']) {
 				$url = $this->model->get_page_url($this->url['params']['page']);
-				$this->data['success'][] = '<a href="' . SITE_URL . $url . '" target="_blank">Просмотр</a> | <a href="' . SITE_URL . '/admin/pages/edit/' . $page['id'] . '">Редактировать</a>';
+				$this->data['success'][] = '<div class="btn-group"><a class="btn btn-secondary" href="' . SITE_URL . $url . '" target="_blank" rel="noopener">Просмотр</a><a class="btn btn-secondary" href="' . SITE_URL . '/admin/pages/edit/' . $page['id'] . '">Редактировать</a></div>';
 			}
 		}
 		

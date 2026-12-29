@@ -171,7 +171,7 @@
 					</select>
 				</div>
 			</div>
-			<p class="buttons"><input type="submit" name="edit" value="Сохранить" class="btn btn-primary"> <input type="submit" name="edit_exit" value="Сохранить и выйти" class="btn btn-primary"> </p>
+			<div class="btn-group"><input type="submit" name="edit" value="Сохранить" class="btn btn-primary"> <input type="submit" name="edit_exit" value="Сохранить и выйти" class="btn btn-primary"> </div>
 		</div>
 	</form>
   <script type="text/javascript">

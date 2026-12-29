@@ -5,11 +5,11 @@
 		<?php echo $success; ?>
 	</div>
 	<?php } ?>
-	<p class="buttons">
+	<div class="btn-group">
 		<a href="<?php echo SITE_URL;?>/admin/modules_manager/installed" class="btn btn-primary">Активировать</a> 
 		<a href="<?php echo SITE_URL;?>/admin/modules_manager/install" class="btn btn-primary">Установить</a> 
 		<a href="<?php echo SITE_URL;?>/admin/modules_manager/update" class="btn btn-primary">Обновить</a> 
-	</p>
+	</div>
   <h4>Сайт <span>(front-end)</span></h4>
 	<table class="main front_end">
     <thead>
@@ -43,10 +43,10 @@
         <?php } else {/*nothing*/} ?>
       </td>
 			<td><?php echo date('d-m-Y', (int)$module['date_edit']); ?></td>
-			<td class="actions">
-				<a href="<?php echo SITE_URL;?>/admin/modules_manager/settings/<?php echo $module['id']; ?>" >Настройки</a>
+			<td><div class="btn-group">
+				<a class="btn btn-secondary" href="<?php echo SITE_URL;?>/admin/modules_manager/settings/<?php echo $module['id']; ?>">Настройки</a>
 				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/modules_manager/deactivate/<?php echo $module['id']; ?>" >Деактивировать</a>
-			</td>
+			</div></td>
 		</tr>
 		<?php } ?>
 	</table>
@@ -83,10 +83,10 @@
         <?php } else {/*nothing*/} ?>   
       </td>
 			<td class="td_115"><?php echo date('d-m-Y', (int)$module['date_edit']); ?></td>
-			<td class="actions td_115">
-				<a href="<?php echo SITE_URL;?>/admin/modules_manager/settings/<?php echo $module['id']; ?>" >Настройки</a>
+			<td class="td_115"><div class="btn-group">
+				<a class="btn btn-secondary" href="<?php echo SITE_URL;?>/admin/modules_manager/settings/<?php echo $module['id']; ?>">Настройки</a>
 				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/modules_manager/deactivate/<?php echo $module['id']; ?>" >Деактивировать</a>
-			</td>
+			</div></td>
 		</tr>
 		<?php } ?>
   </table>

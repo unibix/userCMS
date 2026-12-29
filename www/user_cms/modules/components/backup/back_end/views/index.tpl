@@ -14,10 +14,10 @@
         <?php } ?>
     </div>
     <?php } ?>
-    <p class="buttons">
+    <div class="btn-group">
         <a class="btn btn-primary" href="<?=$create_backup?>">Создать бэкап</a>
         <a class="btn btn-danger" href="<?=$restore_backup?>">Восстановить</a>
-    </p>
+    </div>
     <table class="main">
         <tr>
             <th>Файл</th>
@@ -31,9 +31,11 @@
             <td><?=$backup['size']?> мб</td>
             <td><?=$backup['date']?></td>
             <td>
-                <a href="<?=$backup['href_download']?>">скачать</a> |
-                <a href="<?=$backup['href_restore']?>">восстановить</a> |
-                <a class="btn btn-danger confirmButton" href="<?=$backup['href_delete']?>">удалить</a>
+                <div class="btn-group">
+                    <a class="btn btn-secondary" href="<?=$backup['href_download']?>">скачать</a>
+                    <a class="btn btn-secondary" href="<?=$backup['href_restore']?>">восстановить</a>
+                    <a class="btn btn-danger confirmButton" href="<?=$backup['href_delete']?>">удалить</a>
+                </div>
             </td>
         </tr>
         <?php } ?>

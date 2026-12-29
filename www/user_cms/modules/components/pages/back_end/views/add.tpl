@@ -155,7 +155,7 @@
 					</select>
 				</div>
 			</div>
-			<p class="buttons"><input type="submit" name="add" value="Добавить" class="btn btn-primary"> <input type="submit" name="add_exit" value="Добавить и выйти" class="btn btn-primary"> </p>
+			<div class="btn-group"><input type="submit" name="add" value="Добавить" class="btn btn-primary"> <input type="submit" name="add_exit" value="Добавить и выйти" class="btn btn-primary"> </div>
 		</div>
 	</form>
 </main>

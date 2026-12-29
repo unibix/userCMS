@@ -136,9 +136,9 @@
 					var content = document.getElementById('tabs_content');
 					if (content) {
 						// Hide only tab panes; keep shared form actions such as
-						// <p class="buttons"> / <div class="buttons"> visible across tabs.
+						// <div class="btn-group"> visible across tabs.
 						Array.prototype.forEach.call(content.children, function (child) {
-							if (!child.classList.contains('buttons')) {
+							if (!child.classList.contains('btn-group') && !child.classList.contains('buttons')) {
 								child.style.display = 'none';
 							}
 						});

@@ -14,7 +14,7 @@
 <main id="main" class="main backup">
     <h1 class="page_name">Создание резервной копии</h1>
     <div id="error" class="alert alert-danger" style="display:none" role="alert"></div>
-    <div id="success" class="alert alert-success" style="display:none" role="alert">Бэкап создан! <a href="<?=SITE_URL?>/admin/backup">Список резервных копий</a></div>
+    <div id="success" class="alert alert-success" style="display:none" role="alert">Бэкап создан! <a class="btn btn-secondary" href="<?=SITE_URL?>/admin/backup">Список резервных копий</a></div>
 
     <div id="form" style="display:none">
         <div class="form-group">

@@ -1,5 +1,5 @@
 <style type="text/css">
-  .actions {width: 160px;}
+  .td_actions {width: 160px;}
   .shortcodes {width: 45%; white-space: normal;}
   #main table tr td.folder {background: #F6EA9D;}
   #main table tr td.subfile {padding-left: 15px;}
@@ -12,10 +12,10 @@
 </style>
 <main id="main" class="main theme_manager">
 	<h1 class="page_name"><?php echo htmlspecialchars($page_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
-  <p class="buttons">
+  <div class="btn-group">
     <a class="btn btn-primary" href="<?php echo htmlspecialchars($button_install, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">Установить тему</a>
     <a class="btn btn-primary" href="<?php echo htmlspecialchars($button_change_theme, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">Сменить тему</a>
-  </p>
+  </div>
   <?php if (empty($themes)) { ?>
   <div class="alert alert-danger" role="alert">Текущая тема сайта не найдена или не содержит файлов для редактирования.</div>
   <?php } ?>
@@ -27,7 +27,7 @@
       <th class="shortcodes">
         Шорткоды
       </th>
-      <th class="actions">
+      <th class="td_actions">
         Действие
       </th>
     </tr>
@@ -44,7 +44,7 @@
                 <?php echo htmlspecialchars($folder, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
               </td>
               <td class="shortcodes"></td>
-              <td class="actions">
+              <td class="td_actions">
               </td>
             </tr>
               <?php foreach($value as $subfile) {  ?>
@@ -61,8 +61,10 @@
                   }
                   ?>
                 </td>
-                <td class="actions">
-                  <a href="<?php echo SITE_URL; ?>/admin/theme_manager/theme/<?php echo rawurlencode($theme['name']); ?>/folder=<?php echo rawurlencode($folder); ?>/file=<?php echo rawurlencode($subfile); ?>">Изменить</a>
+                <td>
+                  <div class="btn-group">
+                    <a class="btn btn-secondary" href="<?php echo SITE_URL; ?>/admin/theme_manager/theme/<?php echo rawurlencode($theme['name']); ?>/folder=<?php echo rawurlencode($folder); ?>/file=<?php echo rawurlencode($subfile); ?>">Изменить</a>
+                  </div>
                 </td>
               </tr>
               <?php } ?>
@@ -82,8 +84,10 @@
                 }
                 ?>
               </td>
-              <td class="actions">
-                <a href="<?php echo SITE_URL; ?>/admin/theme_manager/theme/<?php echo rawurlencode($theme['name']); ?>/file=<?php echo rawurlencode($file); ?>">Изменить</a>
+              <td>
+                <div class="btn-group">
+                  <a class="btn btn-secondary" href="<?php echo SITE_URL; ?>/admin/theme_manager/theme/<?php echo rawurlencode($theme['name']); ?>/file=<?php echo rawurlencode($file); ?>">Изменить</a>
+                </div>
               </td>
             </tr>
           <?php } ?>

@@ -66,7 +66,7 @@ if (!count($faq_form_rows)) {
 			</tbody>
 		</table>
 	</div>
-	<p><button type="button" class="btn btn-secondary faq-add-row">+ Добавить вопрос</button></p>
+						<div class="btn-group"><button type="button" class="btn btn-secondary faq-add-row">+ Добавить вопрос</button></div>
 	<p class="hint">При потере фокуса и перед сохранением страницы проверяется, что у заполненной строки есть и вопрос, и ответ. Пустые строки не сохраняются.</p>
 	<template id="faq-row-template">
 		<tr class="faq-row" data-faq-row="__INDEX__">

@@ -87,7 +87,7 @@ if (!count($price_rows)) {
 			</tbody>
 		</table>
 	</div>
-	<p><button type="button" class="btn btn-secondary price-add-row">+ Добавить строку</button></p>
+						<div class="btn-group"><button type="button" class="btn btn-secondary price-add-row">+ Добавить строку</button></div>
 	<p class="hint">Если «Цена без скидки» равна или ниже «Цены», она будет скрыта на сайте, а поле подсветится красным. Шорткод вывода: <code>{plugin:price=0}</code> (текущая страница) или <code>{plugin:price=77}</code> (прайс страницы main.id = 77).</p>
 	<template id="price-row-template">
 		<tr class="price-row" data-price-row="__INDEX__">

@@ -21,9 +21,9 @@
 		<?php } ?>
 	</div>
 	<?php } ?>
-  <p class="buttons">
+  <div class="btn-group">
     <a class="btn btn-primary" href="<?php echo SITE_URL; ?>/admin/menus_manager/add_item/menu_id=<?php echo $menu['id']; ?>">Добавить элемент</a>
-  </p>
+  </div>
 <?php if($items) { ?>
 <table class="main ajax-rows">
   <thead>

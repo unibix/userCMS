@@ -15,7 +15,7 @@ $h = function ($value) {
 </style>
 <main id="main" class="main blog">
     <h1 class="page_name"><?= $h($page_header) ?></h1>
-    <p class="buttons"><a class="btn btn-secondary" href="<?= $h($base_url) ?>">Назад к статьям</a></p>
+    <div class="btn-group"><a class="btn btn-secondary" href="<?= $h($base_url) ?>">Назад к статьям</a></div>
     <?php if (!empty($error)) { ?><div class="alert alert-danger" role="alert"><?= $h($error) ?></div><?php } ?>
     <?php if (!empty($report)) { ?>
         <div class="blog-import__report">
@@ -48,7 +48,7 @@ title,slug,content,status,tags
             </div>
             <label class="check"><input type="checkbox" name="dry_run" value="1"> Проверка без сохранения (dry run)</label>
             <label class="check"><input type="checkbox" name="upsert" value="1"> Обновлять существующие статьи с тем же slug</label>
-            <p class="buttons"><button type="submit" class="btn btn-primary">Импортировать</button></p>
+        <div class="btn-group"><button type="submit" class="btn btn-primary">Импортировать</button></div>
         </div>
     </form>
     <div class="blog-import__card">

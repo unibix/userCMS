@@ -15,9 +15,9 @@
 	</div>
 	<?php 
 	} ?>
-	<p class="buttons">
+	<div class="btn-group">
 		<a href="<?php echo SITE_URL;?>/admin/modules_manager/manual_install" class="btn btn-secondary">Ручная установка</a> 
-	</p>
+	</div>
 	<form method="post" action="" enctype="multipart/form-data" >
 		<div class="form-group">
 			<label for="module_archive">Выберите архив (.zip) для установки</label>

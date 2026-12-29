@@ -101,8 +101,9 @@
                 <?php } ?>
               </fieldset>
             </div>
-            <div class="buttons">
-              <a onClick="checkAll('#tab_pages')">Отметить все</a> | <a onClick="uncheckAll('#tab_pages')">Снять выделение</a>
+            <div class="btn-group">
+              <button type="button" class="btn btn-secondary" onClick="checkAll('#tab_pages')">Отметить все</button>
+              <button type="button" class="btn btn-secondary" onClick="uncheckAll('#tab_pages')">Снять выделение</button>
             </div>
           </div>
 		    </div>

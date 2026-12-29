@@ -7,14 +7,12 @@ class controller_component_core_menus_manager extends component {
 		
 		if(isset($this->url['params']['success'])) {
 			if($this->url['params']['success']=='add' && isset($this->url['params']['added'])) {
-				$this->data['success'][] = 'Меню успешно добавлено<br>';
-				$this->data['success'][] = '<a href="' . SITE_URL . '/admin/menus_manager/edit/' . $this->url['params']['added'] . '">Редактировать</a>';
-				$this->data['success'][] = '<a href="' . SITE_URL . '/admin/menus_manager/add_item/menu_id=' . $this->url['params']['added'] . '">Перейти к добавлению элементов меню</a>';
+				$this->data['success'][] = 'Меню успешно добавлено';
+				$this->data['success'][] = '<div class="btn-group"><a class="btn btn-secondary" href="' . SITE_URL . '/admin/menus_manager/edit/' . $this->url['params']['added'] . '">Редактировать</a><a class="btn btn-secondary" href="' . SITE_URL . '/admin/menus_manager/add_item/menu_id=' . $this->url['params']['added'] . '">Перейти к добавлению элементов меню</a></div>';
 			} elseif($this->url['params']['success']=='edit' && isset($this->url['params']['edited'])) {
 				$menu = $this->model->get_menu($this->url['params']['edited']);
-				$this->data['success'][] = 'Меню "' . $menu['name'] . '" обновлено<br>';
-				$this->data['success'][] = '<a href="' . SITE_URL . '/admin/menus_manager/edit/' . $this->url['params']['edited'] . '">Продолжить редактирование</a>';
-				$this->data['success'][] = '<a href="' . SITE_URL . '/admin/menus_manager/add_item/menu_id=' . $this->url['params']['edited'] . '">Перейти к добавлению элементов меню</a>';
+				$this->data['success'][] = 'Меню "' . $menu['name'] . '" обновлено';
+				$this->data['success'][] = '<div class="btn-group"><a class="btn btn-secondary" href="' . SITE_URL . '/admin/menus_manager/edit/' . $this->url['params']['edited'] . '">Продолжить редактирование</a><a class="btn btn-secondary" href="' . SITE_URL . '/admin/menus_manager/add_item/menu_id=' . $this->url['params']['edited'] . '">Перейти к добавлению элементов меню</a></div>';
 			} elseif($this->url['params']['success']=='deleted') {
 				$this->data['success'][] = 'Меню удалено';
 			}
@@ -420,12 +418,14 @@ class controller_component_core_menus_manager extends component {
 				$menu .= '<tr data-item-id="' . $item['id'] . '">';
 				
 			}
-				$menu .= '<td class="page_name" style="padding-left: ' . $level * 10 . 'px;">' . $item['name'] . '</td>';
+				$menu .= '<td class="element" style="padding-left: ' . $level * 10 . 'px;">' . $item['name'] . '</td>';
 				$menu .= '<td class="td_170">' . $item['url'] . '</td>';
 				$menu .= '<td class="sort td_115"><span class="before">↑</span> <span class="after">↓</span></td>';
-				$menu .= '<td class="td_190 actions">';
-					$menu .= '[<a href="' . SITE_URL . '/admin/menus_manager/edit_item/' . $item['id'] . '">изменить</a> | ';
-					$menu .= '<a class="btn btn-danger confirmButton" href="' . SITE_URL . '/admin/menus_manager/delete_item/' . $item['id'] . '/menu_id=' . $item['menu_id'] . '">удалить</a>]';
+				$menu .= '<td class="td_190">';
+					$menu .= '<div class="btn-group">';
+					$menu .= '<a class="btn btn-secondary" href="' . SITE_URL . '/admin/menus_manager/edit_item/' . $item['id'] . '">изменить</a>';
+					$menu .= '<a class="btn btn-danger confirmButton" href="' . SITE_URL . '/admin/menus_manager/delete_item/' . $item['id'] . '/menu_id=' . $item['menu_id'] . '">удалить</a>';
+					$menu .= '</div>';
 				$menu .= '</td>';
 			$menu .= '</tr>';
 			

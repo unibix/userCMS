@@ -274,7 +274,7 @@ class controller_component_core_components_manager extends component {
 				
 				$this->model->set_component_full_config($component_name, $component_config);
 				
-				$_SESSION['success'] = 'Настройки обновлены. <br><a href="' . SITE_URL . '/admin/components_manager">К списку компонентов</a>';
+				$_SESSION['success'] = 'Настройки обновлены. <br><a class="btn btn-secondary" href="' . SITE_URL . '/admin/components_manager">К списку компонентов</a>';
 				
 				$this->redirect(SITE_URL . '/admin/components_manager/settings/' . $component_name);
 			}

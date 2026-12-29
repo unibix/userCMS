@@ -16,9 +16,9 @@
 	<?php 
 	} ?>
   
-  <p class="buttons">
+  <div class="btn-group">
     <a class="btn btn-primary" href="<?php echo SITE_URL; ?>/admin/gallery/add">Добавить категорию</a>
-  </p>
+  </div>
   <?php if($categories) { ?>
   <table class="main">
     <tr>
@@ -30,10 +30,12 @@
     <tr>
       <td><div style="margin-left:<?php echo $category['step']*10;?>px;"><?php echo $category['name']; ?></div></td>
       <td><?php echo $category['count_items']; ?></td>
-      <td class="actions">
-        <a href="<?php echo SITE_URL; ?>/admin/gallery/category/<?php echo $category['id']; ?>">Изображения</a>
-        <a href="<?php echo SITE_URL; ?>/admin/gallery/edit/<?php echo $category['id']; ?>">Изменить</a>
-        <a class="btn btn-danger confirmButton" href="<?php echo SITE_URL; ?>/admin/gallery/delete/<?php echo $category['id']; ?>">Удалить</a>
+      <td>
+        <div class="btn-group">
+          <a class="btn btn-secondary" href="<?php echo SITE_URL; ?>/admin/gallery/category/<?php echo $category['id']; ?>">Изображения</a>
+          <a class="btn btn-secondary" href="<?php echo SITE_URL; ?>/admin/gallery/edit/<?php echo $category['id']; ?>">Изменить</a>
+          <a class="btn btn-danger confirmButton" href="<?php echo SITE_URL; ?>/admin/gallery/delete/<?php echo $category['id']; ?>">Удалить</a>
+        </div>
       </td>
     </tr>
     <?php } ?>

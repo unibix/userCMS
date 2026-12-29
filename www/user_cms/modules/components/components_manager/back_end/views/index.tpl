@@ -5,10 +5,10 @@
 		<?php echo $success; ?>
 	</div>
 	<?php } ?>
-	<p class="buttons">
+	<div class="btn-group">
 		<a href="<?php echo SITE_URL;?>/admin/components_manager/activate" class="btn btn-primary">Активировать</a> 
 		<a href="<?php echo SITE_URL;?>/admin/components_manager/activated" class="btn btn-primary">Активированые компоненты</a> 
-	</p>
+	</div>
 	<table class="main"> 
 		<tr>
 			<th>Название</th><th>Просмотр</th><th>Действия</th>
@@ -23,22 +23,20 @@
         <?php echo $component['dir']; ?>
         <?php } ?>
       </td>
-			<td class="actions">
-				
+			<td>
+				<div class="btn-group">
        <?php if ((file_exists(ROOT_DIR . '/modules/components/' . $component['dir'] . '/back_end/controller_component_' . $component['dir'] . '.php')) OR (file_exists(ROOT_DIR . '/user_cms/modules/components/' . $component['dir'] . '/back_end/controller_component_core_' . $component['dir'] . '.php'))) { ?>
-          <a href="<?php echo SITE_URL;?>/admin/<?php echo $component['dir']; ?>" >Управление</a>
+          <a class="btn btn-secondary" href="<?php echo SITE_URL;?>/admin/<?php echo $component['dir']; ?>">Управление</a>
         <?php } ?>
 		<?php if(!isset($component['no_settings'])) { ?>
-        | <a href="<?php echo SITE_URL;?>/admin/components_manager/settings/<?php echo $component['dir']; ?>" >Настройки</a>
+        <a class="btn btn-secondary" href="<?php echo SITE_URL;?>/admin/components_manager/settings/<?php echo $component['dir']; ?>">Настройки</a>
 		<?php } ?>
-        <br>
         <?php if ($component['actions']) { ?>
-        <ul>
           <?php foreach ($component['actions'] as $action) { ?>
-          <li><a href="<?php echo $action['href']; ?>"><?php echo $action['text']; ?></a></li>
+          <a class="btn btn-secondary" href="<?php echo $action['href']; ?>"><?php echo $action['text']; ?></a>
           <?php } ?>
-        </ul>
         <?php } ?>
+				</div>
 			</td>
 		</tr>
 		<?php } ?>

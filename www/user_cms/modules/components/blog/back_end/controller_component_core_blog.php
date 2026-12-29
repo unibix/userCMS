@@ -182,6 +182,7 @@ class controller_component_core_blog extends component
         foreach ($related as $r) {
             $related_ids[] = (int)$r['id'];
         }
+        $view_url = $id > 0 ? SITE_URL . $store->post_url($item) : '';
         $categories = $this->categoryOptions(0, 0, $store->get_categories());
         $this->data = array_merge($this->data, array(
             'page_header' => $id > 0 ? 'Редактирование статьи' : 'Новая статья',
@@ -190,10 +191,12 @@ class controller_component_core_blog extends component
             'categories' => $categories,
             'authors' => $store->get_authors(),
             'series' => $store->get_series_list(),
+            'tags' => $store->get_all_tags(),
             'tag_names' => implode(', ', $tag_names),
             'related_ids' => implode(', ', $related_ids),
             'revisions' => $id > 0 ? $store->get_post_revisions($id) : array(),
             'statuses' => $this->statuses(),
+            'view_url' => $view_url,
             'csrf' => $this->csrf(),
             'base_url' => $this->baseUrl(),
             'flash' => $this->popFlash(),

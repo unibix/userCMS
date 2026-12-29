@@ -35,8 +35,10 @@
 			<label for="file_text">Содержимое файла: <?=$_GET['edit_item']?></label>
 			<textarea class="code_editor" id="file_text" data-file="<?php echo htmlspecialchars((string)$_GET['edit_item'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" cols="100" rows="20" name="text"><?=$file_content;?></textarea>
 		</div>
-		<input type="submit" value="Сохранить" name="save_changes" class="btn btn-primary">
-		<input onclick="return confirm('Закрыть редактор?Несохраненные данные будут потеряны');" type="submit" value="Закрыть" name="discard_changes" class="btn btn-secondary">
+		<div class="btn-group">
+			<input type="submit" value="Сохранить" name="save_changes" class="btn btn-primary">
+			<input onclick="return confirm('Закрыть редактор?Несохраненные данные будут потеряны');" type="submit" value="Закрыть" name="discard_changes" class="btn btn-secondary">
+		</div>
 	</form>
 	<hr>
 	<?php } ?>
@@ -66,8 +68,10 @@
 						<form>
 							<input type="text" name="new_name" value="<?=$item;?>" autofocus="atofocus">
 							<input type="hidden" name="old_name" value="<?=$item;?>">
-							<input type="submit" value="x" title="Отмениь" name="cancel" class="btn btn-secondary">
-							<input type="submit" value="&#10003;" title="Применить" name="rename" class="btn btn-primary">
+							<div class="btn-group">
+								<input type="submit" value="x" title="Отмениь" name="cancel" class="btn btn-secondary">
+								<input type="submit" value="&#10003;" title="Применить" name="rename" class="btn btn-primary">
+							</div>
 						</form>
 					<?php }else if(in_array(strtolower(pathinfo($path . '/' . $item, PATHINFO_EXTENSION)), $image_extensions)){?>
 					<a href="<?=$url.'/'.$this->model->win_to_utf($item);?>" target="_blank">&#x1f5b9;<?=$item;?></a>
@@ -91,17 +95,19 @@
 				</td>
 				<td>
 					<?php if($item != '.'){?>
+						<div class="btn-group">
 						<?php if(is_file($path . '/' . $this->model->win_to_utf($item, true))){?>
-							<a href="<?=str_replace(ROOT_DIR, SITE_URL, $path) . '/' . $item;?>" download>Скачать</a> | 
+							<a class="btn btn-secondary" href="<?=str_replace(ROOT_DIR, SITE_URL, $path) . '/' . $item;?>" download>Скачать</a>
 						<?php } ?>
-						<a href="<?=$get_query?'?'.$get_query.'&rename_item='.$item:'?rename_item='.$item;?>">Переименовать </a> 
-						| <a onclick="return confirm('Вы уверены?');" href="<?=$get_query?'?'.$get_query.'&delete='.$item:'?delete='.$item;?>">Удалить</a> 
+						<a class="btn btn-secondary" href="<?=$get_query?'?'.$get_query.'&rename_item='.$item:'?rename_item='.$item;?>">Переименовать</a>
+						<a class="btn btn-danger" onclick="return confirm('Вы уверены?');" href="<?=$get_query?'?'.$get_query.'&delete='.$item:'?delete='.$item;?>">Удалить</a>
 						<?php if(in_array(strtolower(pathinfo($path . '/' . $item, PATHINFO_EXTENSION)), $text_extensions)){?> 
-						| <a href="<?=$get_query?'?'.$get_query.'&edit_item='.$item:'?edit_item='.$item;?>">Редактировать</a>  
+						<a class="btn btn-secondary" href="<?=$get_query?'?'.$get_query.'&edit_item='.$item:'?edit_item='.$item;?>">Редактировать</a>
 						<?php } ?>
 						<?php if(strtolower(pathinfo($path . '/' . $item, PATHINFO_EXTENSION)) == 'zip'){?> 
-						| <a href="<?=$get_query?'?'.$get_query.'&unpack='.$item:'?unpack='.$item;?>">Разархивировать</a> 
+						<a class="btn btn-secondary" href="<?=$get_query?'?'.$get_query.'&unpack='.$item:'?unpack='.$item;?>">Разархивировать</a>
 						<?php } ?>
+						</div>
 					<?php } ?>
 				</td>
 			</tr>

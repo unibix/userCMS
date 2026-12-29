@@ -21,9 +21,9 @@
 		<?php } ?>
 	</div>
 	<?php } ?>
-  <p class="buttons">
+  <div class="btn-group">
     <a class="btn btn-primary" href="<?php echo SITE_URL; ?>/admin/menus_manager/add">Создать новое меню</a>
-  </p>
+  </div>
 <?php if($menus) { ?>
 <table class="main">
 		<tr>
@@ -35,11 +35,11 @@
 			<td><?php echo $menu['name']; ?></td>
 			<td><?php echo $menu['class']; ?></td>
 			<td><?php echo $menu['count']; ?></td>
-			<td class="actions">
-				<a href="<?php echo SITE_URL;?>/admin/menus_manager/menu/<?php echo $menu['id']; ?>" >Элементы</a>
-				<a href="<?php echo SITE_URL;?>/admin/menus_manager/edit/<?php echo $menu['id']; ?>" >Изменить</a>
+			<td><div class="btn-group">
+				<a class="btn btn-secondary" href="<?php echo SITE_URL;?>/admin/menus_manager/menu/<?php echo $menu['id']; ?>">Элементы</a>
+				<a class="btn btn-secondary" href="<?php echo SITE_URL;?>/admin/menus_manager/edit/<?php echo $menu['id']; ?>">Изменить</a>
 				<a class="btn btn-danger confirmButton" href="<?php echo SITE_URL;?>/admin/menus_manager/delete/<?php echo $menu['id']; ?>" >Удалить</a>
-			</td>
+			</div></td>
 		</tr>
   <?php } ?>
 	</table>

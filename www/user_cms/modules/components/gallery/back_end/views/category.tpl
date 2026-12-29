@@ -32,7 +32,7 @@
   <?php foreach($items as $item) { ?>
     <div class="item">
       <img width="100" src="<?php echo $category['path'] . '/mini/' . $item['image']; ?>"><br>
-      <a href="<?php echo SITE_URL . '/admin/gallery/delete_img/' . $item['id']; ?>">Удалить</a>
+      <a class="btn btn-danger" href="<?php echo SITE_URL . '/admin/gallery/delete_img/' . $item['id']; ?>">Удалить</a>
       <input type="hidden" class="sort" name="order_<?=$item['id']?>" value="<?=$item['id']?>">
     </div>
   <?php } ?>
@@ -105,4 +105,3 @@
 	#sortable {display: flex; flex-wrap: wrap;}
 	#sortable .item{ text-align: center; margin: 5px 10px; padding: 5px; background: #FFFFFF; border-radius: 4px; box-shadow: 0 0 2px #999999;}
 </style>
-

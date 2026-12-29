@@ -36,9 +36,9 @@
 		<label for="slider_has_shadow">Добавить тень под слайдером</label>
 	</div>
 	<h2>Слайды</h2>
-	<p class="buttons">
+	<div class="btn-group">
 <input type="button" value="Добавить слайд" onclick="addSlide()" class="btn btn-primary">
-	</p>
+	</div>
 	<div id="slides">
 	<?php $slide_index = 0; foreach($settings['slides'] as $slide) {
 		if ($slide['image'] != '') {
@@ -66,7 +66,7 @@
 				<label for="slide_href_<?=$slide_index?>">Адрес ссылки</label>
 				<input id="slide_href_<?=$slide_index?>" type="text" name="hrefs[]" value="<?=$slide['href']?>">
 			</div>
-			<div class="form-actions">
+			<div class="btn-group">
 				<input type="button" value="Поднять" onclick="moveSlideUp(this)" class="btn btn-secondary">
 				<input type="button" value="Опустить" onclick="moveSlideDown(this)" class="btn btn-secondary">
 				<input type="button" value="Удалить" onclick="deleteSlide(this)" class="btn btn-danger">
@@ -89,7 +89,7 @@
 			'<div class="form-group"><label for="slide_text_' + index + '">Текст на картинке</label><input id="slide_text_' + index + '" type="text" name="texts[]"></div>' +
 			'<div class="form-group"><label for="slide_btn_text_' + index + '">Текст на кнопке (ссылке)</label><input id="slide_btn_text_' + index + '" type="text" name="btn_texts[]"></div>' +
 			'<div class="form-group"><label for="slide_href_' + index + '">Адрес ссылки</label><input id="slide_href_' + index + '" type="text" name="hrefs[]"></div>' +
-			'<div class="form-actions">' +
+			'<div class="btn-group">' +
 			'<input type="button" value="Поднять" onclick="moveSlideUp(this)" class="btn btn-secondary">' +
 			'<input type="button" value="Опустить" onclick="moveSlideDown(this)" class="btn btn-secondary">' +
 			'<input type="button" value="Удалить" onclick="deleteSlide(this)" class="btn btn-danger">' +

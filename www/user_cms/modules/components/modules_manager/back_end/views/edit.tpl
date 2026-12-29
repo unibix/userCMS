@@ -1,6 +1,6 @@
 <main id="main" class="main modules_manager">
 	<h1 class="page_name">Добавление новой страницы</h1>
-	<p class="buttons"><a href="<?php echo SITE_URL;?>/pages/add_component">Активировать компонент</a></p>
+	<div class="btn-group"><a class="btn btn-secondary" href="<?php echo SITE_URL;?>/pages/add_component">Активировать компонент</a></div>
 	<?php if($errors) { ?>
 	<div class="alert alert-danger" role="alert">
 		<?php foreach($errors as $error) { ?>
@@ -61,7 +61,7 @@
 			<div id="tab_settings">
 				settings
 			</div>
-			<p class="buttons"><input type="submit" name="edit" value="Сохранить" class="btn btn-primary"> <input type="submit" name="edit_exit" value="Сохранить и выйти" class="btn btn-primary"> </p>
+			<div class="btn-group"><input type="submit" name="edit" value="Сохранить" class="btn btn-primary"> <input type="submit" name="edit_exit" value="Сохранить и выйти" class="btn btn-primary"> </div>
 		</div>
 	</form>
 </main>

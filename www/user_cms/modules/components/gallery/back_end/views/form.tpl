@@ -98,7 +98,7 @@
 					<input type="text" id="url" name="url" value="<?php echo $url; ?>">
 				</div>
 			</div>
-			<p class="buttons"><input type="submit" name="submit_gallery" value="<?php echo $text_submit; ?>" class="btn btn-primary"></p>
+<div class="btn-group"><input type="submit" name="submit_gallery" value="<?php echo $text_submit; ?>" class="btn btn-primary"></div>
 		</div>
 	</form>
 </main>

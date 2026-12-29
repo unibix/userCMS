@@ -25,10 +25,10 @@ $published = (int)$item['published_at'] > 0 ? date('Y-m-d\TH:i', (int)$item['pub
 </style>
 <main id="main" class="main blog">
     <h1 class="page_name"><?= $h($page_header) ?></h1>
-    <p class="buttons">
+    <div class="btn-group">
         <a class="btn btn-secondary" href="<?= $h($base_url) ?>">Назад к списку</a>
-        <?php if ((int)$item['id'] > 0) { ?><a class="btn btn-secondary" target="_blank" rel="noopener" href="<?= $h(SITE_URL . '/blog/' . $item['slug']) ?>">Посмотреть на сайте</a><?php } ?>
-    </p>
+        <?php if (!empty($view_url)) { ?><a class="btn btn-secondary" target="_blank" rel="noopener" href="<?= $h($view_url) ?>">Посмотреть на сайте</a><?php } ?>
+    </div>
     <?php if (!empty($flash['message'])) { ?><div class="alert alert-success" role="alert"><?= $h($flash['message']) ?></div><?php } ?>
     <?php if (!empty($flash['error'])) { ?><div class="alert alert-danger" role="alert"><?= $h($flash['error']) ?></div><?php } ?>
     <?php if (!empty($errors)) { ?><div class="alert alert-danger" role="alert"><?php foreach ($errors as $error) { ?><div><?= $h($error) ?></div><?php } ?></div><?php } ?>
@@ -162,7 +162,7 @@ $published = (int)$item['published_at'] > 0 ? date('Y-m-d\TH:i', (int)$item['pub
                         <label for="tags">Теги (через запятую)</label>
                         <input id="tags" type="text" name="tags" value="<?= $h($tag_names) ?>" list="blog-tags">
                         <datalist id="blog-tags">
-                            <?php foreach ($tags as $tag) { ?><option value="<?= $h($tag['name']) ?>"></option><?php } ?>
+                            <?php foreach (isset($tags) && is_array($tags) ? $tags : array() as $tag) { ?><option value="<?= $h($tag['name']) ?>"></option><?php } ?>
                         </datalist>
                     </div>
                     <div class="form-group">
@@ -192,9 +192,9 @@ $published = (int)$item['published_at'] > 0 ? date('Y-m-d\TH:i', (int)$item['pub
                 </fieldset>
             </aside>
         </div>
-        <p class="buttons">
+        <div class="btn-group">
             <button type="submit" class="btn btn-primary">Сохранить</button>
             <a class="btn btn-secondary" href="<?= $h($base_url) ?>">Отмена</a>
-        </p>
+        </div>
     </form>
 </main>
