@@ -71,14 +71,17 @@ class controller_block_core_admin_quick extends block
         $this->data['edit_url'] = $logged_in ? $this->get_edit_url() : '';
         $this->data['storage_key'] = md5($base_url);
 
-        $this->page['head'] = $this->add_css_file(
+        // Стили и скрипт панели не должны мешать загрузке сайта: выводим их
+        // в конце body (шорткод [body_end]). Панель к этому моменту уже в DOM,
+        // поэтому скрипт можно подключать с async, а CSS — без блокировки первой отрисовки.
+        $this->page['body_end']  = "\t\t<!-- START admin_quick -->\n";
+        $this->page['body_end'] .= $this->add_css_file(
                 $assets_url . '/admin_quick.css?v=' . self::VERSION
             );
-        // Скрипт панели не должен мешать загрузке сайта: выводим его в конце body
-        // (шорткод [body_end]) с async. Панель к этому моменту уже в DOM.
-        $this->page['body_end'] = $this->add_js_async_file(
+        $this->page['body_end'] .= $this->add_js_async_file(
             htmlspecialchars($assets_url . '/admin_quick.js?v=' . self::VERSION, ENT_QUOTES, 'UTF-8')
         );
+        $this->page['body_end'] .= "\t\t<!-- END admin_quick -->\n";
         $this->page['html'] = $this->load_view('index');
 
         return $this->page;
